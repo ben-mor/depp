@@ -45,11 +45,27 @@ function checkStep(map, step, previous, entry) {
   return null;
 }
 
-// Checks a crash restart. Returns a failure, or null if the step is the right reset entry.
-function checkRestart(step, history, zzz, entry) {
-  const point = resetPoint(history, zzz);
-  const isReset = isZero(vectorOf(entry)) && samePlace(entry, point);
-  return isReset ? null : fail.crash(step, { x: point.x, y: point.y });
+// Checks the step after a crash and adds it to `walked`. Returns a failure, or null.
+// Explicit restart: the step is the reset point with vector (0, 0).
+// Implicit restart: the reset point is where the player already stands (always
+// with ZZZ 0). The planner cannot store that spot twice, so the step is the
+// first move away from it, starting from vector (0, 0).
+function checkRestart(map, step, walked, zzz, entry) {
+  const point = resetPoint(walked, zzz);
+  const restart = { x: point.x, y: point.y, xv: 0, yv: 0, crash: 1 };
+  if (isZero(vectorOf(entry)) && samePlace(entry, point)) {
+    walked.push(restart);
+    return null;
+  }
+  if (samePlace(walked[walked.length - 1], point)) {
+    const failure = checkStep(map, step, restart, entry);
+    if (failure?.kind === 'dark') return failure;
+    if (!failure) {
+      walked.push(restart, entry);
+      return null;
+    }
+  }
+  return fail.crash(step, { x: point.x, y: point.y });
 }
 
 export function checkPlan({ map, zzz, history, plan }) {
@@ -63,9 +79,8 @@ export function checkPlan({ map, zzz, history, plan }) {
     const state = crashState(map, previous, vectorOf(previous));
     if (state === 'unknown') return fail.dark(step);
     if (state === 'crash') {
-      const failure = checkRestart(step, walked, zzz, entry);
+      const failure = checkRestart(map, step, walked, zzz, entry);
       if (failure) return failure;
-      walked.push({ x: entry.x, y: entry.y, xv: 0, yv: 0, crash: 1 });
       continue;
     }
     const failure = checkStep(map, step, previous, entry);

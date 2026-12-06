@@ -16,6 +16,8 @@ test('fixture plans give the expected results', () => {
   assert.equal(checkFixture('151045-a').kind, 'valid');
   assert.equal(checkFixture('150844-a').kind, 'valid');
   assert.equal(checkFixture('152362-a').kind, 'valid');
+  assert.equal(checkFixture('151385-a').kind, 'valid');
+  assert.equal(checkFixture('151446-a').kind, 'valid');
 
   const brokenCrash = checkFixture('151045-b');
   assert.equal(brokenCrash.kind, 'crash');
@@ -88,6 +90,19 @@ test('crash with the right and the wrong restart', () => {
   assert.equal(bad.kind, 'crash');
   assert.equal(bad.step, 3);
   assert.deepEqual(bad.resetPoint, { x: 1, y: 1 });
+});
+
+test('ZZZ 0: the restart may be the first move away from the crash point', () => {
+  const real = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0)];
+  const toCrash = [step(3, 1, 0, 0), step(6, 1, 3, 0)];
+  const implicit = checkPlan({ map: corridor, zzz: 0, history: real, plan: [...toCrash, step(5, 1, -1, 0)] });
+  assert.equal(implicit.valid, true);
+  const explicit = checkPlan({ map: corridor, zzz: 0, history: real, plan: [...toCrash, step(6, 1, 0, 0), step(5, 1, -1, 0)] });
+  assert.equal(explicit.valid, true);
+  const tooFast = checkPlan({ map: corridor, zzz: 0, history: real, plan: [...toCrash, step(4, 1, -2, 0)] });
+  assert.equal(tooFast.kind, 'crash');
+  assert.equal(tooFast.step, 3);
+  assert.deepEqual(tooFast.resetPoint, { x: 6, y: 1 });
 });
 
 test('jump: 0,0 without a crash', () => {
