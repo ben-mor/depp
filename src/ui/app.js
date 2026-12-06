@@ -13,10 +13,12 @@ import * as storage from '../storage.js';
 export function startApp({ root, client }) {
   const main = el('main');
   const gameSettingsButton = el('button', { type: 'button', hidden: true }, 'Spieleinstellungen');
+  const refreshButton = el('button', { type: 'button', hidden: true }, 'Aktualisieren');
   const nav = el(
     'nav',
     { hidden: true },
     el('button', { type: 'button', onclick: () => showList() }, 'Spieleliste'),
+    refreshButton,
     gameSettingsButton,
     el('button', { type: 'button', onclick: () => showSettings() }, 'Einstellungen'),
     el('button', { type: 'button', onclick: () => askLogout() }, 'Abmelden'),
@@ -34,6 +36,7 @@ export function startApp({ root, client }) {
     applyColors();
     nav.hidden = !storage.getKey();
     gameSettingsButton.hidden = !inGame;
+    refreshButton.hidden = !inGame;
     clear(main).append(content);
   };
 
@@ -81,6 +84,7 @@ export function startApp({ root, client }) {
       const { view, draw } = gameView({ game, myId });
       show(view, { inGame: true });
       redraw = draw;
+      refreshButton.onclick = () => showGame(gameId);
       gameSettingsButton.onclick = () => {
         const dialog = gameSettingsDialog({ gameId, players: game.players, myId, onChange: draw });
         document.body.append(dialog);

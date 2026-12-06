@@ -8,7 +8,10 @@ Phase 1 has the full UI below. Phase 2 has only the [phase 2 output](#phase-2-ou
 
 ### Header (always visible after login)
 
-`D.E.P.P.` | `Spieleliste` | `Spieleinstellungen` (only in the game view) | `Einstellungen` | `Abmelden`
+`D.E.P.P.` | `Spieleliste` | `Aktualisieren` (only in the game view) | `Spieleinstellungen` (only in the game view) | `Einstellungen` | `Abmelden`
+
+`Aktualisieren` loads the open game again (moves, plan, players) and checks it
+anew. The day map still comes from the 24 h cache.
 
 ### Login (`login.js`)
 
