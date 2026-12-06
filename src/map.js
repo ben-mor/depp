@@ -1,7 +1,6 @@
 // Parses Karopapier map codes and answers what is on a cell.
 
 const FLOOR = 'O';
-const PARC_FERME = 'P';
 const START = 'S';
 const FINISH = 'F';
 const DARK = '.';
@@ -22,7 +21,9 @@ export function charAt(map, x, y) {
 export function fieldAt(map, x, y) {
   const char = charAt(map, x, y);
   if (char === null) return 'wall';
-  if (char === FLOOR || char === PARC_FERME) return 'floor';
+  // P (parc fermé) is where finished players are parked. Nobody drives
+  // through it: no real move in 477 games with P touches one. So: wall.
+  if (char === FLOOR) return 'floor';
   if (char === START) return 'start';
   if (char === FINISH) return 'finish';
   if (char === DARK) return 'dark';

@@ -7,7 +7,7 @@ test('field types', () => {
   const map = parseMap('XOPS\nF19.\nYTZN');
   assert.equal(fieldAt(map, 0, 0), 'wall');
   assert.equal(fieldAt(map, 1, 0), 'floor');
-  assert.equal(fieldAt(map, 2, 0), 'floor');
+  assert.equal(fieldAt(map, 2, 0), 'wall');
   assert.equal(fieldAt(map, 3, 0), 'start');
   assert.equal(fieldAt(map, 0, 1), 'finish');
   assert.equal(fieldAt(map, 1, 1), 'checkpoint');

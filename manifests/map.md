@@ -13,11 +13,15 @@ Checked against the move positions of game 44773, 145114, 151045.
 | Char | Type | Passable | Drawn as |
 |---|---|---|---|
 | `O` | floor | yes | floor colour |
-| `P` | parc fermé (finished players) | yes | floor colour |
+| `P` | parc fermé (finished players are parked here) | no | wall colour |
 | `S` | start | yes | checkerboard `#646464` / `#C8C8C8` |
 | `F` | finish | yes | checkerboard black / white |
 | `1`–`9` | checkpoint | yes | checkerboard checkpoint colour / black-white |
 | `X Y Z N V W G L` and anything unknown | wall | no | wall colour |
+
+`P` was first treated as floor. Game 151706 showed it is not: no real move in
+477 saved games with `P` crosses or lands on one (finish and drop-out
+relocations excluded), and a gap of `P` fields is a wall on Karopapier.
 
 Wall decoration (the different wall letters) is not drawn.
 Coordinates outside the map are walls.

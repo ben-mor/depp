@@ -32,6 +32,9 @@ test('fixture plans give the expected results', () => {
   assert.equal(jump.kind, 'jump');
   assert.equal(jump.message, 'Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug 4 nicht schaffen kannst.');
 
+  // P fields are walls: step 73 has no move left, so step 74 is the right restart.
+  assert.equal(checkFixture('151706-a').kind, 'valid');
+
   const secondCrash = checkFixture('150844-d');
   assert.equal(secondCrash.kind, 'crash');
   assert.equal(secondCrash.step, 31);

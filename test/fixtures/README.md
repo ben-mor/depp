@@ -23,6 +23,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 151410 | yes | night map 13881 | night lighting (explained exactly) |
 | 151385 | yes | ZZZ 0, Ben | plan 151385-a with restarts that leave the crash point directly |
 | 151446 | yes | ZZZ 0, Ben | plan 151446-a, second ZZZ 0 case |
+| 151706 | yes | ZZZ 30, Ben, map 14088 | plan 151706-a: crash in front of a gap of `P` fields |
 | 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
 | 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
 | 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
@@ -59,6 +60,7 @@ checked against `games/<game>.json`.
 | `150844-d.json` | like c up to step 26, then two crashes: the first restart (114,88, step 28) is right, the second is not | step 31: crash at step 30, reset point is 128,79 (plan has 116,83) |
 | `151385-a.json` | 79 steps, ZZZ 0, 17 crashes; each restart is the first move away from the crash point, without a `(0, 0)` step | valid |
 | `151446-a.json` | 55 steps, ZZZ 0, 4 restarts straight off the crash point | valid |
+| `151706-a.json` | 70,73 with 6,-3 at step 73: the only way on is through `P` fields (walls), so a crash; restart at 15,75 | valid |
 | `152362-a.json` | two crashes, both restart correctly (17,4 and 21,3) | valid |
 
 ## User data (`user/`)

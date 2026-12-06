@@ -7,9 +7,9 @@
 
 | Folder | Content | In git |
 |---|---|---|
-| `test/fixtures/games/` | 26 games (16 CCC games, one per ZZZ value; Ben's games incl. `planned-moves` and `possibles`) | yes |
+| `test/fixtures/games/` | 27 games (16 CCC games, one per ZZZ value; Ben's games incl. `planned-moves` and `possibles`) | yes |
 | `test/fixtures/maps/` | 5 maps, the map image of 12138 | yes |
-| `test/fixtures/plans/` | 9 versions of Ben's plans, named `<game>-<version>` | yes |
+| `test/fixtures/plans/` | 10 versions of Ben's plans, named `<game>-<version>` | yes |
 | `test/fixtures/user/` | user check, game list, dran list | yes |
 | `samples/` | Everything fetched so far, incl. 500 CCC games (25 MB). Raw material for picking fixtures. | no |
 
@@ -32,7 +32,7 @@ into `planCheck.test.mjs`.
 | `map.test.mjs` | field types, outside = wall, map size |
 | `rules.test.mjs` | 9 vectors, no `(0,0)`, corner case `f w / w f`, wall hits; `legalMoves` = `possibles` in 151045 |
 | `crash.test.mjs` | all 908 crashes in the fixture games, incl. Ben 151045 move 112 → (103, 85); 4 admin relocations skipped |
-| `planCheck.test.mjs` | the 9 fixture plans; ZZZ 0 restart without a `(0, 0)` step with their expected results; plus small hand-made maps for each message |
+| `planCheck.test.mjs` | the 10 fixture plans; ZZZ 0 restart without a `(0, 0)` step with their expected results; plus small hand-made maps for each message |
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
 | `gameList.test.mjs` | sorting of the `Dran` column |

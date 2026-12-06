@@ -109,6 +109,21 @@ function drawPlan(ctx, map, plan, result, size, color) {
   }
 }
 
+// Red ring around the correct reentry point after a wrong crash restart.
+function drawResetPoint(ctx, map, result, size) {
+  const point = result && result.kind === 'crash' ? result.resetPoint : null;
+  if (!point || !onMap(map, point)) return;
+  const radius = Math.max(12, size * 2.5);
+  const width = Math.max(3, size / 2);
+  for (const [color, lineWidth] of [['#ffffff', width + 4], [ERROR_COLOR, width]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    ctx.arc(...centre(point, size), radius, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+}
+
 function drawPositions(ctx, map, players, size) {
   for (const player of players) {
     const moves = player.moves || [];
@@ -131,4 +146,5 @@ export function drawGame(canvas, { map, layers, plan, planResult, myColor, color
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull);
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`);
   drawPositions(ctx, map, layers.map((layer) => layer.player), cellSize);
+  drawResetPoint(ctx, map, planResult, cellSize);
 }

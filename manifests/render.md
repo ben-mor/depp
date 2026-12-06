@@ -12,6 +12,7 @@ Phase 1 only (in phase 2 the game is not drawn; the drawing is for debugging).
    - Crash entries: the line is broken there, no line from the crash spot to the reset point.
 4. **Plan**: dashed line in the own colour, from the anchor along the plan.
    The first invalid step is drawn in red with its number. (Red is the one fixed signal colour.)
+   After a wrong crash restart, a red ring marks the correct reentry point.
 5. **Current positions**: a filled circle per player in their colour.
 
 ## Defaults for visible lines
