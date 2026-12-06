@@ -1,0 +1,90 @@
+# plan-check
+
+`src/planCheck.js` – checks a saved plan and reports the first error. Read only:
+D.E.P.P. never edits plans and never makes moves.
+
+## Input
+
+- Map ([map](map.md)), `zzz`, the player's real move history ([crash](crash.md)).
+- The plan: `planned-moves` from `GET /api/games/{id}` (when logged in). Format:
+  ```json
+  [{ "x": 108, "y": 95, "xv": 0, "yv": 0 }, { "x": 109, "y": 100, "xv": 1, "yv": 5 }, ...]
+  ```
+
+## Numbering
+
+Step 1 is the first entry of the plan. Step N is the Nth entry.
+
+## Step 1 (the anchor)
+
+The Karopapier planner always stores the first entry with vector `(0, 0)`.
+
+- Game without moves yet: step 1 must be on a start field (`S`).
+- Otherwise: the position of step 1 must appear in the real history. The check
+  starts from the latest history entry at that position and uses the real
+  vector there, not the stored `(0, 0)`.
+  Seen in practice: fixture plans `151045-a` (starts at the last reset point,
+  5 moves back) and `151045-b` (starts at the current position).
+
+All fixture plans and their expected results: [`test/fixtures/README.md`](../test/fixtures/README.md).
+- Neither: error for step 1, vector `0,0`.
+
+Anchor rule confirmed by Ben.
+
+## Steps 2 … N
+
+For each step, from the state after the previous step:
+
+1. **Crash:** if after the previous step no move is possible ([rules](rules.md)),
+   that step is a crash. The step must then be the predicted reset point with
+   vector `(0, 0)`, which is how the server stores a crash. A crash cannot be
+   declared while valid moves exist; a player can only steer into a position
+   from which no valid move remains (on purpose or not).
+2. **Disjunct plan:** a step with vector `(0, 0)` that does not follow a crash
+   starts a second, separate part of the plan. The check stops there
+   (`kind: 'jump'`), no matter how many parts follow.
+3. Otherwise the step must be one of the legal moves (vector reachable, position
+   = previous position + vector, no wall).
+
+The crash prediction uses the real history up to the anchor plus all planned
+steps so far, including planned crashes. So earlier crashes, real or planned,
+push later reset points back exactly like on the server.
+
+Other players are ignored.
+
+## Dark squares (night maps)
+
+A dark cell (`.` in the game map) is unknown: neither wall nor floor.
+The check stops with result `dark` at the first step where the answer depends
+on a dark cell:
+
+- the line of the step touches a dark cell (same line test as the wall check), or
+- deciding whether the previous position is a crash needs a dark cell: there is
+  no option that is clearly free, but at least one option touches a dark cell.
+
+An error found before that step still wins.
+
+## Messages
+
+Same text in phase 1 and phase 2. The first error wins, nothing after it is checked.
+
+| Case | Message |
+|---|---|
+| valid | `Der D.E.P.P. hat deine Planung für gut befunden.` |
+| illegal vector (not reachable, wall, wrong position, bad anchor) | `Sogar ein D.E.P.P. sieht, dass in Zug N der Vektor X,Y nicht möglich ist.` |
+| crash, wrong restart | `Sogar ein D.E.P.P. sieht, dass Zug N ein Crash ist und Zug N+1 am Wiedereinstiegspunkt starten muss.` |
+| disjunct plan, N = first step of the second part | `Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug N nicht schaffen kannst.` |
+| dark square reached (night map) | `Der D.E.P.P. sieht nichts im Dunkeln.` |
+| no plan | `Der D.E.P.P. kann den Plan nicht finden.` |
+
+Colours of the message: valid = checkmark colour, error and jump = red, dark = normal
+text colour (black in light mode; set as "black" it would vanish in dark mode).
+
+## Result
+
+```js
+{ valid: true }
+{ valid: false, step: 3, kind: 'crash', resetPoint: { x: 53, y: 47 }, message: '…' }
+{ valid: null, step: 5, kind: 'dark', message: 'Der D.E.P.P. sieht nichts im Dunkeln.' }
+```
+

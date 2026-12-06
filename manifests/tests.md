@@ -1,0 +1,57 @@
+# tests
+
+`test/` – Node's built-in test runner (`node --test`). No test framework.
+**No test calls the server.** All tests run against saved files.
+
+## Data
+
+| Folder | Content | In git |
+|---|---|---|
+| `test/fixtures/games/` | 24 games (16 CCC games, one per ZZZ value; Ben's games incl. `planned-moves` and `possibles`) | yes |
+| `test/fixtures/maps/` | 5 maps, the map image of 12138 | yes |
+| `test/fixtures/plans/` | 6 versions of Ben's plans, named `<game>-<version>` | yes |
+| `test/fixtures/user/` | user check, game list, dran list | yes |
+| `samples/` | Everything fetched so far, incl. 500 CCC games (25 MB). Raw material for picking fixtures. | no |
+
+Every fixture and its expected result is listed in
+[`test/fixtures/README.md`](../test/fixtures/README.md). Plans are not
+private; the only thing that must never land in a fixture is an API key.
+
+## New fixtures
+
+Ben can build a game for a specific case (map, moves, plan) and send its ID.
+`DEPP_KEY=… npm run fetch-fixture -- <gameId>` (manual) stores the game, the
+current plan as the next version and, for night maps, the stored map directly
+in `test/fixtures/`. Then the expected result goes into the fixture README and
+into `planCheck.test.mjs`.
+
+## Unit tests (`npm test`)
+
+| File | Checks |
+|---|---|
+| `map.test.mjs` | field types, outside = wall, map size |
+| `rules.test.mjs` | 9 vectors, no `(0,0)`, corner case `f w / w f`, wall hits; `legalMoves` = `possibles` in 151045 |
+| `crash.test.mjs` | all 908 crashes in the fixture games, incl. Ben 151045 move 112 → (103, 85); 4 admin relocations skipped |
+| `planCheck.test.mjs` | the 6 fixture plans with their expected results; plus small hand-made maps for each message |
+| `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
+| `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
+| `gameList.test.mjs` | sorting of the `Dran` column |
+
+## Manual scripts (never run automatically)
+
+- `npm run fetch-fixture -- <gameId>`: with `DEPP_KEY`, stores one game as a new fixture (see above).
+- `npm run check-samples`: runs crash and move checks over everything in `samples/` and prints a summary. Offline, but slow (500 games).
+- `npm run check-live`: with `DEPP_KEY`, loads all own games from the server (one request at a time) and runs the same checks plus plan-check. Started by hand only.
+
+## Results so far (prototype, 2026-12-06, 503 games)
+
+| Check | Count | Mismatch |
+|---|---|---|
+| Crash reset points | 16,391 | 13, all `Ich werde von Didi versetzt` (admin relocation, not the algorithm) |
+| Real moves through rules / wall test | 310,975 | 0 wall-test errors. 3,239 special entries: finish / drop-out moves to `P` and "ausgestiegen" |
+| `possibles` (151045, own turn) | 9 | 0 |
+
+So the checks must skip:
+- crash entries whose `msg` contains `versetzt` (when comparing the prediction; they still count as crashes in the history),
+- moves to a `P` field or to column 0 with vector `(0,0)` (finished or removed),
+- entries with message `Ich bin ausgestiegen`.

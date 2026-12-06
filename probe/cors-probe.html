@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>D.E.P.P. CORS-Test</title>
+</head>
+<body>
+<h1>D.E.P.P. CORS-Test</h1>
+<p>Prüft, ob der Browser von dieser Seite aus die Karopapier-API erreichen darf.
+Es werden keine Zugangsdaten gesendet.</p>
+<p>Herkunft (Origin) dieser Seite: <code id="origin"></code></p>
+<button id="run">Test starten</button>
+<table>
+  <thead><tr><th>Test</th><th>Ergebnis</th></tr></thead>
+  <tbody id="results"></tbody>
+</table>
+<script>
+const API = 'https://www.karopapier.de';
+
+const TESTS = [
+  { name: 'GET ohne Zusatz-Header', path: '/api/user/check', headers: {} },
+  { name: 'GET mit ?client=depp', path: '/api/user/check?client=depp', headers: {} },
+  { name: 'GET mit X-Auth-Key (Dummy)', path: '/api/user/check', headers: { 'X-Auth-Key': 'dummy' } },
+  { name: 'GET mit X-Auth-Key + X-Client', path: '/api/user/check', headers: { 'X-Auth-Key': 'dummy', 'X-Client': 'D.E.P.P.' } },
+];
+
+function addRow(name, text) {
+  const row = document.createElement('tr');
+  for (const value of [name, text]) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    row.appendChild(cell);
+  }
+  document.getElementById('results').appendChild(row);
+}
+
+async function runTest(test) {
+  try {
+    const response = await fetch(API + test.path, { headers: test.headers });
+    addRow(test.name, `erreichbar, HTTP ${response.status}`);
+  } catch (error) {
+    addRow(test.name, `BLOCKIERT (${error.message})`);
+  }
+}
+
+async function runAll() {
+  document.getElementById('results').textContent = '';
+  for (const test of TESTS) {
+    await runTest(test);
+  }
+}
+
+document.getElementById('origin').textContent = location.origin;
+document.getElementById('run').addEventListener('click', runAll);
+</script>
+</body>
+</html>

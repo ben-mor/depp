@@ -1,0 +1,72 @@
+# Test fixtures
+
+Frozen copies of real Karopapier data, taken on 2026-12-06. File names use the
+real game and map IDs. Tests and manifests refer to these files, so the real
+games do not have to stay open. Everything is in git; the only thing that must
+never be stored here is an API key.
+
+Games fetched with Ben's key also contain `planned-moves`, `notes` and
+`possibles` (the latter only for the player whose turn it is).
+
+## Games (`games/<id>.json`)
+
+Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
+
+| ID | With key | What it is | Used for |
+|---|---|---|---|
+| 44773 | | Karo-F, ZZZ 2, finished | first crash checks |
+| 145114 | | map 12138, checkpoints in straight lines | checkpoint colours |
+| 151045 | yes | CCC 7, ZZZ 17, Ben | crash chain (Ben, move 112 → 103,85), `possibles` |
+| 151104 | | map 13733, full of `T` walls, `night: 0` | "looks dark but is not a night map" |
+| 150844 | yes | night map 13629, ZZZ 14 | night lighting, dark squares, plans 150844-a/b/c |
+| 151317 | yes | night map 13828 | night lighting, crash light before 2026-11-12 |
+| 151410 | yes | night map 13881 | night lighting (explained exactly) |
+| 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
+| 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
+| 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
+| 56270 | | CCC, ZZZ 0 | many crashes, admin relocation |
+| 56202, 56254, 56528, 56410, 67429, 56470, 56555, 56439, 56333, 56177, 56138, 56461, 56482 | | CCC, one per ZZZ 1, 2, 3, 4, 5, 6, 7, 8, 14, 15, 17, 57, 123 | crash prediction for every ZZZ |
+
+Expected over all games: 908 crash entries predicted correctly, 0
+mismatches; 4 admin relocations (`msg` contains `versetzt`) are skipped.
+
+## Maps (`maps/`)
+
+| File | What it is |
+|---|---|
+| `1.json` | Die Erste (`/api/maps/1?mapcode=true`) |
+| `13629.json`, `13828.json`, `13881.json` | night maps as stored (all `.` except start, finish, checkpoints) |
+| `13733.json` | map of 151104 |
+| `12138.png` | server image of map 12138 (5 px per cell), source of the checkpoint colours |
+
+Night lighting expected (beam + start 5 × 5 + crash 5 × 5 before 2026-11-15):
+151410 1,185/1,185, 151317 816/816, 150844 4,209/4,209, 0 wrongly lit.
+
+## Plans (`plans/<game>-<version>.json`)
+
+Ben's saved plans as they were during the review. All for user 3348 (Ben Mor),
+checked against `games/<game>.json`.
+
+| File | Content | Expected result |
+|---|---|---|
+| `151045-a.json` | from reset point 103,85 along the real moves and on | valid |
+| `151045-b.json` | two broken crashes | step 3: crash at step 2, reset point is 53,47 (plan has 105,91) |
+| `150844-a.json` | 5 steps, step 4 touches a dark cell only at a corner | valid |
+| `150844-b.json` | two separate parts, second starts at step 4 | jump at step 4 |
+| `150844-c.json` | 28 steps through the narrow part | step 28: vector 2,-3 not possible (from 0,-1) |
+| `152362-a.json` | two crashes, both restart correctly (17,4 and 21,3) | valid |
+
+## User data (`user/`)
+
+`user_check.json` (no key inside), `games_mine_1_limit_200.json` (80 games),
+`users_3348_dran.json` (12 games).
+
+## Adding a fixture
+
+1. Ben sets up a game (map, moves, plan) that shows the case and sends the game ID.
+2. `DEPP_KEY=… npm run fetch-fixture -- <gameId>` writes:
+   - `games/<gameId>.json` (with key data),
+   - `plans/<gameId>-<next letter>.json` (the current plan),
+   - `maps/<mapId>.json` if the map is a night map (the stored, dark version).
+   The key is only read from the environment and never written.
+3. Add a row to the tables above with the expected result, and a test case.

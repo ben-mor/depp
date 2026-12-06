@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <meta charset="UTF-8">
+        <meta name="theme-color" content="#333399">
+        <title>Karopapier - Autofahren wie in der Vorlesung</title>
+        <style>
+            .mobile-nav{background-color:#fff;border-top:1px solid #339;bottom:0;display:flex;flex-direction:column;height:50px;position:fixed;transition-duration:.5s;transition-property:height;width:100vw;z-index:2147483647}.mobile-nav-quicklinks{display:flex;flex-direction:row;height:75px}.mobile-nav-toggle{display:flex;width:50px}.mobile-nav-toggle img{margin:auto}.mobile-nav-item{display:flex;flex:1}.mobile-nav-item a{margin:auto}.mobile-menu{background-image:url(/images/background.jpg);border:0;min-height:0;overflow:auto;width:100vw}.mobile-menu-shown{height:90vh}
+        </style>
+        <link rel="stylesheet" href="">
+        <link rel="stylesheet" href="karopapier_api_files/appcss.5ded2c_v2Ta.css">
+        <link rel="stylesheet" type="text/css" href="karopapier_api_files/karo_v2Ta.css">
+        <link rel="stylesheet" href="karopapier_api_files/theme_v2Ta.css">
+        <link rel="stylesheet" href="karopapier_api_files/quicktip_v2Ta.css">
+        <link rel="manifest" href="https://www.karopapier.de/manifest.json">
+                    <link rel="stylesheet" type="text/css" media="screen" href="karopapier_api_files/theme_002_v2Ta.css">
+                    <style type="text/css">
+        .container {
+            min-width: 0;
+        }
+
+        section.content {
+            overflow: visible;
+        }
+
+        .api-browser {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .api-console {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 8px;
+            border: 1px solid #333399;
+            background: #fff;
+            color: #111;
+            box-shadow: 0 2px 4px #0002;
+        }
+
+        .api-console form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .api-console input {
+            box-sizing: border-box;
+            min-height: 44px;
+            font-size: 16px;
+        }
+
+        #url {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .api-result {
+            max-height: 28vh;
+            max-height: 28dvh;
+            overflow: auto;
+            margin-top: 8px;
+            border: 1px solid #aaa;
+        }
+
+        #jsonCode {
+            margin: 0;
+            padding: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #jsonCode.generator-result {
+            font-size: 5pt;
+            line-height: 1.3;
+        }
+
+        #img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        #img[hidden], #jsonCode[hidden] {
+            display: none;
+        }
+
+        .api-browser .urls pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .api-browser .apilist {
+            padding: 0 0 0 16px;
+            margin: 0;
+            list-style: none;
+        }
+
+        .api-browser .apilist li {
+            padding: 1px 0;
+            border-bottom: 1px solid #8884;
+        }
+
+        .api-browser .apilist a {
+            display: inline-block;
+            padding: 3px 0;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .APIv2 {
+            font-weight: bold;
+        }
+
+        .LegacyAPI {
+            /* text-decoration: line-through; */
+        }
+
+        .deprecated {
+            text-decoration: line-through;
+        }
+
+        span.apiInfo {
+            font-size: 11px;
+        }
+    </style>
+        
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+                
+        <style type="text/css">
+            .unread {
+                animation: wobble 2s infinite;
+            }
+        </style>
+
+        <script async="" src="karopapier_api_files/matomo_v2Ta.js"></script><script>
+            var _paq = window._paq = window._paq || [];
+        </script>
+                    <!-- Matomo -->
+            <script>
+                /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+                _paq.push(['trackPageView']);
+                _paq.push(['enableLinkTracking']);
+                _paq.push(['requireCookieConsent']);
+                (function() {
+                    var u = "//stats.kenorland.de/";
+                    _paq.push(['setTrackerUrl', u + 'matomo.php']);
+                    _paq.push(['setSiteId', '1']);
+                    var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+                    g.async = true;
+                    g.src = u + 'matomo.js';
+                    s.parentNode.insertBefore(g, s);
+                })();
+            </script>
+            <!-- End Matomo Code -->
+            <link rel="preload" as="style" href="karopapier_api_files/220.62d918_v2Ta.css"><style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style><link id="favicon" type="image/x-icon" rel="shortcut icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABeElEQVQ4T62SO0vDYBSGn88MlZZSh4IgWlwaBREKdbEOKi5W8TY5FQQFlVBwtqEiWNqtiERc0i6Co5MiLvoL4i8odFIQQXsZRDQRUuKlRAnoOx3O956H9zscgYHFHyQcwKq26vTQFf2j/io3zzeAoihomvYroN3zfwn2zvdaL4A6o37UP/UdeQakUim6ersIdASQkGiYDUzL9A5Ip9OEJkIEK0F72NbJDwkymQxCCCzLQtwIBn2DGAMGcr9MtVpFkiRMTJ6tZ3eAqqqtYSHAgLHAGAevBySmEgz1DfFYe8S/5udi68Id4JYg/5BHP9IpaSVuH25JTibZPd11B7TvIB6PI8syh75DFkOLxPwxZjdmmR+e9waIRqP2v/df9ikuFJF9MtPr0yyPLHsDRCIRarUa5eMyl1eX1J/qjI+OkzvLfQLcrszRXGiO7e5tsktZKpWKvZ+3zTeu09ffAe13/lWFngIrrBAOh2k2m9x33rNzt+MtgSM3zztZb8zR+uROPQAAABBkZUJHMzk2RkYyRDI1NzkwMEMwNl22fP8AAAAASUVORK5CYII="></head>
+    <body class="menu-visible">
+        <div class="menu-container desktop-only" style="width: 250px; min-width: 250px;"><div class="menu karoborder-always"><span class="karoage">Karopapier ist seit 5.2.2002 schon 24.8341594 Jahre für Euch da!</span><br>
+
+<div style="display: flex; justify-content: space-between">
+    <b>Hallo Ben Mor</b>
+    <a href="https://www.karopapier.de/abmelden" style="font-size: 12px">Logout</a>
+</div>
+
+
+<ul class="menulinks">
+    <li style="display:flex; justify-content: space-between; position: relative">
+        <a href="https://www.karopapier.de/">Home</a>
+        <a href="https://www.karopapier.de/suche" class="js-applink"><img src="karopapier_api_files/search_v2Ta.png" style="position: absolute; right: 0;top:0; width: 40px"></a>
+    </li>
+    <div class="adventskarolender"><div><span><b>AdventsKarolender</b></span><div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+1
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Action-Adventskarolender</h2>
+        Karo läuft schon viel zu lange einfach so wie es läuft zu rund. 
+Zu wenige unerwartet neue Fehler, zu wenige Änderungen, über die man 
+sich aufregen kann, zu wenige Neuerungen, die niemand haben will und zu 
+wenige neue Bugs... Es ist Zeit für einen Action-Adventskarolender... So
+ wie früher, mit wilden Dingen, die erst nicht funktionieren und dann am
+ nächsten Tag gefixt werden...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+2
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Bald kommts...</h2>
+        Heute hat Didi die letzten von ultimate vorgeschlagenen 
+Änderungen am großen Zug-Umbau eingebaut. Könnten wir morgen vielleicht 
+dann ausrollen, was?
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+3
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>PermaChat</h2>
+        Wer nichts verpassen will kann sich jetzt jede Chat Nachricht als Push schicken lassen. <a href="https://www.karopapier.de/benachrichtigungen">Hier einstellen</a>
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+4
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Youtube Shorts</h2>
+        Der Chat macht jetzt auch Previews für Links auf youtube shorts
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+5
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Smilies willkommheißen dich</h2>
+        Die alten smilies, die von RealMurphys 
+"smilies.welcomes-you.com" kamen, hat er mir freundlicherweise zur 
+Verfügung gestellt - und jetzt werden sie im Browser umgebogen und 
+wieder dargestellt. Aktuell passiert das lediglich in deinem 
+HTML-fähigen Anzeige-Dings
+    </div>
+</div>
+
+
+</div><div class="tuerchen late"><div class="js-tor tuerchen-inner">
+    <span>
+6
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+7
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+8
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+9
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+10
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+11
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+12
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+13
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+14
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+15
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+16
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+17
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+18
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+19
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+20
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+21
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+22
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+23
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+24
+    </span>
+</div>
+
+
+</div></div></div></div>
+    <li><a href="https://www.karopapier.de/forum.php?forumid=4">Neues</a></li>
+    <li><a href="https://block.karopapier.de/">Ganz Neues</a></li>
+    
+
+    <li><a href="https://www.karopapier.de/suche" class="js-applink">Suche</a></li>
+    <li><a href="https://www.karopapier.de/susi.php">Susi von Karo</a></li>
+    
+    <li>
+        <div class="submenu">
+            <span>Das Spiel</span>
+            <ul>
+                <li><a href="https://www.karopapier.de/regeln">Spielregeln</a></li>
+                <li><a href="https://wiki.karopapier.de/FAQs">FAQs</a></li>
+                
+                <li><a href="https://www.karopapier.de/wunschzettel">Wunschzettel</a></li>
+                
+            </ul>
+        </div>
+    </li>
+
+    
+    <li>
+        <div class="submenu submenu-expanded">
+            <span>Laufende Spiele</span>
+            <ul>
+                <li><a href="https://www.karopapier.de/spiele/?mine=0">Alle</a></li>
+                <li><a href="https://www.karopapier.de/spiele/">Suche (Nur meine)</a></li>
+                <li><a href="https://www.karopapier.de/dran" class="js-applink">Ich bin dran</a></li>
+            </ul>
+        </div>
+    </li>
+
+<!--    <li>-->
+<!--        <div class="submenu">-->
+<!--            <span>Neue Spiele</span>-->
+<!--            <ul>-->
+                <li style="padding: 5px 0 10px"><a href="https://www.karopapier.de/erstellen" class="js-applink"><b>Spiel erstellen</b></a></li>
+<!--                <li><a href="/newgame.php">... oder so wie 2002</a></li>-->
+<!--                <li><a href="/creategame.php">... oder so wie 2007</a></li>-->
+<!--            </ul>-->
+<!--        </div>-->
+<!--    </li>-->
+
+    <li>
+        <div class="submenu">
+            <span>Karten</span>
+            <ul>
+                <li><a href="https://www.karopapier.de/kartenbewertung">Kartenbewertung</a></li>
+                <li><a href="https://www.karopapier.de/kartendesign.php">Kartendesign</a></li>
+                <li><a href="https://www.karopapier.de/editor" class="js-applink">KaMEL - Karteneditor</a></li>
+                <li><a href="https://www.karopapier.de/usermap">Eigene Karten der Spieler</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Community</span>
+            <ul>
+                <li><a href="https://www.karopapier.de/users.php">Wer spielt mit?</a></li>
+                <li><a href="https://www.karopapier.de/wer-wohnt-wo">Wer wohnt wo?</a></li>
+                <li><a href="https://www.karopapier.de/wer-wen-wie" class="js-applink">Wer-Wen-Wie</a></li>
+                <li><a href="https://www.karopapier.de/signup.php">Neue(n) einladen</a></li>
+                <li><a href="https://www.karopapier.de/addicts">Karo-Addicts</a></li>
+                <li><a href="https://www.karopapier.de/toploader.php">Aktivste Einlader</a></li>
+                <li><a href="https://www.karopapier.de/mailer.php">Mail an Mitspieler</a></li>
+                <li><a href="https://www.karopapier.de/zettel" class="js-applink">Zettel an Mitspieler</a></li>
+                <li><a href="https://www.karopapier.de/birthdays.php">Geburztaxkinder</a></li>
+                <li><a href="https://www.karopapier.de/stats.php">Statistiken</a></li>
+                <li><a href="https://www.karopapier.de/polls.php">Umfragen</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Einstellungen</span>
+            <ul>
+                <li><a class="submenulink" href="https://www.karopapier.de/einstellungen">Daten/Einstellungen</a></li>
+                <li><a href="https://www.karopapier.de/benachrichtigungen" class="js-applink">Benachrichtigungen</a></li>
+                <li><a class="submenulink" href="https://www.karopapier.de/geomapenter.php">Mein Wohnort</a></li>
+                <li><a class="submenulink" href="https://www.karopapier.de/passwort">Passwort</a></li>
+                <li><a class="submenulink" href="https://www.karopapier.de/karte.php">Kartendarstellung</a></li>
+                <li><a class="submenulink" href="https://www.karopapier.de/faulpelz.php">FAUL:PELZ</a></li>
+                <li><a class="submenulink" href="https://www.karopapier.de/altpapiertonne">Abmelden/Löschen</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Foren</span>
+            <ul>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=1">Allgemeines Forum</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=3">Bugfinder</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=4">Didis Newsforum</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=6">International Board</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=5">KaroWiki</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=8">Meisterschaften und Ranglisten</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=7">Umgefallener Reissack</a></li>
+                <li><a href="https://www.karopapier.de/forum.php?forumid=2">Wunschzettel</a></li>
+            </ul>
+        </div>
+    </li>
+
+    
+
+    <li>
+        <div class="submenu">
+            <span>Rund um Karopapier</span>
+            <ul>
+                <li><a href="https://www.karopapier.de/zufi">ZUFI</a></li>
+                <li><a href="https://wiki.karopapier.de/" target="_blank">KaroWiki</a></li>
+                <li><a href="https://www.karopapier.de/zeuch">KaroZeuch</a></li>
+            </ul>
+        </div>
+    </li>
+    
+    <li><a href="https://www.karopapier.de/chat" class="js-applink">Chat</a></li>
+    <li><a href="https://www.karopapier.de/karolenderblatt">Karolenderblatt</a></li>
+    <li onclick="dranfenster()" class="clickable">Popup</li>
+    
+    <li>&nbsp;</li>
+    <li><a href="https://www.nichtdran.de/" target="_blank">Nicht dran?</a></li>
+    <li><a href="https://www.karopapier.de/blocker">Blockerliste</a></li>
+    <li><a href="https://www.karopapier.de/support.php">Support karopapier</a></li>
+    <li><a href="https://www.karopapier.de/rechtliches">Rechtliches</a></li>
+    <li><a href="https://www.karopapier.de/links">Schamlose Eigenwerbung</a></li>
+    <li><a href="javascript:fluch()">Verwirre mich!</a></li>
+</ul>
+<script>
+    function dranfenster() {
+        window.open("/dran.php?dranbin=1", "Karo", "width=20,height=20");
+    }
+
+    function fluch() {
+        if (typeof Fluchstaben === 'undefined') {
+            const s = document.createElement('script');
+            s.src = '/js/Fluchstaben.js?v=' + Math.round(Math.random() * 1000000);
+            s.onload = () => {
+                doFluch();
+            }
+            document.body.appendChild(s);
+        } else {
+            doFluch();
+        }
+    }
+
+    function doFluch() {
+        new Fluchstaben(document.body, .7);
+    }
+</script>
+
+<p style="text-align: center">
+    Zugzähler: <br><b><span class="moveCount">41327186</span></b><br>seit dem Relaunch am 18.06.03
+</p>
+<div class="js-version"><div>Version vom 01.12.2026:<br>
+<a href="https://www.karopapier.de/version">Action-Adventskarolender</a>
+
+</div></div>
+</div></div>
+        <div class="container">
+            <div class="broadcast-wrapper"></div>
+            <div class="game-notifications-wrapper"></div>
+            <header>
+                <ul class="top-nav medium-above-only"><li><img class="menu-toggle" src="karopapier_api_files/menu-toggle_v2Ta.jpg"></li>
+
+<li><a href="https://www.karopapier.de/dran" class="js-applink">
+    Dran
+    
+    (5)
+    
+</a></li>
+<li><a href="https://www.karopapier.de/chat" class="js-applink">Chat</a></li>
+<li><a href="https://www.karopapier.de/erstellen" class="js-applink">Neues Spiel</a></li>
+<li><a href="https://www.karopapier.de/susi.php">Susi</a></li>
+<li><a href="https://www.karopapier.de/zettel" class="js-applink">Zettel</a></li>
+
+</ul>
+                                    <div class="header-dran-preview"></div>
+                    <div class="header-user-infobar medium-above-only"></div>
+                            </header>
+            <section class="content transition-fade" id="swup">
+                
+                
+                    <h1 class="karoborder">Karo API Browser</h1>
+    <div class="api-browser">
+        <div class="api-console">
+            <form>
+                <label for="url">URL</label>
+                <input type="text" name="url" id="url" placeholder="/api/user/check" autocapitalize="none" spellcheck="false">
+                <input type="submit" value="Senden">
+            </form>
+            <div class="api-result" tabindex="0" role="region" aria-label="API-Ergebnis">
+                <pre id="jsonCode">{}</pre>
+                <img id="img" alt="Ergebnis des API-Bildaufrufs" hidden="">
+            </div>
+        </div>
+        <div class="urls">
+                            <h2>user</h2>
+                                    <p>Alles rund um den Benutzer</p>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users" class="apiUrl">/api/users</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users?invitable=1" class="apiUrl">/api/users?invitable=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users?login=Bot" class="apiUrl">/api/users?login=Bot</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users?desperate=1" class="apiUrl">/api/users?desperate=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users/1" class="apiUrl">/api/users/1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 bot ">
+                                                            <a href="https://www.karopapier.de/api/users/773" class="apiUrl">/api/users/773</a>
+                                                        <span class="apiInfo"> APIv2, bot</span>
+                        </li>
+                                                                    <li class="APIv2 superCreator ">
+                                                            <a href="https://www.karopapier.de/api/users/2248" class="apiUrl">/api/users/2248</a>
+                                                        <span class="apiInfo"> APIv2, superCreator</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users/Botrix" class="apiUrl">/api/users/Botrix</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/user/check" class="apiUrl">/api/user/check</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/user/favs" class="apiUrl">/api/user/favs</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2(keinLimit liefertalle) ">
+                                                            <a href="https://www.karopapier.de/api/users/773/dran" class="apiUrl">/api/users/773/dran</a>
+                                                        <span class="apiInfo"> APIv2 (kein Limit, liefert alle)</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/blockers" class="apiUrl">/api/blockers</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/users/1/blockers" class="apiUrl">/api/users/1/blockers</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/notes" class="apiUrl">/api/notes</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/notes/100000" class="apiUrl">/api/notes/100000</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/planned-moves" class="apiUrl">/api/planned-moves</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/planned-moves/100000" class="apiUrl">/api/planned-moves/100000</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/key" class="apiUrl">/api/key</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/usersettings" class="apiUrl">/api/usersettings</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                    </ul>
+                            <h2>games</h2>
+                                    <p>Die API ist über <code>/games</code> und momentan noch über <code>/games3</code> erreichbar. Die Daten sind identisch. Nachwirkungen einer Umstellung, games3 wird irgendwann entfernt</p>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games/44773" class="apiUrl">/api/games/44773</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games/44773?mapcode=1" class="apiUrl">/api/games/44773?mapcode=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games/44773?mapcode=1&amp;players=1" class="apiUrl">/api/games/44773?mapcode=1&amp;players=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games/44773?players=1" class="apiUrl">/api/games/44773?players=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games/44773?moves=1" class="apiUrl">/api/games/44773?moves=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 VerhaltenundParametersiehe&quot;/spiele/&quot; Defaultsbeachten ">
+                                                            <a href="https://www.karopapier.de/api/games" class="apiUrl">/api/games</a>
+                                                        <span class="apiInfo"> APIv2, Verhalten und Parameter siehe "/spiele/", Defaults beachten</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?favourites=1" class="apiUrl">/api/games?favourites=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?mine=0&amp;sort=gid" class="apiUrl">/api/games?mine=0&amp;sort=gid</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?sort=gid" class="apiUrl">/api/games?sort=gid</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?user=1" class="apiUrl">/api/games?user=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?user=1&amp;sort=gid" class="apiUrl">/api/games?user=1&amp;sort=gid</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?user=1&amp;finished=true" class="apiUrl">/api/games?user=1&amp;finished=true</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 SuchenachBegriffirgendwoimTitel ">
+                                                            <a href="https://www.karopapier.de/api/games?name=papier&amp;nameStart=0&amp;mine=0" class="apiUrl">/api/games?name=papier&amp;nameStart=0&amp;mine=0</a>
+                                                        <span class="apiInfo"> APIv2, Suche nach Begriff irgendwo im Titel</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?user=1&amp;finished=true&amp;limit=1&amp;offset=300" class="apiUrl">/api/games?user=1&amp;finished=true&amp;limit=1&amp;offset=300</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/games?user=1&amp;limit=2&amp;offset=3000" class="apiUrl">/api/games?user=1&amp;limit=2&amp;offset=3000</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                    </ul>
+                            <h2>maps</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/maps/" class="apiUrl">/api/maps/</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/maps/?mapcode=true" class="apiUrl">/api/maps/?mapcode=true</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/maps/1" class="apiUrl">/api/maps/1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/maps/1?mapcode=true" class="apiUrl">/api/maps/1?mapcode=true</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/mapcode/1" class="apiUrl">/api/mapcode/1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/mapcode/1.txt" class="apiUrl">/api/mapcode/1.txt</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2(fürNachtupdates) ">
+                                                            <a href="https://www.karopapier.de/api/gamemap/8295" class="apiUrl">/api/gamemap/8295</a>
+                                                        <span class="apiInfo"> APIv2 (für Nachtupdates)</span>
+                        </li>
+                                    </ul>
+                            <h2>mapimages</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/map/1" class="apiUrl">/map/1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.png?thumb=true" class="imgUrl">/map/1.png?thumb=true</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.gif?thumb=true" class="imgUrl">/map/1.gif?thumb=true</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.jpg?thumb=true" class="imgUrl">/map/1.jpg?thumb=true</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.png?size=1&amp;cps=false" class="imgUrl">/map/1.png?size=1&amp;cps=false</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.png?size=5&amp;border=2" class="imgUrl">/map/1.png?size=5&amp;border=2</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.png?width=120" class="imgUrl">/map/1.png?width=120</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.png?width=250" class="imgUrl">/map/1.png?width=250</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                                                    <li class="Image ">
+                                                            <a href="https://www.karopapier.de/map/1.png?height=100" class="imgUrl">/map/1.png?height=100</a>
+                                                        <span class="apiInfo"> Image</span>
+                        </li>
+                                    </ul>
+                            <h2>generators</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators" class="apiUrl">/api/generators</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/bagger" class="apiUrl">/api/generators/bagger</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/bagger?seed=&amp;laenge=350&amp;dimx=80&amp;dimy=50&amp;cpfreq=10&amp;matschepampe=0" class="apiUrl">/api/generators/bagger?seed=&amp;laenge=350&amp;dimx=80&amp;dimy=50&amp;cpfreq=10&amp;matschepampe=0</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/couscous" class="apiUrl">/api/generators/couscous</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/couscous?seed=&amp;dimx=30&amp;dimy=30&amp;cpfreq=10&amp;matschepampe=5" class="apiUrl">/api/generators/couscous?seed=&amp;dimx=30&amp;dimy=30&amp;cpfreq=10&amp;matschepampe=5</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/fernschreiber" class="apiUrl">/api/generators/fernschreiber</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/fernschreiber?seed=&amp;url=" class="apiUrl">/api/generators/fernschreiber?seed=&amp;url=</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/geradeaus" class="apiUrl">/api/generators/geradeaus</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/geradeaus?seed=&amp;players=5&amp;length=500&amp;cps=9&amp;variation=0.01&amp;direction=90" class="apiUrl">/api/generators/geradeaus?seed=&amp;players=5&amp;length=500&amp;cps=9&amp;variation=0.01&amp;direction=90</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/irrkarten" class="apiUrl">/api/generators/irrkarten</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/irrkarten?seed=&amp;players=3&amp;dimx=6&amp;dimy=6&amp;Raum_x=6&amp;Raum_y=6&amp;p_Sackgassen=30&amp;numCP=0" class="apiUrl">/api/generators/irrkarten?seed=&amp;players=3&amp;dimx=6&amp;dimy=6&amp;Raum_x=6&amp;Raum_y=6&amp;p_Sackgassen=30&amp;numCP=0</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/kartograph" class="apiUrl">/api/generators/kartograph</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/kartograph?seed=&amp;players=7&amp;length=20&amp;vxMin=1&amp;vxMax=6&amp;vyMin=1&amp;vyMax=7" class="apiUrl">/api/generators/kartograph?seed=&amp;players=7&amp;length=20&amp;vxMin=1&amp;vxMax=6&amp;vyMin=1&amp;vyMax=7</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/kindergarten" class="apiUrl">/api/generators/kindergarten</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/kindergarten?seed=&amp;width=50&amp;height=50&amp;filllevel=35&amp;checkpoints=4&amp;players=5&amp;minKarosPerCPF=3&amp;maxKarosPerCPF=4&amp;scatteredStarts=0&amp;scatteredFinishs=0&amp;scatteredCps=0&amp;minObjectSize=5&amp;maxObjectSize=10&amp;asphaltspec=O&amp;objectspec=XZYNWVGL" class="apiUrl">/api/generators/kindergarten?seed=&amp;width=50&amp;height=50&amp;filllevel=35&amp;checkpoints=4&amp;players=5&amp;minKarosPerCPF=3&amp;maxKarosPerCPF=4&amp;scatteredStarts=0&amp;scatteredFinishs=0&amp;scatteredCps=0&amp;minObjectSize=5&amp;maxObjectSize=10&amp;asphaltspec=O&amp;objectspec=XZYNWVGL</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/pauspapier" class="apiUrl">/api/generators/pauspapier</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/pauspapier?seed=&amp;widthMin=4&amp;widthMax=4&amp;cps=5&amp;obstacles=10&amp;background=XXXYYZZZ&amp;gid=0&amp;player=0&amp;ignoreCrashs=0&amp;firstMove=0&amp;lastMove=0" class="apiUrl">/api/generators/pauspapier?seed=&amp;widthMin=4&amp;widthMax=4&amp;cps=5&amp;obstacles=10&amp;background=XXXYYZZZ&amp;gid=0&amp;player=0&amp;ignoreCrashs=0&amp;firstMove=0&amp;lastMove=0</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/u7" class="apiUrl">/api/generators/u7</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/u7?seed=&amp;mid=%2A&amp;mapPlayers=&amp;scaleX=1&amp;scaleY=1&amp;rotation=0&amp;scaler=ultimate&amp;redistStarts=0&amp;redistFinishes=0&amp;redistCPs=0&amp;players=&amp;finishes=&amp;cps=&amp;remap=&amp;tile=&amp;trim=0&amp;actions=SRMTDNB&amp;inputMapIsNight=0" class="apiUrl">/api/generators/u7?seed=&amp;mid=%2A&amp;mapPlayers=&amp;scaleX=1&amp;scaleY=1&amp;rotation=0&amp;scaler=ultimate&amp;redistStarts=0&amp;redistFinishes=0&amp;redistCPs=0&amp;players=&amp;finishes=&amp;cps=&amp;remap=&amp;tile=&amp;trim=0&amp;actions=SRMTDNB&amp;inputMapIsNight=0</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/zickzack" class="apiUrl">/api/generators/zickzack</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/generators/zickzack?seed=&amp;widthMin=4&amp;widthMax=4&amp;cps=5&amp;obstacles=10&amp;background=XXXYYZZZ&amp;length=15&amp;zickMin=30&amp;zickMax=120&amp;zackMin=1&amp;zackMax=25&amp;dimXMax=50&amp;dimYMax=50&amp;cross=0&amp;startAngle=-1" class="apiUrl">/api/generators/zickzack?seed=&amp;widthMin=4&amp;widthMax=4&amp;cps=5&amp;obstacles=10&amp;background=XXXYYZZZ&amp;length=15&amp;zickMin=30&amp;zickMax=120&amp;zackMin=1&amp;zackMax=25&amp;dimXMax=50&amp;dimYMax=50&amp;cross=0&amp;startAngle=-1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                    </ul>
+                            <h2>chat</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat/last" class="apiUrl">/api/chat/last</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat?start=357194&amp;limit=20" class="apiUrl">/api/chat?start=357194&amp;limit=20</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat?start=11965&amp;limit=1" class="apiUrl">/api/chat?start=11965&amp;limit=1</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat?date=01.01.2000&amp;limit=12" class="apiUrl">/api/chat?date=01.01.2000&amp;limit=12</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat?date=2000-01-01&amp;limit=20" class="apiUrl">/api/chat?date=2000-01-01&amp;limit=20</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat/11965" class="apiUrl">/api/chat/11965</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/chat/users" class="apiUrl">/api/chat/users</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                    </ul>
+                            <h2>messaging</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/contacts" class="apiUrl">/api/contacts</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/messages" class="apiUrl">/api/messages</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/messages?limit=5" class="apiUrl">/api/messages?limit=5</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/messages?after=2026-11-26" class="apiUrl">/api/messages?after=2026-11-26</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2(alleeinesUsers) ">
+                                                            <a href="https://www.karopapier.de/api/messages/1" class="apiUrl">/api/messages/1</a>
+                                                        <span class="apiInfo"> APIv2 (alle eines Users)</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/messages/1?after=2026-11-26" class="apiUrl">/api/messages/1?after=2026-11-26</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                    </ul>
+                            <h2>misc</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/karolenderblatt/2026-12-06" class="apiUrl">/api/karolenderblatt/2026-12-06</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/smilies" class="apiUrl">/api/smilies</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                                                    <li class="APIv2 ">
+                                                            <a href="https://www.karopapier.de/api/tags/suggested-tags" class="apiUrl">/api/tags/suggested-tags</a>
+                                                        <span class="apiInfo"> APIv2</span>
+                        </li>
+                                    </ul>
+                            <h2>deprecated/obsolete</h2>
+                                <ul class="apilist">
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/user/1" class="apiUrl">/api/user/1</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/user/Botrix" class="apiUrl">/api/user/Botrix</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/users/Botrix" class="apiUrl">/api/users/Botrix</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/user/check.json" class="apiUrl">/api/user/check.json</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/users/check" class="apiUrl">/api/users/check</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/user/773/dran" class="apiUrl">/api/user/773/dran</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/map/" class="apiUrl">/api/map/</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                                                    <li class="APIv2 deprecated ">
+                                                            <a href="https://www.karopapier.de/api/map/1" class="apiUrl">/api/map/1</a>
+                                                        <span class="apiInfo"> APIv2, deprecated</span>
+                        </li>
+                                    </ul>
+                            <h2>obsolete/legacy</h2>
+                                <ul class="apilist">
+                                                                    <li class="LegacyAPIcompatibility ">
+                                                            <a href="https://www.karopapier.de/api/user/773/dran.json" class="apiUrl">/api/user/773/dran.json</a>
+                                                        <span class="apiInfo"> Legacy API compatibility</span>
+                        </li>
+                                                                    <li class="LegacyAPIcompatibility ">
+                                                            <a href="https://www.karopapier.de/api/game/44773/details.json" class="apiUrl">/api/game/44773/details.json</a>
+                                                        <span class="apiInfo"> Legacy API compatibility</span>
+                        </li>
+                                                                    <li class="LegacyAPIcompatibility ">
+                                                            <a href="https://www.karopapier.de/api/chat/list.json" class="apiUrl">/api/chat/list.json</a>
+                                                        <span class="apiInfo"> Legacy API compatibility</span>
+                        </li>
+                                    </ul>
+                            <h2>proxy</h2>
+                                <ul class="apilist">
+                                                                    <li class="Volkswurst ">
+                                                            <a href="https://www.karopapier.de/api/volkswurst" class="apiUrl">/api/volkswurst</a>
+                                                        <span class="apiInfo"> Volkswurst</span>
+                        </li>
+                                                                    <li class="Sprichwortrekombinator ">
+                                                            <a href="https://www.karopapier.de/api/sprichwort" class="apiUrl">/api/sprichwort</a>
+                                                        <span class="apiInfo"> Sprichwortrekombinator</span>
+                        </li>
+                                                                    <li class="Chefkoch ">
+                                                            <a href="https://www.karopapier.de/api/chefkoch" class="apiUrl">/api/chefkoch</a>
+                                                        <span class="apiInfo"> Chefkoch</span>
+                        </li>
+                                    </ul>
+                            <h2>external</h2>
+                                <ul class="apilist">
+                                                                    <li class="kilisAPI ">
+                                                            <a href="https://volkswurst.de/api/" class="apiUrl">https://volkswurst.de/api/</a>
+                                                        <span class="apiInfo"> kilis API</span>
+                        </li>
+                                    </ul>
+                        <h3>Zusatzinfos und nicht testbare Requests</h3>
+            <ul>
+                <li><b>API Auth</b>
+                    <ul>
+                        <li>
+                            Empfohlen: Bei jedem Request über den Header "X-Auth-Key" den api_key setzen, den man über
+                            /api/key bekommen kann.
+                            Erspart jegliches Cookie-Gehampel. Beispiel in CURL:<br>
+                            <pre>curl https://www.karopapier.de/api/user/check -H "x-auth-key: abcdefghijkl123"</pre>
+                            Der Key kann mit einem DELETE request auf /api/key zurückgesetzt/gelöscht werden.
+                        </li>
+
+                        <li>NICHT-MACH Langsame Auth: Bei jedem Request über die Header "X-Auth-Login" und
+                            "X-Auth-Password" die Daten setzen. Einfach, dauert allerdings, denn die
+                            Passwort-Validierung braucht Rechenzeit. Beispiel in CURL:<br>
+                            <pre>curl https://www.karopapier.de/api/user/check -H "x-auth-login: Didi" -H "x-auth-password: password2028"</pre>
+                        </li>
+                        <li>Auth Veraltet: POST: /api/user/login -- Man poste ein JSON array
+                            {"login":"Didi","password":"Karo4ever"}
+                            und erhält entweder error 403 oder die API-Daten des User UND 1-2 Cookies, die man sich
+                            aufheben und immer mitschicken sollte (wegen App und alten Scripts geht als alias auch noch
+                            /api/login, soll aber eigentlich sterben).
+                        </li>
+                    </ul>
+                </li>
+                <li><b>Settings</b>
+                    <ul>
+                        <li>Settings generell: PATCH mit Updates wie abgeholt, <a href="https://www.karopapier.de/api/example/user/settings">
+                                Beispiel hier</a></li>
+                    </ul>
+                </li><li><b>Favoriten</b>
+                    <ul>
+                        <li>Favouriten: PUT: /api/user/favs/12345</li>
+                        <li>Favouriten: DELETE: /api/user/favs/12345</li>
+                    </ul>
+                </li>
+                <li><b>Notizen</b>
+                    <ul>
+                        <li>PUT: /api/notes/12345 -- JSON-Body {text:"Merken: Nicht letzter werden"}</li>
+                        <li> DELETE: /api/notes/12345 (oder Body mit leerem Text, also {text:""})</li>
+                        <li> DELETE: /api/notes/12345 (oder Body mit leerem Text, also {text:""})</li>
+                    </ul>
+                </li>
+                <li><b>Planned Moves</b> PUT: /api/planned-moves/12345 -- JSON-Body
+                    [{x:"1",y:"2",xv:"3",yv:"-4"},{...}]
+                </li>
+                <li><b>Chat-Nachricht</b> POST /api/chat -- JSON-Body {msg: 'Mein Nachricht im Chat'}<br>Optional ein
+                    ref: 123456
+                    mitschicken, was eine id-Referenz auf eine existierende Nachricht ist
+                </li>
+
+                <li><b>Neues Spiel</b> POST auf /api/game - <a href="https://www.karopapier.de/api/example/game/new">Am besten hier das Beispiel
+                        anschauen</a></li>
+                <li><b>Aussteigen</b> DELETE /games/12345</li>
+                <li><b>Zettel</b>
+                    <ul>
+                        <li>Neue Nachricht: POST /api/messages/1 -- JSON body mit {text: "Hallo Didi!"}</li>
+                        <li>Zettel Lesebestätigung: PATCH /api/contacts/1 -- Setzt dann den "Unread Counter" uc, also
+                            ungelesene pro Kontakt zurück
+                        </li>
+                    </ul>
+                </li>
+                <li><b>Previews</b> Wenn ein Thumbnail für ein Spiel fehlt, POST /api/preview/{game_id} und der
+                    Daumennagelmaler macht das Bild
+                </li>
+                <li><b>Generatoren</b> POST /api/mapgenerator/generate -- JSON Body zB<br> <code>
+                        {
+                        "generator": "kartograph", "players": 5
+                        }
+                    </code>
+
+                    - der Generator erzeugt eine zufällige Karte und
+                    liefert die dazugehörigen Map-Informationen zurück.<br>
+                    Neben der Generatoren-ID bzw Namen können weitere Parameter geschickt werden.
+                    Die Einstellungen sind vom Generator abhängig und sehen aktuell so aus:
+                    <i>Verfügbare Generatoren-IDs und Parameter sowie Defaults:</i>
+                    <ul>
+                                                    <li>
+                                bagger:
+                                <code>
+                                    {
+    "seed": "",
+    "laenge": 350,
+    "dimx": 80,
+    "dimy": 50,
+    "cpfreq": 10,
+    "matschepampe": 0
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                couscous:
+                                <code>
+                                    {
+    "seed": "",
+    "dimx": 30,
+    "dimy": 30,
+    "cpfreq": 10,
+    "matschepampe": 5
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                fernschreiber:
+                                <code>
+                                    {
+    "seed": "",
+    "url": ""
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                geradeaus:
+                                <code>
+                                    {
+    "seed": "",
+    "players": 5,
+    "length": 500,
+    "cps": 9,
+    "variation": 0.01,
+    "direction": 90
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                irrkarten:
+                                <code>
+                                    {
+    "seed": "",
+    "players": 3,
+    "dimx": 6,
+    "dimy": 6,
+    "Raum_x": 6,
+    "Raum_y": 6,
+    "p_Sackgassen": 30,
+    "numCP": 0
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                kartograph:
+                                <code>
+                                    {
+    "seed": "",
+    "players": 7,
+    "length": 20,
+    "vxMin": 1,
+    "vxMax": 6,
+    "vyMin": 1,
+    "vyMax": 7
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                kindergarten:
+                                <code>
+                                    {
+    "seed": "",
+    "width": 50,
+    "height": 50,
+    "filllevel": 35,
+    "checkpoints": 4,
+    "players": 5,
+    "minKarosPerCPF": 3,
+    "maxKarosPerCPF": 4,
+    "scatteredStarts": 0,
+    "scatteredFinishs": 0,
+    "scatteredCps": 0,
+    "minObjectSize": 5,
+    "maxObjectSize": 10,
+    "asphaltspec": "O",
+    "objectspec": "XZYNWVGL"
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                pauspapier:
+                                <code>
+                                    {
+    "seed": "",
+    "widthMin": 4,
+    "widthMax": 4,
+    "cps": 5,
+    "obstacles": 10,
+    "background": "XXXYYZZZ",
+    "gid": 0,
+    "player": "0",
+    "ignoreCrashs": 0,
+    "firstMove": 0,
+    "lastMove": 0
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                u7:
+                                <code>
+                                    {
+    "seed": "",
+    "mid": "*",
+    "mapPlayers": "",
+    "scaleX": 1,
+    "scaleY": 1,
+    "rotation": 0,
+    "scaler": "ultimate",
+    "redistStarts": 0,
+    "redistFinishes": 0,
+    "redistCPs": 0,
+    "players": "",
+    "finishes": "",
+    "cps": "",
+    "remap": "",
+    "tile": "",
+    "trim": 0,
+    "actions": "SRMTDNB",
+    "inputMapIsNight": false
+}
+                                </code>
+                            </li>
+                                                    <li>
+                                zickzack:
+                                <code>
+                                    {
+    "seed": "",
+    "widthMin": 4,
+    "widthMax": 4,
+    "cps": 5,
+    "obstacles": 10,
+    "background": "XXXYYZZZ",
+    "length": 15,
+    "zickMin": 30,
+    "zickMax": 120,
+    "zackMin": 1,
+    "zackMax": 25,
+    "dimXMax": 50,
+    "dimYMax": 50,
+    "cross": 0,
+    "startAngle": -1
+}
+                                </code>
+                            </li>
+                                            </ul>
+                    Zusätzlich kann <code>{"night":"1"}</code> mit gesetzt werden, um Nachtkarten zu erzeugen (außer
+                    Fernschreiber)
+                </li>
+            </ul>
+            <p>Dies soll zur Dokumentation der bisherigen verfügbaren API-Calls dienen.<br>
+                Vorschläge bitte PER EMAIL!</p>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (() => {
+            const browser = document.querySelector('.api-browser');
+            const urlInput = browser.querySelector('#url');
+            const result = browser.querySelector('.api-result');
+            const code = browser.querySelector('#jsonCode');
+            const image = browser.querySelector('#img');
+            const imageUrls = new Set(Array.from(browser.querySelectorAll('.imgUrl'), link => link.href));
+            let pendingRequest;
+
+            browser.querySelector('form').addEventListener('submit', event => {
+                event.preventDefault();
+                apiCall();
+            });
+            browser.querySelectorAll('.apiUrl, .imgUrl').forEach(link => {
+                link.addEventListener('click', event => {
+                    event.preventDefault();
+                    urlInput.value = link.href;
+                    apiCall();
+                });
+            });
+
+            async function apiCall() {
+                const url = urlInput.value.trim();
+                if (!url) return;
+                pendingRequest?.abort();
+                result.scrollTop = 0;
+                let resolvedUrl;
+                try {
+                    resolvedUrl = new URL(url, document.baseURI);
+                } catch (error) {
+                    image.hidden = true;
+                    code.hidden = false;
+                    code.classList.remove('generator-result');
+                    code.textContent = 'Ungültige URL.';
+                    return;
+                }
+                code.classList.toggle('generator-result', /^\/api\/generators(?:\/|$)/.test(resolvedUrl.pathname));
+                const isImage = /\.(png|gif|jpe?g|webp|svg|avif|bmp|ico)$/i.test(resolvedUrl.pathname) || imageUrls.has(resolvedUrl.href);
+                image.hidden = !isImage;
+                code.hidden = isImage;
+                if (isImage) {
+                    image.src = resolvedUrl.href;
+                    return;
+                }
+                code.textContent = 'Lade ' + url;
+                const request = new AbortController();
+                pendingRequest = request;
+                try {
+                    const response = await fetch(resolvedUrl.href, {
+                        signal: request.signal,
+                        headers: {Accept: 'application/json, text/plain, */*'},
+                    });
+                    let text = await response.text();
+                    if (request.signal.aborted) return;
+                    if (response.ok) {
+                        try {
+                            text = JSON.stringify(JSON.parse(text), null, 4).replace(/\\r/g, '').replace(/\\n/g, '\n');
+                        } catch (error) {
+                            // Generator responses contain plain map code instead of JSON.
+                        }
+                    }
+                    code.textContent = text || (response.ok ? '' : 'Der Aufruf ist fehlgeschlagen.');
+                } catch (error) {
+                    if (!request.signal.aborted) {
+                        code.textContent = 'Der Aufruf ist fehlgeschlagen.';
+                    }
+                }
+            }
+        })();
+    </script>
+            </section>
+            <div class="modal-container hidden"></div>
+                        
+<link rel="stylesheet" href="karopapier_api_files/app-b57de04be473265b7cde2520c7aef9f4_v2Ta.css">
+<link rel="stylesheet" href="karopapier_api_files/live.min-59166e3b7b54eff97026293556d2242a_v2Ta.css">
+<script type="importmap">
+{
+    "imports": {
+        "app": "/assets/app-8e03e6dbe2f283051f848709251e9c4e.js",
+        "/assets/bootstrap.js": "/assets/bootstrap-c423b8bbc1f9cae218c105ca8ca9f767.js",
+        "/assets/styles/app.css": "data:application/javascript,",
+        "@symfony/stimulus-bundle": "/assets/@symfony/stimulus-bundle/loader-20ecc10cbbb74d097d458e14577bcd99.js",
+        "@hotwired/stimulus": "/assets/vendor/@hotwired/stimulus/stimulus.index-4b8ccd71e6b1c4ddba22853d5a50a26c.js",
+        "/assets/@symfony/stimulus-bundle/controllers.js": "/assets/@symfony/stimulus-bundle/controllers-dd8e3cf45e6ffc9982f6a1c9e85366aa.js",
+        "/assets/@symfony/ux-live-component/live_controller.js": "/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js",
+        "/assets/@symfony/ux-live-component/live.min.css": "data:application/javascript,",
+        "/assets/controllers/geo_controller.js": "/assets/controllers/geo_controller-f25f52751e3777183885a6f193613910.js",
+        "/assets/controllers/hello_controller.js": "/assets/controllers/hello_controller-55882fcad241d2bea50276ea485583bc.js",
+        "/assets/controllers/dirty_form_controller.js": "/assets/controllers/dirty_form_controller-01503add558b9c50975c42975a77b06c.js",
+        "/assets/@symfony/ux-leaflet-map/map_controller.js": "/assets/@symfony/ux-leaflet-map/map_controller-b32728b32b17055f0d97be45885ca135.js",
+        "leaflet": "/assets/vendor/leaflet/leaflet.index-63df962efa2291c98faecac6c65e0647.js",
+        "leaflet/dist/leaflet.min.css": "data:application/javascript,document.head.appendChild%28Object.assign%28document.createElement%28%22link%22%29%2C%7Brel%3A%22stylesheet%22%2Chref%3A%22%2Fassets%2Fvendor%2Fleaflet%2Fdist%2Fleaflet.min-eca67356f10ad8812f66fd3ac8e63d08.css%22%7D%29%29",
+        "@symfony/ux-leaflet-map": "/assets/@symfony/ux-leaflet-map/map_controller-b32728b32b17055f0d97be45885ca135.js",
+        "@symfony/ux-live-component": "/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js"
+    }
+}
+</script>
+<!-- ES Module Shims: Import maps polyfill for modules browsers without import maps support -->
+<script async="" src="karopapier_api_files/es-module-shims_v2Ta.js"></script>
+<link rel="modulepreload" href="https://www.karopapier.de/assets/app-8e03e6dbe2f283051f848709251e9c4e.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/bootstrap-c423b8bbc1f9cae218c105ca8ca9f767.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/@symfony/stimulus-bundle/loader-20ecc10cbbb74d097d458e14577bcd99.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/vendor/@hotwired/stimulus/stimulus.index-4b8ccd71e6b1c4ddba22853d5a50a26c.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/@symfony/stimulus-bundle/controllers-dd8e3cf45e6ffc9982f6a1c9e85366aa.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/controllers/geo_controller-f25f52751e3777183885a6f193613910.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/controllers/hello_controller-55882fcad241d2bea50276ea485583bc.js">
+<link rel="modulepreload" href="https://www.karopapier.de/assets/controllers/dirty_form_controller-01503add558b9c50975c42975a77b06c.js">
+<script type="module">import 'app';</script>            <footer class="desktop-only"></footer>
+        </div>
+        <div class="mobile-nav mobile-only"><div class="mobile-nav-quicklinks">
+    <div class="mobile-nav-toggle js-toggle">
+        <img src="karopapier_api_files/menu-toggle_v2Ta.jpg">
+    </div>
+    
+    <div class="mobile-nav-item"><a href="https://www.karopapier.de/dran" class="js-applink">Dran&nbsp;(5)</a></div>
+    <div class="mobile-nav-item"><a href="https://www.karopapier.de/chat" class="js-applink">Chat</a></div>
+    <div class="mobile-nav-item"><a href="https://www.karopapier.de/erstellen" class="js-applink">Spiel</a></div>
+    <div class="mobile-nav-item"><a href="https://www.karopapier.de/susi.php">Susi</a></div>
+    <div class="mobile-nav-item"><a href="https://www.karopapier.de/zettel" class="js-applink">Zettel</a>
+    </div>
+    
+</div>
+<div class="mobile-menu"></div>
+</div>
+
+                    <script src="karopapier_api_files/nav_v2Ta.js"></script>
+                <script>
+            const d = new Date();
+            // Besoffen am 1.1.
+            if (d.getDate() === 1 && d.getMonth() === 0) {
+                document.getElementsByTagName('html')[0].classList.add('prost-neujahr');
+            }
+        </script>
+    
+
+
+<link href="karopapier_api_files/220.62d918_v2Ta.css" rel="stylesheet" type="text/css"></body></html>
