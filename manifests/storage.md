@@ -11,15 +11,16 @@ prefixed with `depp.`. Phase 1 only; the phase 2 userscript stores nothing.
 | `depp.user` | `{ id, login }` from `user/check` | until logout |
 | `depp.settings` | UI colours and number of games in the list (default 25), see [ui](ui.md) | until logout or reset |
 | `depp.game.{id}` | game view settings: visible lines, layer order | until logout |
-| `depp.cache.map.{mapId}` | `{ savedAt, data }` map code | 24 h |
-| `depp.cache.players.{gameId}` | `{ savedAt, data }` names and colours | 24 h |
+| `depp.cache.map.{gameId}` | `{ savedAt, data: { night, code } }` map code of a day map | 24 h |
 
 Username and password are never stored. In phase 1 the user enters only the key.
 
 ## What is cached and what is not
 
-- Cached 24 h: map code, player names and colours.
-- Always fresh: game list, moves, plan, `possibles`. These change every turn.
+- Cached 24 h: the map code of day maps.
+- Always fresh: game list, moves, plan, `possibles`, player names and colours.
+  Names and colours come with the moves in the same call, so caching them saves nothing.
+- Night maps are never cached: their map code changes with every move.
 
 ## Functions
 

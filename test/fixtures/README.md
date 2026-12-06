@@ -18,7 +18,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 145114 | | map 12138, checkpoints in straight lines | checkpoint colours |
 | 151045 | yes | CCC 7, ZZZ 17, Ben | crash chain (Ben, move 112 → 103,85), `possibles` |
 | 151104 | | map 13733, full of `T` walls, `night: 0` | "looks dark but is not a night map" |
-| 150844 | yes | night map 13629, ZZZ 14 | night lighting, dark squares, plans 150844-a/b/c |
+| 150844 | yes | night map 13629, ZZZ 14 | night lighting, dark squares, plans 150844-a/b/c/d (game file updated 2026-12-06 evening) |
 | 151317 | yes | night map 13828 | night lighting, crash light before 2026-11-12 |
 | 151410 | yes | night map 13881 | night lighting (explained exactly) |
 | 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
@@ -54,11 +54,12 @@ checked against `games/<game>.json`.
 | `150844-a.json` | 5 steps, step 4 touches a dark cell only at a corner | valid |
 | `150844-b.json` | two separate parts, second starts at step 4 | jump at step 4 |
 | `150844-c.json` | 28 steps through the narrow part | step 28: vector 2,-3 not possible (from 0,-1) |
+| `150844-d.json` | like c up to step 26, then two crashes: the first restart (114,88, step 28) is right, the second is not | step 31: crash at step 30, reset point is 128,79 (plan has 116,83) |
 | `152362-a.json` | two crashes, both restart correctly (17,4 and 21,3) | valid |
 
 ## User data (`user/`)
 
-`user_check.json` (no key inside), `games_mine_1_limit_200.json` (80 games),
+`user_check.json` (no key inside), `games_mine_1_limit_200.json` (81 games),
 `users_3348_dran.json` (12 games).
 
 ## Adding a fixture

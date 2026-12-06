@@ -1,0 +1,19 @@
+{
+  "name": "depp",
+  "version": "0.1.0",
+  "description": "D.E.P.P. – Dein Ergebener Planungs Prüfer: checks Karopapier move plans.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server/proxy.mjs",
+    "dev": "node scripts/build.mjs --watch & node server/proxy.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "fetch-fixture": "node scripts/fetch-fixture.mjs",
+    "check-samples": "node scripts/check-samples.mjs",
+    "check-live": "node scripts/check-live.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

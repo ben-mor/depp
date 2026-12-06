@@ -18,13 +18,13 @@ Browsers do not allow setting `User-Agent` from page code, hence the header in p
 |---|---|---|
 | `checkUser()` | `GET /api/user/check` | validate key, get own `id`, `login`, `color` |
 | `listGames(limit)` | `GET /api/games?mine=1&limit={limit}` | game list; `limit` from settings, default 25 |
-| `getGame(id)` | `GET /api/games/{id}?players=1&moves=1` | moves, players, colours, `zzz`, `planned-moves`, `possibles` |
+| `getGame(id, withMap)` | `GET /api/games/{id}?players=1&moves=1` (`&mapcode=1` when the map is not cached) | moves, players, colours, `zzz`, `planned-moves`, `possibles`, map code |
 | `getMap(mapId)` | `GET /api/maps/{mapId}?mapcode=true` | map code |
 | `deleteKey()` | `DELETE /api/key` | only on logout, if the user agrees |
 
 No other endpoints. No writes except `deleteKey`.
 
-Phase 2 uses only `getGame(id)` and `getMap(mapId)`. `checkUser` is still
+Phase 2 uses only `getGame(id, true)` and `checkUser()`. `checkUser` is
 needed there to know which player is "me" (`id`); it works with the login cookie.
 
 ## Tests

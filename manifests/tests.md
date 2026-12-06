@@ -40,7 +40,8 @@ into `planCheck.test.mjs`.
 ## Manual scripts (never run automatically)
 
 - `npm run fetch-fixture -- <gameId>`: with `DEPP_KEY`, stores one game as a new fixture (see above).
-- `npm run check-samples`: runs crash and move checks over everything in `samples/` and prints a summary. Offline, but slow (500 games).
+- `npm run check-samples`: runs crash and move checks over everything in `samples/` and `test/fixtures/games/` and prints a summary. Offline. Last run: 508 games, 16,453 crashes, 310,027 moves, 0 mismatches.
+- `node scripts/mock-server.mjs`: serves `dist/depp.html` on port 8053 and answers `/api/*` from the fixtures. Any key except `falsch` logs in. For trying the UI without the real server.
 - `npm run check-live`: with `DEPP_KEY`, loads all own games from the server (one request at a time) and runs the same checks plus plan-check. Started by hand only.
 
 ## Results so far (prototype, 2026-12-06, 503 games)

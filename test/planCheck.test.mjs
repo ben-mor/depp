@@ -1,0 +1,118 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseMap } from '../src/map.js';
+import { checkPlan } from '../src/planCheck.js';
+import { checkGame } from '../src/game.js';
+import { loadGame, loadPlan, BEN } from './helpers.mjs';
+
+function checkFixture(name) {
+  const game = loadGame(name.split('-')[0]);
+  return checkGame({ ...game, 'planned-moves': loadPlan(name) }, BEN);
+}
+
+const step = (x, y, xv, yv) => ({ x, y, xv, yv });
+
+test('fixture plans give the expected results', () => {
+  assert.equal(checkFixture('151045-a').kind, 'valid');
+  assert.equal(checkFixture('150844-a').kind, 'valid');
+  assert.equal(checkFixture('152362-a').kind, 'valid');
+
+  const brokenCrash = checkFixture('151045-b');
+  assert.equal(brokenCrash.kind, 'crash');
+  assert.equal(brokenCrash.step, 3);
+  assert.deepEqual(brokenCrash.resetPoint, { x: 53, y: 47 });
+  assert.equal(
+    brokenCrash.message,
+    'Sogar ein D.E.P.P. sieht, dass Zug 2 ein Crash ist und Zug 3 am Wiedereinstiegspunkt starten muss.',
+  );
+
+  const jump = checkFixture('150844-b');
+  assert.equal(jump.kind, 'jump');
+  assert.equal(jump.message, 'Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug 4 nicht schaffen kannst.');
+
+  const secondCrash = checkFixture('150844-d');
+  assert.equal(secondCrash.kind, 'crash');
+  assert.equal(secondCrash.step, 31);
+  assert.deepEqual(secondCrash.resetPoint, { x: 128, y: 79 });
+
+  const vector = checkFixture('150844-c');
+  assert.equal(vector.kind, 'vector');
+  assert.equal(vector.message, 'Sogar ein D.E.P.P. sieht, dass in Zug 28 der Vektor 2,-3 nicht möglich ist.');
+});
+
+const corridor = parseMap('XXXXXXXX\nSOOOOOOX\nXXXXXXXX');
+const history = [step(0, 1, 0, 0)];
+
+test('valid plan on a small map', () => {
+  const plan = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0)];
+  assert.equal(checkPlan({ map: corridor, zzz: 2, history, plan }).valid, true);
+});
+
+test('vector too far', () => {
+  const plan = [step(0, 1, 0, 0), step(2, 1, 2, 0)];
+  const result = checkPlan({ map: corridor, zzz: 2, history, plan });
+  assert.equal(result.message, 'Sogar ein D.E.P.P. sieht, dass in Zug 2 der Vektor 2,0 nicht möglich ist.');
+});
+
+test('position does not fit the vector', () => {
+  const plan = [step(0, 1, 0, 0), step(2, 1, 1, 0)];
+  assert.equal(checkPlan({ map: corridor, zzz: 2, history, plan }).kind, 'vector');
+});
+
+test('through a wall', () => {
+  const plan = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(1, 2, 0, 1)];
+  const result = checkPlan({ map: corridor, zzz: 2, history, plan });
+  assert.equal(result.step, 3);
+  assert.equal(result.kind, 'vector');
+});
+
+test('step 1 must be in the history', () => {
+  const plan = [step(4, 1, 0, 0), step(5, 1, 1, 0)];
+  const result = checkPlan({ map: corridor, zzz: 2, history, plan });
+  assert.equal(result.message, 'Sogar ein D.E.P.P. sieht, dass in Zug 1 der Vektor 0,0 nicht möglich ist.');
+});
+
+test('before the first move, step 1 must be on a start field', () => {
+  const onStart = [step(0, 1, 0, 0), step(1, 1, 1, 0)];
+  assert.equal(checkPlan({ map: corridor, zzz: 2, history: [], plan: onStart }).valid, true);
+  const offStart = [step(2, 1, 0, 0), step(3, 1, 1, 0)];
+  assert.equal(checkPlan({ map: corridor, zzz: 2, history: [], plan: offStart }).step, 1);
+});
+
+test('crash with the right and the wrong restart', () => {
+  const real = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0)];
+  const toCrash = [step(3, 1, 0, 0), step(6, 1, 3, 0)];
+  const good = checkPlan({ map: corridor, zzz: 2, history: real, plan: [...toCrash, step(1, 1, 0, 0)] });
+  assert.equal(good.valid, true);
+  const bad = checkPlan({ map: corridor, zzz: 2, history: real, plan: [...toCrash, step(3, 1, 0, 0)] });
+  assert.equal(bad.kind, 'crash');
+  assert.equal(bad.step, 3);
+  assert.deepEqual(bad.resetPoint, { x: 1, y: 1 });
+});
+
+test('jump: 0,0 without a crash', () => {
+  const plan = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(4, 1, 0, 0), step(5, 1, 1, 0)];
+  const result = checkPlan({ map: corridor, zzz: 2, history, plan });
+  assert.equal(result.kind, 'jump');
+  assert.equal(result.step, 3);
+});
+
+test('dark cell on the way', () => {
+  const map = parseMap('XXXXXX\nSOO..X\nXXXXXX');
+  const plan = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0)];
+  const result = checkPlan({ map, zzz: 2, history, plan });
+  assert.equal(result.kind, 'dark');
+  assert.equal(result.valid, null);
+  assert.equal(result.message, 'Der D.E.P.P. sieht nichts im Dunkeln.');
+});
+
+test('an error before the dark wins', () => {
+  const map = parseMap('XXXXXX\nSOO..X\nXXXXXX');
+  const plan = [step(0, 1, 0, 0), step(2, 1, 2, 0), step(3, 1, 1, 0)];
+  assert.equal(checkPlan({ map, zzz: 2, history, plan }).kind, 'vector');
+});
+
+test('no plan', () => {
+  const result = checkPlan({ map: corridor, zzz: 2, history, plan: [] });
+  assert.equal(result.message, 'Der D.E.P.P. kann den Plan nicht finden.');
+});
