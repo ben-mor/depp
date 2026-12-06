@@ -78,7 +78,7 @@ Userscript on `https://www.karopapier.de/spiele/{id}`:
    ```
    - Class per result: `depp-valid` (checkmark green), `depp-error` (red, also
      for a jump), `depp-dark` (no colour, page text colour).
-   - `#statusinfo` is not in the HTML the server sends (see `spiele_151655.html`):
+   - `#statusinfo` is not in the HTML the server sends (checked on the saved page of game 151655):
      the page's own script (`/app/app.js`) builds it later. So a
      MutationObserver on `document.body` stays active while the page is open and
      adds the div whenever `#statusinfo` appears or its content is replaced.

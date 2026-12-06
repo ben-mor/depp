@@ -1,7 +1,7 @@
 # crash
 
 `src/crash.js` – where the server puts you after a crash. Copies the server
-code, bug included. Source: KaroWiki "ZZZ bei Crash", original code by Didi.
+code, bug included. Source: KaroWiki "ZZZ bei Crash" (copy in `docs/zzz_bei_crash.html`), original code by Didi.
 
 ## Data
 
