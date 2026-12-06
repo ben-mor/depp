@@ -17,11 +17,17 @@ const APP_MANIFEST = {
   start_url: '.',
 };
 
+const REPOSITORY = 'https://github.com/ben-mor/depp';
+const RELEASE_URL = `${REPOSITORY}/releases/latest/download/depp.user.js`;
+
 const USERSCRIPT_HEADER = `// ==UserScript==
 // @name         D.E.P.P. – Dein Ergebener Planungs Prüfer
 // @namespace    depp
 // @version      ${version}
 // @description  Prüft deine Planung auf karopapier.de, inklusive ZZZ bei Crash.
+// @homepageURL  ${REPOSITORY}
+// @updateURL    ${RELEASE_URL}
+// @downloadURL  ${RELEASE_URL}
 // @match        https://www.karopapier.de/spiele/*
 // @grant        none
 // @run-at       document-idle

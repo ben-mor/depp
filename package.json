@@ -4,6 +4,8 @@
   "description": "D.E.P.P. – Dein Ergebener Planungs Prüfer: checks Karopapier move plans.",
   "type": "module",
   "private": true,
+  "repository": "github:ben-mor/depp",
+  "homepage": "https://github.com/ben-mor/depp",
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node server/proxy.mjs",
