@@ -15,14 +15,12 @@ function statusLine(result) {
   return el('p', { className: `status status-${kind}` }, mark, result.message);
 }
 
-const FOOTER_SPACE = 40;
-
-// Largest whole-pixel cell size that fits the space below the header.
-function cellSizeFor(map, area) {
-  const box = area.getBoundingClientRect();
-  const height = window.innerHeight - box.top - FOOTER_SPACE;
-  const fit = Math.floor(Math.min(box.width / map.width, height / map.height));
-  return Math.max(1, fit);
+// One tile is as wide and high as "_" in 12pt Arial (about 9 CSS pixels).
+// Fixed on purpose: browser zoom makes it bigger or smaller, scrolling does the rest.
+function tileSize() {
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '12pt Arial';
+  return Math.max(1, Math.round(ctx.measureText('_').width));
 }
 
 export function gameView({ game, myId }) {
@@ -43,7 +41,8 @@ export function gameView({ game, myId }) {
       planResult: result,
       myColor: me ? me.color : '000000',
       colors: settings.colors,
-      cellSize: cellSizeFor(map, area),
+      cellSize: tileSize(),
+      pixelRatio: window.devicePixelRatio || 1,
     });
   };
 

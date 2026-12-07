@@ -103,7 +103,7 @@ button.link {
 }
 
 .map-area {
-  overflow: auto;
+  width: max-content;
 }
 
 .map-area canvas {

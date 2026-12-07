@@ -137,10 +137,17 @@ function drawPositions(ctx, map, players, size) {
 }
 
 // layers: players in drawing order (bottom first), each { player, showFull }.
-export function drawGame(canvas, { map, layers, plan, planResult, myColor, colors, cellSize }) {
-  canvas.width = map.width * cellSize;
-  canvas.height = map.height * cellSize;
+// cellSize is in CSS pixels. pixelRatio (window.devicePixelRatio) makes the
+// canvas as fine as the screen, so it stays sharp at any browser zoom.
+export function drawGame(canvas, { map, layers, plan, planResult, myColor, colors, cellSize, pixelRatio = 1 }) {
+  const width = map.width * cellSize;
+  const height = map.height * cellSize;
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
   const ctx = canvas.getContext('2d');
+  ctx.scale(pixelRatio, pixelRatio);
   drawMap(ctx, map, cellSize, colors);
   if (cellSize >= 3) drawGrid(ctx, map, cellSize, colors.grid);
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull);

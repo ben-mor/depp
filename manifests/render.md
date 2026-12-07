@@ -26,9 +26,11 @@ Changeable per game in the game settings (see [ui](ui.md)).
 
 ## Size
 
-The map is scaled to fill the space below the header (largest whole-pixel cell
-size that fits width and height). No zoom buttons; the user zooms with the
-device (pinch / browser zoom). Redrawn on window resize.
+Every tile has a fixed size: as wide and high as `_` in 12pt Arial (rounded to
+whole CSS pixels, about 9). The map does not adapt to the screen; a big map
+overflows and the page scrolls. No zoom buttons; browser zoom / pinch makes the
+map bigger or smaller. The canvas is drawn at `devicePixelRatio`, so it stays
+sharp at any zoom. Redrawn on window resize (browser zoom triggers it too).
 
 ## Functions
 
