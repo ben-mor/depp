@@ -31,13 +31,19 @@ function slab(p0, delta, c) {
   return less(a, b) ? { lo: a, hi: b } : { lo: b, hi: a };
 }
 
-export function crossesCell(from, to, cell) {
+// Where the segment enters the cell, as a fraction of the segment, or null if
+// it never crosses the cell.
+function entry(from, to, cell) {
   const sx = slab(from.x, to.x - from.x, cell.x);
   const sy = slab(from.y, to.y - from.y, cell.y);
-  if (!sx || !sy) return false;
+  if (!sx || !sy) return null;
   const lo = max(max(sx.lo, sy.lo), frac(0, 1));
   const hi = min(min(sx.hi, sy.hi), frac(1, 1));
-  return less(lo, hi);
+  return less(lo, hi) ? lo : null;
+}
+
+export function crossesCell(from, to, cell) {
+  return entry(from, to, cell) !== null;
 }
 
 // All cells the segment crosses, including the start and end cell.
@@ -49,4 +55,12 @@ export function cellsOnLine(from, to) {
     }
   }
   return cells;
+}
+
+// The same cells in the order the segment enters them, from start to end.
+export function cellsAlongLine(from, to) {
+  return cellsOnLine(from, to)
+    .map((cell) => ({ cell, at: entry(from, to, cell) }))
+    .sort((a, b) => (less(a.at, b.at) ? -1 : less(b.at, a.at) ? 1 : 0))
+    .map(({ cell }) => cell);
 }

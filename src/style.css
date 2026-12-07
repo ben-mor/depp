@@ -136,3 +136,34 @@ button.link {
 .warning {
   color: var(--error);
 }
+
+.targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.6rem;
+}
+
+.target label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.target-passed .target-state {
+  opacity: 0.6;
+}
+
+.target-planned .target-state {
+  color: var(--check);
+  font-weight: bold;
+}
+
+.target-missing .target-state {
+  color: var(--error);
+  font-weight: bold;
+}

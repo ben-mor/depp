@@ -19,7 +19,7 @@ export function gameSettingsDialog({ gameId, players, myId, onChange }) {
   const byId = Object.fromEntries(players.map((p) => [p.id, p]));
   const list = el('ol', { className: 'layers' });
   const save = () => {
-    saveGameSettings(gameId, settings);
+    saveGameSettings(gameId, { ...(getGameSettings(gameId) || {}), ...settings });
     onChange();
     fill();
   };

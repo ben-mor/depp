@@ -10,7 +10,7 @@ prefixed with `depp.`. Phase 1 only; the phase 2 userscript stores nothing.
 | `depp.key` | API key (phase 1 only) | until logout |
 | `depp.user` | `{ id, login }` from `user/check` | until logout |
 | `depp.settings` | UI colours and number of games in the list (default 25), see [ui](ui.md) | until logout or reset |
-| `depp.game.{id}` | game view settings: visible lines, layer order | until logout |
+| `depp.game.{id}` | game view settings: visible lines, layer order, dull / bright checkpoints ([targets](targets.md)) | until logout |
 | `depp.cache.map.{gameId}` | `{ savedAt, data: { night, code } }` map code of a day map | 24 h |
 
 Username and password are never stored. In phase 1 the user enters only the key.

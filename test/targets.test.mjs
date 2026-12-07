@@ -1,0 +1,90 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { parseMap } from '../src/map.js';
+import { targetsOf, reachedBy, targetStatus } from '../src/targets.js';
+import { dropPlayed } from '../src/planCheck.js';
+import { loadGame, loadPlan, BEN } from './helpers.mjs';
+
+const step = (x, y, xv, yv) => ({ x, y, xv, yv });
+
+test('targets in order with their rows and columns', () => {
+  const map = parseMap('XXXXXX\nS2O1FX\nXO1OFX');
+  const targets = targetsOf(map);
+  assert.deepEqual(targets.map((t) => t.id), ['1', '2', 'F']);
+  assert.deepEqual([...targets[0].columns].sort(), [2, 3]);
+  assert.deepEqual([...targets[0].rows].sort(), [1, 2]);
+  assert.deepEqual([...targets[2].columns], [4]);
+});
+
+test('a target counts when the move line touches it, relocations do not', () => {
+  const map = parseMap('SO1OOFX');
+  const moves = [step(0, 0, 0, 0), step(1, 0, 1, 0), step(3, 0, 2, 0)];
+  assert.deepEqual([...reachedBy(map, moves)], ['1']);
+  const crash = [step(3, 0, 0, 0), { ...step(5, 0, 0, 0), crash: 1 }];
+  assert.equal(reachedBy(map, crash).size, 0);
+});
+
+test('only the last target along one move counts', () => {
+  const map = parseMap('SO1O2OOX');
+  const moves = [step(0, 0, 0, 0), step(4, 0, 4, 0)];
+  assert.deepEqual([...reachedBy(map, moves)], ['2']);
+  const back = [step(5, 0, 0, 0), step(1, 0, -4, 0)];
+  assert.deepEqual([...reachedBy(map, back)], ['1']);
+});
+
+test('the finish counts only after all checkpoints', () => {
+  const map = parseMap('SO1OOFX');
+  const skip = [step(0, 0, 0, 0), step(1, 0, 1, 0), step(5, 0, 4, 0)];
+  assert.deepEqual([...reachedBy(map, skip)], []);
+  const both = [step(0, 0, 0, 0), step(5, 0, 5, 0)];
+  assert.deepEqual([...reachedBy(map, both)], [], 'CP 1 and finish in one move: only the finish, too early');
+  const fair = [step(0, 0, 0, 0), step(2, 0, 2, 0), step(5, 0, 3, 0)];
+  assert.deepEqual([...reachedBy(map, fair)], ['1', 'F']);
+  assert.deepEqual([...reachedBy(map, [step(2, 0, 0, 0), step(5, 0, 3, 0)], new Set(['1']))], ['F']);
+});
+
+test('passed checkpoints match checkedCps of the server in all fixture games', () => {
+  let players = 0;
+  for (const file of readdirSync(new URL('./fixtures/games/', import.meta.url))) {
+    const game = loadGame(file.replace('.json', ''));
+    if (!game.map.cps || game.map.cps.length === 0) continue;
+    const map = parseMap(game.map.code);
+    for (const player of game.players || []) {
+      if (!Array.isArray(player.checkedCps)) continue;
+      const passed = [...reachedBy(map, player.moves || [])].filter((id) => id !== 'F').sort();
+      assert.deepEqual(passed, player.checkedCps.map(String).sort(), `${file} ${player.name}`);
+      players++;
+    }
+  }
+  assert.ok(players > 50);
+});
+
+test('the finish is reached exactly by the ranked players still in the game', () => {
+  let players = 0;
+  for (const file of readdirSync(new URL('./fixtures/games/', import.meta.url))) {
+    const game = loadGame(file.replace('.json', ''));
+    const map = parseMap(game.map.code);
+    for (const player of game.players || []) {
+      if (player.status !== 'ok') continue;
+      assert.equal(reachedBy(map, player.moves || []).has('F'), player.rank > 0, `${file} ${player.name}`);
+      players++;
+    }
+  }
+  assert.ok(players > 50);
+});
+
+test('passed targets are dull by default, a saved choice wins', () => {
+  const game = loadGame(151045);
+  const map = parseMap(game.map.code);
+  const me = game.players.find((p) => p.id === BEN);
+  const plan = dropPlayed(me.moves, loadPlan('151045-a'));
+  const byId = (list) => Object.fromEntries(list.map((t) => [t.id, t]));
+  const status = byId(targetStatus(map, me.moves, plan));
+  assert.equal(status['9'].passed, true);
+  assert.equal(status['9'].hidden, true);
+  assert.equal(status['1'].hidden, false);
+  const chosen = byId(targetStatus(map, me.moves, plan, { 9: false, 1: true }));
+  assert.equal(chosen['9'].hidden, false);
+  assert.equal(chosen['1'].hidden, true);
+});

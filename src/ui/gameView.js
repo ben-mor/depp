@@ -4,8 +4,9 @@ import { el } from './dom.js';
 import { parseMap } from '../map.js';
 import { checkGame, findPlayer } from '../game.js';
 import { dropPlayed } from '../planCheck.js';
-import { drawGame } from '../render.js';
-import { getSettings } from '../storage.js';
+import { drawGame, targetColors, dullColors } from '../render.js';
+import { targetStatus, FINISH } from '../targets.js';
+import { getSettings, getGameSettings, saveGameSettings } from '../storage.js';
 import { layerSettings } from './gameSettings.js';
 
 function statusLine(result) {
@@ -23,21 +24,64 @@ function tileSize() {
   return Math.max(1, Math.round(ctx.measureText('_').width));
 }
 
+const targetName = (id) => (id === FINISH ? 'Ziel' : `CP ${id}`);
+
+const swatch = ([a, b]) =>
+  el('span', { className: 'swatch', style: { background: `conic-gradient(${a} 0 25%, ${b} 0 50%, ${a} 0 75%, ${b} 0)` } });
+
+function targetState(target) {
+  if (target.passed) return ['erreicht', 'passed'];
+  if (target.planned) return ['geplant', 'planned'];
+  return ['nicht geplant', 'missing'];
+}
+
+// Checkpoints and finish with their state; the checkbox shows or dulls them.
+function targetList(targets, colors, onToggle) {
+  return el(
+    'ul',
+    { className: 'targets' },
+    targets.map((target) => {
+      const [text, kind] = targetState(target);
+      const checkbox = el('input', { type: 'checkbox', checked: !target.hidden, title: 'Auf der Karte hervorheben' });
+      checkbox.addEventListener('change', () => onToggle(target.id, !checkbox.checked));
+      return el(
+        'li',
+        { className: `target target-${kind}` },
+        el('label', {}, checkbox, swatch(target.hidden ? dullColors(target.id, colors.floor) : targetColors(target.id)),
+          ` ${targetName(target.id)}: `, el('span', { className: 'target-state' }, text)),
+      );
+    }),
+  );
+}
+
 export function gameView({ game, myId }) {
   const map = parseMap(game.map.code);
   const me = findPlayer(game, myId);
   const result = checkGame(game, myId);
   const canvas = el('canvas', { 'aria-label': `Karte von Spiel ${game.id}` });
   const area = el('div', { className: 'map-area' }, canvas);
+  const plan = me ? dropPlayed(me.moves || [], game['planned-moves'] || []) : [];
+  const listSlot = el('div');
+
+  // Saved per game: { [target]: true (dull) | false (shown) }; default dulls passed ones.
+  const hiddenTargets = () => (getGameSettings(game.id) || {}).targets || {};
+  const toggle = (id, hide) => {
+    const saved = getGameSettings(game.id) || {};
+    saveGameSettings(game.id, { ...saved, targets: { ...(saved.targets || {}), [id]: hide } });
+    draw();
+  };
 
   const draw = () => {
     const settings = getSettings();
+    const targets = targetStatus(map, me ? me.moves || [] : [], plan, hiddenTargets());
+    listSlot.replaceChildren(targetList(targets, settings.colors, toggle));
     const layers = layerSettings(game.id, game.players, myId);
     const byId = Object.fromEntries(game.players.map((p) => [p.id, p]));
     drawGame(canvas, {
       map,
       layers: layers.order.map((id) => ({ player: byId[id], showFull: layers.full[id] })),
-      plan: me ? dropPlayed(me.moves || [], game['planned-moves'] || []) : [],
+      plan,
+      targets,
       planResult: result,
       myColor: me ? me.color : '000000',
       colors: settings.colors,
@@ -52,6 +96,7 @@ export function gameView({ game, myId }) {
     el('h2', {}, `${game.name}`),
     el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`),
     statusLine(result),
+    listSlot,
     area,
   );
   return { view, draw };

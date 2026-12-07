@@ -31,6 +31,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [rules](rules.md) | `src/rules.js` | Allowed vectors, wall test |
 | [crash](crash.md) | `src/crash.js` | Reset point, exactly like the server |
 | [plan-check](plan-check.md) | `src/planCheck.js` | Validate a plan, first error |
+| [targets](targets.md) | `src/targets.js` | Checkpoints and finish: passed, planned, dull |
 | [render](render.md) | `src/render.js` | Draw map, grid, lines on a canvas |
 | [ui](ui.md) | `src/ui/` | Header, login, game list, game view, settings |
 | [proxy](proxy.md) | `server/proxy.mjs` | Phase 1 only |

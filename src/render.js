@@ -1,7 +1,8 @@
 // Draws one game on a canvas (manifest: render). Drawing only, no logic.
 
-import { fieldAt, checkpointOf } from './map.js';
+import { fieldAt } from './map.js';
 import { isCrashEntry } from './crash.js';
+import { targetAt, FINISH } from './targets.js';
 
 const CHECKPOINT_COLORS = {
   1: '#0066ff', 2: '#0064c8', 3: '#00ff66', 4: '#00c800', 5: '#ffff00',
@@ -11,15 +12,30 @@ const START_COLORS = ['#646464', '#c8c8c8'];
 const FINISH_COLORS = ['#000000', '#ffffff'];
 const ERROR_COLOR = '#ff0000';
 
-function checkpointColors(number) {
-  return [CHECKPOINT_COLORS[number], Number(number) % 2 === 1 ? '#000000' : '#ffffff'];
+const DULL_SHARE = 0.1;
+
+const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+const mix = (base, color, share) => toHex(toRgb(base).map((v, i) => v + (toRgb(color)[i] - v) * share));
+
+// The two checkerboard colours of a checkpoint ('1'–'9') or the finish ('F').
+export function targetColors(id) {
+  if (id === FINISH) return FINISH_COLORS;
+  return [CHECKPOINT_COLORS[id], Number(id) % 2 === 1 ? '#000000' : '#ffffff'];
 }
 
-function cellColors(map, x, y, colors) {
+// Hidden targets: floor colour with 10 % of the target's colours.
+export function dullColors(id, floor) {
+  return targetColors(id).map((color) => mix(floor, color, DULL_SHARE));
+}
+
+const shownColors = (id, hidden, colors) => (hidden.has(id) ? dullColors(id, colors.floor) : targetColors(id));
+
+function cellColors(map, x, y, colors, hidden) {
+  const target = targetAt(map, x, y);
+  if (target) return shownColors(target, hidden, colors);
   const field = fieldAt(map, x, y);
-  if (field === 'checkpoint') return checkpointColors(checkpointOf(map, x, y));
   if (field === 'start') return START_COLORS;
-  if (field === 'finish') return FINISH_COLORS;
   const plain = { wall: colors.wall, floor: colors.floor, dark: colors.dark }[field];
   return [plain, plain];
 }
@@ -34,10 +50,39 @@ function drawCell(ctx, x, y, size, [a, b]) {
   ctx.fillRect(x * size, y * size + half, half, half);
 }
 
-function drawMap(ctx, map, size, colors) {
+function drawMap(ctx, map, size, colors, hidden) {
   for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) drawCell(ctx, x, y, size, cellColors(map, x, y, colors));
+    for (let x = 0; x < map.width; x++) drawCell(ctx, x, y, size, cellColors(map, x, y, colors, hidden));
   }
+}
+
+// Border of one row / column per target on each side; target i lies at
+// distance i + 1 from the map. A cell is filled where the target has a cell in
+// that column (top, bottom) or row (left, right). Labels sit in the corners.
+function drawBorder(ctx, map, size, colors, targets, hidden) {
+  const right = map.width;
+  const bottom = map.height;
+  ctx.font = `bold ${size}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  targets.forEach((target, i) => {
+    const cell = shownColors(target.id, hidden, colors);
+    const [near, far] = [-1 - i, i];
+    for (const x of target.columns) {
+      drawCell(ctx, x, near, size, cell);
+      drawCell(ctx, x, bottom + far, size, cell);
+    }
+    for (const y of target.rows) {
+      drawCell(ctx, near, y, size, cell);
+      drawCell(ctx, right + far, y, size, cell);
+    }
+    ctx.fillStyle = colors.grid;
+    for (const [x, y] of [[near, near], [right + far, near], [near, bottom + far], [right + far, bottom + far]]) {
+      ctx.fillText(target.id === FINISH ? 'Z' : target.id, x * size + size / 2, y * size + size / 2 + 1);
+    }
+  });
+  ctx.textAlign = 'start';
+  ctx.textBaseline = 'alphabetic';
 }
 
 function drawGrid(ctx, map, size, color) {
@@ -139,16 +184,22 @@ function drawPositions(ctx, map, players, size) {
 // layers: players in drawing order (bottom first), each { player, showFull }.
 // cellSize is in CSS pixels. pixelRatio (window.devicePixelRatio) makes the
 // canvas as fine as the screen, so it stays sharp at any browser zoom.
-export function drawGame(canvas, { map, layers, plan, planResult, myColor, colors, cellSize, pixelRatio = 1 }) {
-  const width = map.width * cellSize;
-  const height = map.height * cellSize;
+// targets: from targetStatus(), drawn in the border; hidden ones are dull.
+export function drawGame(canvas, options) {
+  const { map, layers, plan, planResult, myColor, colors, cellSize, pixelRatio = 1, targets = [] } = options;
+  const margin = targets.length;
+  const hidden = new Set(targets.filter((t) => t.hidden).map((t) => t.id));
+  const width = (map.width + 2 * margin) * cellSize;
+  const height = (map.height + 2 * margin) * cellSize;
   canvas.width = Math.round(width * pixelRatio);
   canvas.height = Math.round(height * pixelRatio);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   const ctx = canvas.getContext('2d');
   ctx.scale(pixelRatio, pixelRatio);
-  drawMap(ctx, map, cellSize, colors);
+  ctx.translate(margin * cellSize, margin * cellSize);
+  drawBorder(ctx, map, cellSize, colors, targets, hidden);
+  drawMap(ctx, map, cellSize, colors, hidden);
   if (cellSize >= 3) drawGrid(ctx, map, cellSize, colors.grid);
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull);
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`);

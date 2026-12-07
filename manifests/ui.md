@@ -37,6 +37,7 @@ Default sort: `Dran`. Click on a row opens the game.
 - Status line: the message from [plan-check](plan-check.md): green checkmark
   when valid, red when invalid, normal text colour for `Der D.E.P.P. sieht nichts im Dunkeln.`
 - Dark cells (`.`) are drawn in the colour `Dunkel` (settings).
+- List of checkpoints and finish with their state and a bright / dull checkbox ([targets](targets.md)).
 - Canvas from [render](render.md), fixed tile size; the page scrolls when the map is bigger than the window.
 
 ### Game settings (`gameSettings.js`), button in the header
