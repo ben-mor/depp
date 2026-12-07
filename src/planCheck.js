@@ -21,6 +21,32 @@ const fail = {
   dark: (step) => result('dark', step, messages.dark()),
 };
 
+const sameMove = (a, b) => samePlace(a, b) && a.xv === b.xv && a.yv === b.yv;
+
+// Karopapier keeps the moves played since the plan was saved at its start.
+// Drops them, so the plan starts at the last played one of them and the step
+// numbers match the planner on Karopapier.
+export function dropPlayed(history, plan) {
+  if (!plan || plan.length === 0) return plan || [];
+  let start = -1;
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (samePlace(history[i], plan[0])) {
+      start = i;
+      break;
+    }
+  }
+  if (start < 0) return plan;
+  let played = 0;
+  while (
+    played + 1 < plan.length &&
+    start + played + 1 < history.length &&
+    sameMove(plan[played + 1], history[start + played + 1])
+  ) {
+    played++;
+  }
+  return plan.slice(played);
+}
+
 // Finds where step 1 sits in the real history. Returns the history up to there, or null.
 function anchorHistory(map, history, first) {
   if (history.length === 0) {
@@ -68,8 +94,9 @@ function checkRestart(map, step, walked, zzz, entry) {
   return fail.crash(step, { x: point.x, y: point.y });
 }
 
-export function checkPlan({ map, zzz, history, plan }) {
-  if (!plan || plan.length === 0) return result('none', null, messages.none());
+export function checkPlan({ map, zzz, history, plan: saved }) {
+  if (!saved || saved.length === 0) return result('none', null, messages.none());
+  const plan = dropPlayed(history, saved);
   const anchored = anchorHistory(map, history, plan[0]);
   if (!anchored) return fail.vector(1, plan[0]);
   const walked = [...anchored];

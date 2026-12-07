@@ -24,6 +24,8 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 151385 | yes | ZZZ 0, Ben | plan 151385-a with restarts that leave the crash point directly |
 | 151446 | yes | ZZZ 0, Ben | plan 151446-a, second ZZZ 0 case |
 | 151706 | yes | ZZZ 30, Ben, map 14088 | plan 151706-a: crash in front of a gap of `P` fields |
+| 151603 | yes | ZZZ 25, Ben | plans 151603-a/b: same plan, a saved before the last 7 moves |
+| 151724 | yes | ZZZ 10, Ben | plans 151724-a/b: same plan, a saved before the last 10 moves |
 | 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
 | 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
 | 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
@@ -61,6 +63,10 @@ checked against `games/<game>.json`.
 | `151385-a.json` | 79 steps, ZZZ 0, 17 crashes; each restart is the first move away from the crash point, without a `(0, 0)` step | valid |
 | `151446-a.json` | 55 steps, ZZZ 0, 4 restarts straight off the crash point | valid |
 | `151706-a.json` | 70,73 with 6,-3 at step 73: the only way on is through `P` fields (walls), so a crash; restart at 15,75 | valid |
+| `151603-a.json` | 172 entries, starts at 48,271: its first 7 moves were played since (two crashes) | step 89: crash at step 88, reset point 39,124 (plan has 40,127) |
+| `151603-b.json` | the same plan saved again, starts at 8,194, end shortened | step 89, same as a |
+| `151724-a.json` | 43 entries, starts at 22,4: its first 10 moves were played since | step 30: crash at step 29, reset point 45,15 (plan has 43,13) |
+| `151724-b.json` | the same plan saved again, starts at 86,4, end shortened | step 30, same as a |
 | `152362-a.json` | two crashes, both restart correctly (17,4 and 21,3) | valid |
 
 ## User data (`user/`)

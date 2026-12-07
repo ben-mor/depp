@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMap } from '../src/map.js';
-import { checkPlan } from '../src/planCheck.js';
+import { checkPlan, dropPlayed } from '../src/planCheck.js';
 import { checkGame } from '../src/game.js';
 import { loadGame, loadPlan, BEN } from './helpers.mjs';
 
@@ -34,6 +34,22 @@ test('fixture plans give the expected results', () => {
 
   // P fields are walls: step 73 has no move left, so step 74 is the right restart.
   assert.equal(checkFixture('151706-a').kind, 'valid');
+
+  // a was saved 7 moves earlier than b; the played moves are dropped, so both count alike.
+  for (const name of ['151603-a', '151603-b']) {
+    const result = checkFixture(name);
+    assert.equal(result.kind, 'crash');
+    assert.equal(result.step, 89);
+    assert.deepEqual(result.resetPoint, { x: 39, y: 124 });
+  }
+
+  // a was saved 10 moves earlier than b.
+  for (const name of ['151724-a', '151724-b']) {
+    const result = checkFixture(name);
+    assert.equal(result.kind, 'crash');
+    assert.equal(result.step, 30);
+    assert.deepEqual(result.resetPoint, { x: 45, y: 15 });
+  }
 
   const secondCrash = checkFixture('150844-d');
   assert.equal(secondCrash.kind, 'crash');
@@ -106,6 +122,15 @@ test('ZZZ 0: the restart may be the first move away from the crash point', () =>
   assert.equal(tooFast.kind, 'crash');
   assert.equal(tooFast.step, 3);
   assert.deepEqual(tooFast.resetPoint, { x: 6, y: 1 });
+});
+
+test('moves played since saving are dropped from the plan', () => {
+  const played = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0)];
+  const saved = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0), step(6, 1, 3, 0)];
+  assert.deepEqual(dropPlayed(played, saved), saved.slice(2));
+  const result = checkPlan({ map: corridor, zzz: 2, history: played, plan: [...saved.slice(0, 3), step(7, 1, 4, 0)] });
+  assert.equal(result.kind, 'vector');
+  assert.equal(result.step, 2);
 });
 
 test('jump: 0,0 without a crash', () => {

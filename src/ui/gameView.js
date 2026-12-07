@@ -3,6 +3,7 @@
 import { el } from './dom.js';
 import { parseMap } from '../map.js';
 import { checkGame, findPlayer } from '../game.js';
+import { dropPlayed } from '../planCheck.js';
 import { drawGame } from '../render.js';
 import { getSettings } from '../storage.js';
 import { layerSettings } from './gameSettings.js';
@@ -38,7 +39,7 @@ export function gameView({ game, myId }) {
     drawGame(canvas, {
       map,
       layers: layers.order.map((id) => ({ player: byId[id], showFull: layers.full[id] })),
-      plan: game['planned-moves'] || [],
+      plan: me ? dropPlayed(me.moves || [], game['planned-moves'] || []) : [],
       planResult: result,
       myColor: me ? me.color : '000000',
       colors: settings.colors,

@@ -13,7 +13,16 @@ D.E.P.P. never edits plans and never makes moves.
 
 ## Numbering
 
-Step 1 is the first entry of the plan. Step N is the Nth entry.
+Step N means the same as on Karopapier's planner (its "N Vektoren"), not a game
+move number: Karopapier shows no move numbers anywhere.
+
+Karopapier keeps moves that were played after the plan was saved at the start
+of the plan, until it is saved again. So first the played part is dropped: from
+the latest history entry at the plan's first position, every following plan
+entry that equals the next history entry (position and vector, crash entries
+included) is removed, keeping the last one as the new first entry. Then step 1
+is the first remaining entry, step N the Nth. The map draws the same trimmed
+plan. Seen in fixture `151603-a`: saved 7 moves ago, counts like `151603-b`.
 
 ## Step 1 (the anchor)
 
