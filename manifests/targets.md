@@ -13,7 +13,11 @@ Moves are walked in order (real moves first, then the plan).
 - The **finish** counts only when all checkpoints were reached before it (in
   earlier moves). Touched too early, it counts for nothing.
 - Crash entries and `(0, 0)` entries are relocations, not moves, and touch
-  nothing.
+  nothing. A move's line includes its start cell, so after a crash reset onto
+  a target, the next move reaches it, wherever it goes. Evidence: 20 crash
+  resets onto the finish with all checkpoints done in the saved games; none
+  finished by the reset, every one finished with the next move, 6 of them
+  with a move off the finish.
 
 Checked against all saved games (Ben's rules, 2026-12-07): checkpoints match
 the server's `checkedCps` for every player (before the "last one counts" rule,

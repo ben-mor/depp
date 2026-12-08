@@ -83,6 +83,18 @@ function checkRestart(map, step, walked, zzz, entry) {
     walked.push(restart);
     return null;
   }
+  // Re-saving a plan whose restart is on a start field drops the restart entry
+  // (Karopapier's planner); the next entry stays, but with vector (0, 0).
+  // Read it as the first move from the restart (151588-a).
+  if (isZero(vectorOf(entry)) && fieldAt(map, point.x, point.y) === 'start' && !samePlace(entry, point)) {
+    const moved = { ...entry, xv: entry.x - point.x, yv: entry.y - point.y };
+    const failure = checkStep(map, step, restart, moved);
+    if (failure?.kind === 'dark') return failure;
+    if (!failure) {
+      walked.push(restart, moved);
+      return null;
+    }
+  }
   if (samePlace(walked[walked.length - 1], point)) {
     const failure = checkStep(map, step, restart, entry);
     if (failure?.kind === 'dark') return failure;

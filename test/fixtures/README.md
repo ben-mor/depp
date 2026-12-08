@@ -26,6 +26,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 151706 | yes | ZZZ 30, Ben, map 14088 | plan 151706-a: crash in front of a gap of `P` fields |
 | 151603 | yes | ZZZ 25, Ben | plans 151603-a/b: same plan, a saved before the last 7 moves |
 | 151724 | yes | ZZZ 10, Ben | plans 151724-a/b: same plan, a saved before the last 10 moves |
+| 151588 | yes | ZZZ 29, Ben | plans 151588-a/b: crash at step 30 back to the start field; b as first saved, a re-saved (restart entry dropped) |
 | 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
 | 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
 | 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
@@ -67,6 +68,8 @@ checked against `games/<game>.json`.
 | `151603-b.json` | the same plan saved again, starts at 8,194, end shortened | step 89, same as a |
 | `151724-a.json` | 43 entries, starts at 22,4: its first 10 moves were played since | step 30: crash at step 29, reset point 45,15 (plan has 43,13) |
 | `151724-b.json` | the same plan saved again, starts at 86,4, end shortened | step 30, same as a |
+| `151588-a.json` | saved twice: the restart on start field 140,53 is gone, step 31 is 139,54 with vector `(0, 0)` | valid |
+| `151588-b.json` | the same plan, first save, end shortened: step 31 is the restart 140,53 `(0, 0)`, step 32 is 139,54 with -1,1 | valid |
 | `152362-a.json` | two crashes, both restart correctly (17,4 and 21,3) | valid |
 
 ## User data (`user/`)

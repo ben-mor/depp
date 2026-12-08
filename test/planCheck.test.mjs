@@ -12,6 +12,19 @@ function checkFixture(name) {
 
 const step = (x, y, xv, yv) => ({ x, y, xv, yv });
 
+test('a dropped restart counts only on a start field and only with a legal first move', () => {
+  const map = parseMap('XXXXXX\nXSOOOX\nXOOOOX\nXXXXXX');
+  const history = [step(1, 1, 0, 0), step(2, 1, 1, 0), step(4, 1, 2, 0)];
+  // At (4, 1) with vector (2, 0): crash, ZZZ 5 takes us back to the start (1, 1).
+  const ok = [step(4, 1, 2, 0), step(2, 2, 0, 0), step(3, 2, 1, 0)];
+  assert.equal(checkPlan({ map, zzz: 5, history, plan: ok }).kind, 'valid');
+  const tooFar = [step(4, 1, 2, 0), step(3, 2, 0, 0), step(4, 2, 1, 0)];
+  assert.equal(checkPlan({ map, zzz: 5, history, plan: tooFar }).kind, 'crash');
+  const notStart = [step(1, 1, 0, 0), step(2, 1, 1, 0), step(4, 1, 2, 0)];
+  const fromFloor = [step(4, 1, 2, 0), step(3, 2, 0, 0)];
+  assert.equal(checkPlan({ map, zzz: 1, history: notStart, plan: fromFloor }).kind, 'crash');
+});
+
 test('fixture plans give the expected results', () => {
   assert.equal(checkFixture('151045-a').kind, 'valid');
   assert.equal(checkFixture('150844-a').kind, 'valid');
@@ -50,6 +63,12 @@ test('fixture plans give the expected results', () => {
     assert.equal(result.step, 30);
     assert.deepEqual(result.resetPoint, { x: 45, y: 15 });
   }
+
+  // Re-saved plan: the restart on the start field (140, 53) is gone, step 31
+  // (139, 54) has vector (0, 0) but is the first move from the restart.
+  // b is the first save of the same plan, with the restart entry still there.
+  assert.equal(checkFixture('151588-a').kind, 'valid');
+  assert.equal(checkFixture('151588-b').kind, 'valid');
 
   const secondCrash = checkFixture('150844-d');
   assert.equal(secondCrash.kind, 'crash');

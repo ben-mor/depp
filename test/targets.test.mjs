@@ -44,6 +44,13 @@ test('the finish counts only after all checkpoints', () => {
   assert.deepEqual([...reachedBy(map, [step(2, 0, 0, 0), step(5, 0, 3, 0)], new Set(['1']))], ['F']);
 });
 
+test('a crash reset onto the finish counts only with the next move, even one leaving it', () => {
+  const map = parseMap('SO1OOFO');
+  const moves = [step(0, 0, 0, 0), step(2, 0, 2, 0), { ...step(5, 0, 0, 0), crash: 1 }];
+  assert.deepEqual([...reachedBy(map, moves)], ['1']);
+  assert.deepEqual([...reachedBy(map, [...moves, step(6, 0, 1, 0)])], ['1', 'F']);
+});
+
 test('passed checkpoints match checkedCps of the server in all fixture games', () => {
   let players = 0;
   for (const file of readdirSync(new URL('./fixtures/games/', import.meta.url))) {

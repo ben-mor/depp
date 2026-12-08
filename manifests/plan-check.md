@@ -49,7 +49,13 @@ For each step, from the state after the previous step:
    vector `(0, 0)`, which is how the server stores a crash. If the reset point
    is where the player already stands (always with ZZZ 0), the planner cannot
    store that spot twice: the step may instead be the first move away from it,
-   reachable from vector `(0, 0)`. A crash cannot be
+   reachable from vector `(0, 0)`. If the reset point is a start field (`S`),
+   Karopapier's planner drops the restart entry when the plan is saved again
+   and stores the first move away from it with vector `(0, 0)` (`151588-b`
+   is the first save with the restart entry, `151588-a` the same plan saved
+   again without it). Such a step counts as that first move when it is reachable from
+   the reset point with vector `(0, 0)`; its real vector is taken from the
+   positions. A crash cannot be
    declared while valid moves exist; a player can only steer into a position
    from which no valid move remains (on purpose or not).
 2. **Disjunct plan:** a step with vector `(0, 0)` that does not follow a crash
