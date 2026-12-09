@@ -15,6 +15,11 @@ Phase 1 only (in phase 2 the game is not drawn; the drawing is for debugging).
    The first invalid step is drawn in red with its number. (Red is the one fixed signal colour.)
    After a wrong crash restart, a red ring marks the correct reentry point.
 5. **Current positions**: a filled circle per player in their colour.
+6. **Numbers**: tiny numbers (0.3 tile high, white outline) next to every drawn
+   node, only readable when zoomed in. Moves above right, in the player's
+   colour: the index in the move list (start = 0; crash entries count, a crash
+   uses up a turn). Plan steps below right, in the own colour: the plan step
+   as in the messages (1 = anchor). Ben's wish, 2026-12-09.
 
 ## Defaults for visible lines
 

@@ -32,9 +32,11 @@ createServer(async (request, response) => {
       return response.end(await readFile(new URL('dist/depp.html', root)));
     }
     const { status, file, body } = await answer(url, request.headers['x-auth-key']);
+    const content = file ? await readFile(file) : body;
     response.writeHead(status, { 'Content-Type': 'application/json' });
-    response.end(file ? await readFile(file) : body);
+    response.end(content);
   } catch {
+    console.log(`Mock: 404 ${url.pathname}`);
     response.writeHead(404);
     response.end('');
   }

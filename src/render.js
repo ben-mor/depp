@@ -131,18 +131,50 @@ function drawSegments(ctx, list, size, color, dashed) {
   ctx.setLineDash([]);
 }
 
-function drawPlayer(ctx, map, player, size, showFull) {
-  const all = segments(map, player.moves || []);
-  const shown = showFull ? all : all.slice(-1);
-  drawSegments(ctx, shown, size, `#${player.color}`, false);
+// Tiny numbers next to the nodes: turn (index in the move list, start = 0)
+// or plan step. About a third of a tile, so they are only readable when zoomed in.
+// Moves are labelled above right of the node, plan steps below right, so both
+// stay readable where the plan starts at the current position.
+function labelsOf(list, color, below = false) {
+  return list.flatMap(([from, to]) => [from, to]).map((entry) => ({ entry, text: String(entry.number), color, below }));
 }
 
-function drawPlan(ctx, map, plan, result, size, color) {
+function drawLabels(ctx, map, labels, size) {
+  ctx.font = `${size * 0.3}px sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.lineWidth = size * 0.06;
+  ctx.strokeStyle = '#ffffff';
+  const done = new Set();
+  for (const { entry, text, color, below } of labels) {
+    const key = `${entry.x},${entry.y},${text},${below}`;
+    if (done.has(key) || !onMap(map, entry)) continue;
+    done.add(key);
+    const [cx, cy] = centre(entry, size);
+    const [x, y] = [cx + size * 0.15, below ? cy + size * 0.1 : cy - size * 0.1];
+    ctx.textBaseline = below ? 'top' : 'bottom';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+  ctx.textAlign = 'start';
+  ctx.textBaseline = 'alphabetic';
+}
+
+function drawPlayer(ctx, map, player, size, showFull, labels) {
+  const numbered = (player.moves || []).map((entry, index) => ({ ...entry, number: index }));
+  const all = segments(map, numbered);
+  const shown = showFull ? all : all.slice(-1);
+  drawSegments(ctx, shown, size, `#${player.color}`, false);
+  labels.push(...labelsOf(shown, `#${player.color}`));
+}
+
+function drawPlan(ctx, map, plan, result, size, color, labels) {
   if (!plan || plan.length < 2) return;
   const badStep = result && result.valid === false ? result.step : null;
-  const steps = plan.map((entry, index) => ({ ...entry, step: index + 1 }));
+  const steps = plan.map((entry, index) => ({ ...entry, step: index + 1, number: index + 1 }));
   const good = segments(map, steps).filter(([, to]) => badStep === null || to.step < badStep);
   drawSegments(ctx, good, size, color, true);
+  labels.push(...labelsOf(good, color, true));
   if (!badStep) return;
   const bad = steps[badStep - 1];
   const before = steps[badStep - 2];
@@ -201,8 +233,10 @@ export function drawGame(canvas, options) {
   drawBorder(ctx, map, cellSize, colors, targets, hidden);
   drawMap(ctx, map, cellSize, colors, hidden);
   if (cellSize >= 3) drawGrid(ctx, map, cellSize, colors.grid);
-  for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull);
-  drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`);
+  const labels = [];
+  for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull, labels);
+  drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`, labels);
   drawPositions(ctx, map, layers.map((layer) => layer.player), cellSize);
+  drawLabels(ctx, map, labels, cellSize);
   drawResetPoint(ctx, map, planResult, cellSize);
 }
