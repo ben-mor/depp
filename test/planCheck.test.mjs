@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { parseMap } from '../src/map.js';
 import { checkPlan, dropPlayed } from '../src/planCheck.js';
 import { checkGame } from '../src/game.js';
-import { loadGame, loadPlan, BEN } from './helpers.mjs';
+import { loadGameForPlan, loadPlan, BEN } from './helpers.mjs';
 
 function checkFixture(name) {
-  const game = loadGame(name.split('-')[0]);
+  const game = loadGameForPlan(name);
   return checkGame({ ...game, 'planned-moves': loadPlan(name) }, BEN);
 }
 

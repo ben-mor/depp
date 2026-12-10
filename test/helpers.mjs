@@ -1,6 +1,6 @@
 // Loads test fixtures (see test/fixtures/README.md).
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const FIXTURES = new URL('./fixtures/', import.meta.url);
 
@@ -13,6 +13,14 @@ export function readJson(path) {
 export const loadGame = (id) => readJson(`games/${id}.json`);
 export const loadPlan = (name) => readJson(`plans/${name}.json`);
 export const loadMap = (id) => readJson(`maps/${id}.json`);
+
+// The game as it was when plan <game>-<letter> was saved: the snapshot of the
+// same name if there is one, otherwise the frozen game.
+export function loadGameForPlan(name) {
+  const snapshot = `snapshots/${name}.json`;
+  if (existsSync(new URL(snapshot, FIXTURES))) return readJson(snapshot);
+  return loadGame(name.split('-')[0]);
+}
 
 export const GAME_IDS = [
   44773, 145114, 151045, 151104, 150844, 151317, 151410, 152362, 56294, 56261, 56270,

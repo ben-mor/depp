@@ -81,8 +81,16 @@ checked against `games/<game>.json`.
 
 1. Ben sets up a game (map, moves, plan) that shows the case and sends the game ID.
 2. `DEPP_KEY=… npm run fetch-fixture -- <gameId>` writes:
-   - `games/<gameId>.json` (with key data),
-   - `plans/<gameId>-<next letter>.json` (the current plan),
-   - `maps/<mapId>.json` if the map is a night map (the stored, dark version).
+   - `games/<gameId>.json` and, for a night map, `maps/<mapId>.json` (the
+     stored, dark version), **only if they do not exist yet**. These are the
+     frozen copies the game-wide tests count on; a new download never changes them.
+   - `snapshots/<gameId>-<letter>.json` (and `<gameId>-<letter>.map.json` for a
+     night map): the game as it is right now.
+   - `plans/<gameId>-<letter>.json`: the current plan, same letter as the snapshot.
+   The letter is the next one free in `plans/` and `snapshots/`.
    The key is only read from the environment and never written.
+
+   A plan test uses the snapshot of the same name if there is one, otherwise
+   `games/<gameId>.json` (`loadGameForPlan` in `test/helpers.mjs`). Plans from
+   before 2026-12-10 have no snapshot and use the frozen game.
 3. Add a row to the tables above with the expected result, and a test case.

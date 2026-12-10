@@ -9,7 +9,8 @@
 |---|---|---|
 | `test/fixtures/games/` | 32 games (16 CCC games, one per ZZZ value; Ben's games incl. `planned-moves` and `possibles`) | yes |
 | `test/fixtures/maps/` | 5 maps, the map image of 12138 | yes |
-| `test/fixtures/plans/` | 18 versions of Ben's plans, named `<game>-<version>` | yes |
+| `test/fixtures/plans/` | versions of Ben's plans, named `<game>-<version>` | yes |
+| `test/fixtures/snapshots/` | the game as it was when plan `<game>-<version>` was downloaded (since 2026-12-10) | yes |
 | `test/fixtures/user/` | user check, game list, dran list | yes |
 | `samples/` | Everything fetched so far, incl. 500 CCC games (25 MB). Raw material for picking fixtures. | no |
 
@@ -22,7 +23,9 @@ private; the only thing that must never land in a fixture is an API key.
 Ben can build a game for a specific case (map, moves, plan) and send its ID.
 `DEPP_KEY=… npm run fetch-fixture -- <gameId>` (manual) stores the game, the
 current plan as the next version and, for night maps, the stored map directly
-in `test/fixtures/`. Then the expected result goes into the fixture README and
+in `test/fixtures/`. Frozen games and maps are never overwritten; a repeated
+download adds a snapshot next to the new plan instead, so downloads do not
+break tests. Then the expected result goes into the fixture README and
 into `planCheck.test.mjs`.
 
 ## Unit tests (`npm test`)
