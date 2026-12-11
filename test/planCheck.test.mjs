@@ -70,6 +70,16 @@ test('fixture plans give the expected results', () => {
   assert.equal(checkFixture('151588-a').kind, 'valid');
   assert.equal(checkFixture('151588-b').kind, 'valid');
 
+  // App bug "respawn point eaten" (planned plan-repair, manifest stashed): a before the save,
+  // b and c after it. Until plan-repair exists, b and c are plain crash errors.
+  assert.equal(checkFixture('152393-a').kind, 'valid');
+  for (const name of ['152393-b', '152393-c']) {
+    const result = checkFixture(name);
+    assert.equal(result.kind, 'crash');
+    assert.equal(result.step, 17);
+    assert.deepEqual(result.resetPoint, { x: 20, y: 3 });
+  }
+
   const secondCrash = checkFixture('150844-d');
   assert.equal(secondCrash.kind, 'crash');
   assert.equal(secondCrash.step, 31);
