@@ -1,0 +1,175 @@
+# bookmarklet
+
+The way the D.E.P.P. gets to everyone (planned, 2026-12-14). A small bookmark
+loads the D.E.P.P. from GitHub Pages into the karopapier.de page. No extension,
+no key, no server of our own, no install beyond dragging a bookmark.
+
+Why: the D.E.P.P. makes better plans possible. As long as only Ben has it, that
+is an unfair advantage. It has to be as easy to get as the browser game itself.
+Rejected: local tool like KaroRAUPE (needs IT skills), userscript managers
+(ask for access to all pages; Firefox cannot narrow that), own extension
+(store accounts, reviews), integration into Karopapier (Didi's code), hosted
+page with a proxy (would hold other people's keys).
+
+## How it works
+
+The bookmark is a `javascript:` address:
+
+```js
+javascript:(()=>{if(window.depp)return window.depp.toggle();const s=document.createElement('script');s.src='https://ben-mor.github.io/depp/depp.js?h='+Math.floor(Date.now()/36e5);document.head.appendChild(s)})()
+```
+
+1. The user opens a karopapier.de page and clicks the bookmark.
+2. The bookmark adds a `<script>` from GitHub Pages to the page. The script runs
+   as part of karopapier.de.
+3. API calls go to `/api/*` on the same origin with the user's login cookie:
+   no key, no CORS, no proxy.
+4. A second click toggles the D.E.P.P. panel instead of loading again
+   (`window.depp`).
+
+`?h=` changes once an hour, so a new version is live within an hour without a
+new bookmark. The address `ben-mor.github.io/depp` follows the repository in
+the userscript header; to be confirmed when Pages is set up.
+
+Checked 2026-12-14 (Ben): karopapier.de sends no Content-Security-Policy, so
+the script may load. If Didi adds one, the D.E.P.P. stops loading. That is
+intended: it is his off switch, and the D.E.P.P. does not try to get around it.
+
+## What runs on the page
+
+### The `D.E.P.P.` switch
+
+The script adds one checkbox to the draw settings of the game page
+(`.drawsettings-container`), after `NA:WIEDAD?`:
+
+```
+… | FAUL:PELZ [x] | NA:WIEDAD? [ ] | D.E.P.P. [ ]
+```
+
+Same markup as its neighbours (`| <label title="Dein Ergebener Planungs Prüfer">D.E.P.P. <input type="checkbox" class="js-depp-box"></label>`).
+The page's own script (`/app/app.js`) builds this area and may rebuild it (game
+change without reload), so a MutationObserver adds the checkbox again whenever
+it is missing. The state is saved (`depp.active`), so after a reload and a
+click on the bookmark the D.E.P.P. comes back as it was.
+
+**On:**
+
+| Page element (from `references/spiele/151379`) | While on |
+|---|---|
+| `.map-viewport` (map, plan, possible moves) | hidden; the D.E.P.P. view takes its place |
+| `.testmode-container` (RATZFATZ, undo, `Zieh so!`) | hidden: no moves while the D.E.P.P. is shown |
+| the `<br>` between `.testmode-container` and `.drawsettings-container` | hidden |
+| `.drawlimit` (Zuganzeige Pos/1/2/5/10/Alle) | disabled (greyed, not clickable) |
+| `.js-size` (Feldgröße), `.js-border` (Rahmen) | disabled; the D.E.P.P. map ignores them |
+| `.js-faulpelz`, `.js-wiedad-box` | disabled |
+| `.js-wiedad` (NA:WIEDAD? round slider, if open) | hidden; its checkbox keeps its state, so off shows it again |
+
+"Disabled" = `disabled` on inputs, `aria-disabled` plus `pointer-events: none`
+and reduced opacity on the `.drawlimit` spans. Nothing of the page is removed
+or changed otherwise; **off** restores exactly the previous state (hidden
+elements shown again, disabled controls enabled again).
+
+Everything else stays: status line, Bordfunk, player table, notes.
+The check result also goes into `#statusinfo` as before (see [ui](ui.md),
+the status line of the userscript), whether the switch is on or off.
+
+### The D.E.P.P. view
+
+One element `#depp-root` in place of `.map-viewport`, with a **shadow root**,
+so the page's CSS does not reach in and ours does not leak out. It contains,
+from today's game view ([ui](ui.md), [render](render.md)):
+
+- the check message,
+- the checkboxes for checkpoints and finish ([targets](targets.md)),
+- the map with the checkpoint borders. Tile size fixed as today, scaled only by
+  browser zoom; `Feldgröße` and `Rahmen` of the page are ignored,
+- **new, always visible:** the player list for the map layers. One row per
+  player, in layer order: colour, name, checkbox `Verlauf` (all moves / only the
+  last), ▲ ▼ for the layer order. Built like the checkpoint boxes inside the
+  D.E.P.P. view, not as a column in the page's player table: that table is
+  built, sorted and rebuilt by the page's script, our own list is not.
+  Today this sits behind the game-settings button; it moves into the view
+  (in the standalone UI too).
+
+**Colours:**
+
+- Players: as shown on the page, read from the `Farben` cell of each row of
+  `#playerTable` (`background-color`), matched by name. Fallback: `color` from
+  the API (the standalone UI always uses that).
+- Map: the colour settings (`Wand`, `Boden`, `Gitter`, `Häkchen`, `Dunkel`,
+  `Farben zurücksetzen`) are dropped. The map follows Karopapier's look.
+  Note: Karopapier's map colours are not in its CSS: the map is a server
+  image (`/map/{id}.png?size=…&border=…`) and the checkpoints are images
+  (`/images/mapfields/N.png`, see `references/css/`). So the colours are fixed
+  values measured from those images (as the checkpoint colours already are,
+  from `maps/12138.png`), the same in the bookmarklet and in the standalone UI.
+  Wall and floor are checked against a `/map/` image with border before
+  building; the grid colour comes from the `border=1` image.
+
+### What is not needed on the page
+
+| Phase 1 | Bookmarklet |
+|---|---|
+| Login with key, logout dialog, key storage | gone: the login cookie is enough; `checkUser` gives the own id |
+| Proxy transport | same-origin transport |
+| Game list | not needed: one game per page |
+| Settings | only `Vergiss den D.E.P.P.`, a small link in the view (see below) |
+| 24 h cache | yes, in `localStorage` of karopapier.de, every key prefixed `depp.` |
+
+- Not logged in (`401`): the view says `Melde dich bei Karopapier an, dann klick nochmal auf den D.E.P.P.`
+- A page that is not a game: no checkbox; a short note in the corner
+  `Öffne ein Spiel, dann prüft der D.E.P.P. deine Planung.` that disappears after a few seconds.
+
+### `Vergiss den D.E.P.P.`
+
+Removes everything the D.E.P.P. stored on karopapier.de: every `localStorage`
+key starting with `depp.` (switch state, game settings, checkpoint choices,
+cached maps and games). Nothing else: no Karopapier data, no cookie, no other
+key. Then it reloads the page, which also unloads the script, the switch and
+the view; the page is back to how Karopapier left it.
+
+After a reload the page has forgotten the script: one click on the bookmark per page load.
+
+## The standalone UI stays
+
+Today's UI (proxy, key login, game list, mock server) stays for testing and
+debugging. Both use the same modules for the game view; only the frame differs
+(standalone: header, list, login; bookmarklet: the switch on the game page).
+
+## The userscript is dropped
+
+`dist/depp.user.js` and `src/userscript.js` go when the bookmarklet is built.
+Its status line in `#statusinfo` moves into the bookmarklet script.
+
+## Trust
+
+- The source is public on GitHub; the loaded file is not minified, so anyone
+  can read what runs.
+- The script talks to nothing but `/api/*` on karopapier.de (ground rule in the
+  [README](README.md)).
+- Whoever controls the GitHub page controls what runs in the user's session.
+  For people who want to rule that out, the install page also offers a **pinned**
+  bookmark: it loads a versioned file (`depp-<version>.js`) with
+  `integrity="sha384-…"` and `crossOrigin="anonymous"`; the browser refuses any
+  other content. Updates then need a new bookmark.
+
+## Install page
+
+`index.html` on GitHub Pages, German:
+
+- what the D.E.P.P. checks and what it never does (the later wiki page links here),
+- the bookmark as a link to drag into the bookmarks bar (normal and pinned),
+- how to add it on mobile (create any bookmark, replace its address),
+- the version and a link to the source.
+
+## Build
+
+`scripts/build.mjs` gets two more outputs (see [build](build.md)):
+`dist/pages/depp.js` (+ `depp-<version>.js`) and `dist/pages/index.html` with
+the bookmark addresses and the integrity hash filled in. Publishing to GitHub
+Pages is Ben's step (push).
+
+## Not here
+
+The autopilot gets its own script later (probably under another name), run
+on the game list (Spieleliste), not on a game page.

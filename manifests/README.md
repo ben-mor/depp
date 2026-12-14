@@ -9,6 +9,7 @@ behaviour of the server. UI in German, code in English.
 |---|---|---|
 | 1 | Through a small local Node proxy (`server/proxy.mjs`). The page is served by that proxy, so there is no CORS. | Ben only (practically) |
 | 2 | As a userscript on the game page `www.karopapier.de/spiele/{id}`. Same origin, so no CORS and no proxy. Shows one line: plan OK or the first error. | Everyone with Tampermonkey/Violentmonkey |
+| 2 (planned) | Replaces the userscript: a bookmarklet loads the D.E.P.P. from GitHub Pages into the game page, with a `D.E.P.P.` switch that shows the full game view there. See [bookmarklet](bookmarklet.md). Phase 1 stays for testing and debugging. | Everyone, with one bookmark |
 
 The logic (map, rules, crash, plan check) is the same in both phases. Phase 1
 adds the full UI and drawing for debugging; phase 2 only prints the result.
@@ -36,6 +37,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [ui](ui.md) | `src/ui/` | Header, login, game list, game view, settings |
 | [proxy](proxy.md) | `server/proxy.mjs` | Phase 1 only |
 | [build](build.md) | `scripts/build.mjs` | One HTML file, one userscript |
+| [bookmarklet](bookmarklet.md) | `src/bookmarklet.js` | Planned: the D.E.P.P. for everyone, loaded from GitHub Pages into karopapier.de |
 | [tests](tests.md) | `test/` | Unit tests on saved data and a mock; live checks only by hand |
 
 ## Ground rules
