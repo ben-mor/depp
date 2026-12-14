@@ -100,3 +100,12 @@ checked against `games/<game>.json`.
    `games/<gameId>.json` (`loadGameForPlan` in `test/helpers.mjs`). Plans from
    before 2026-12-10 have no snapshot and use the frozen game.
 3. Add a row to the tables above with the expected result, and a test case.
+
+## live/
+
+Test game 152453 (map 1, ZZZ 10, Ben alone; dropped after the test), used to
+find out what the Karopapier app does when it saves a plan (manifest:
+plan-repair). `152453-before.json`: the game before (with map). Per scenario
+`a`–`f`: `152453-<x>-sent.json` (the plan written through the API) and
+`152453-<x>-saved.json` (the game after Ben opened and saved it in the app).
+Never refreshed.

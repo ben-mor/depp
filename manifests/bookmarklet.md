@@ -186,6 +186,11 @@ page `references/spiele/151379` at `/spiele/{id}` for any fixture game and
 styles, so it looks plain; the player names there are not those of the
 fixture game, so the API colours are used.
 
+Plan repair: `http://localhost:8053/mock/plan/152393-b` loads that fixture plan
+(with its snapshot) as the state of game 152393; the mock keeps `PUT`s of plan
+and note in memory and logs them, so the button can be tried without the
+server.
+
 ## Not here
 
 The autopilot comes later as its own part: **"Dramatisch Energischer Planungs

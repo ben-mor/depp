@@ -109,3 +109,16 @@
   padding: 0 0.3rem;
   line-height: 1.2;
 }
+
+/* plan-repair: hints in normal text colour, the button after them */
+.repair {
+  margin: 0.25em 0 0.5em;
+}
+
+.repair-hint {
+  margin: 0.15em 0;
+}
+
+.repair-notice {
+  font-style: italic;
+}

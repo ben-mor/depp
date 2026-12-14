@@ -27,6 +27,17 @@ car. What the app does at a restart entry:
 
 The restart `R` and the re-driven stretch are gone; the plan now "restarts"
 at a point on the old route. The result is a wrong restart for the D.E.P.P.
+If nothing follows the re-driven stretch, the app drops the restart and the
+stretch altogether: the plan then ends with the crash.
+
+Confirmed live on the test game 152453 (Ben, 2026-12-14, since dropped; the
+plans written and the games after the app's save are in `test/fixtures/live/`): re-driving to the
+end of the history (a), stopping at the first difference (b), two eaten
+restarts in one plan (c), the latest of two history entries at `R` counts
+(d), nothing after the stretch drops it all (e), leaving the route at once is
+kept (f). The app saves the plan it has in memory: a plan written by the
+D.E.P.P. while the game is open in the app is overwritten by the next save
+there, unless the app reloads the game first.
 
 It only happens when the plan, after a crash, drives exactly along the player's
 own earlier route (same positions and vectors). It happens at the next save
@@ -79,7 +90,10 @@ bug when there is an `m ≥ 1` with:
 - the plan entry after `E` is **not** `h[i+m+1]` (the app would have eaten it too).
 
 If there is more than one such `m`, or none, it is not this bug: plain
-crash error as before.
+crash error as before. Also not when the route `h[i+1] … h[i+m]` holds a crash
+entry, or when `h[i+1]` cannot be driven from standstill (vector beyond ±1):
+the plan cannot have re-driven it from the restart (`151045-b`, found
+2026-12-14).
 
 ### At risk (the bug will happen at the next save)
 
@@ -100,6 +114,9 @@ clicks** (Ben, 2026-12-14). Without the click nothing changes on the server.
 | At risk | as before (usually valid) + hint | `Notiz ergänzen` | unchanged | add tag |
 | Eaten, at least one plan entry after `E` | the plan is checked **as repaired** + hint | `Plan reparieren` | repaired | add tag |
 | Eaten, `E` is the last plan entry | the crash error as before + hint | – (no button) | unchanged | no tag |
+
+The last row does not come from this bug as seen live (scenario e: the app
+drops such a tail); it stays as a guard for plans saved otherwise.
 | Tag without a matching crash | – | `Notiz aufräumen` | – | remove that tag |
 
 One button per game view, not per crash: it does everything the table lists
@@ -130,9 +147,11 @@ rest of the note stays byte for byte.
 
 ### Tag matching
 
-A tag `N-X-Y` matches when crash N exists (played or planned) and its reset
-point is `X,Y`. A tag whose crash is played, gone, or has another reset point
-(the route changed) is removed. Several tags are handled independently.
+A tag `N-X-Y` matches when planned crash N exists and its reset point is
+`X,Y`. A tag whose crash is played, gone, or has another reset point (the
+route changed) is removed. Several tags are handled independently. When the
+check stops at an error, tags of crashes after the last one it reached stay:
+the D.E.P.P. cannot know them.
 
 ## Writing
 
@@ -179,9 +198,9 @@ Shown under the check result, in normal text colour, the button after them.
 | Eaten, repaired | `Die App hat den Wiedereinstieg bei Crash N (X,Y) verschluckt. Der D.E.P.P. prüft den Plan so, wie du ihn gemeint hast.` |
 | Eaten, last entry | `Die App hat vermutlich den Wiedereinstieg bei Crash N (X,Y) verschluckt.` |
 | Stale tag | `In der Notiz steht #app-plan-respawn-point-eaten-N-X-Y, aber dazu gibt es keinen Crash mehr.` |
-| After writing | `Der D.E.P.P. hat Plan und Notiz angepasst.` / `… die Notiz angepasst.` |
+| After writing | `Der D.E.P.P. hat Plan und Notiz angepasst. Ist das Spiel in der App offen, lade es dort neu, bevor du speicherst.` / `Der D.E.P.P. hat die Notiz angepasst.` |
 | Changed meanwhile | `Plan oder Notiz haben sich inzwischen geändert. Der D.E.P.P. hat nichts geschrieben und neu geprüft.` |
-| Write failed | `Speichern fehlgeschlagen (Status N).` |
+| Write failed | `Speichern fehlgeschlagen (PUT /api/notes/{id}, Status N).` – names the failing request |
 
 Plan step numbers in all messages stay those of the **stored** plan (what the
 app shows); the put-back entries get no numbers of their own. The map draws
@@ -209,6 +228,7 @@ strings.
 
 ## Open questions
 
-- The exact app logic is inferred from 3 games; the bug report may tell more.
+- The app logic is inferred from 3 games and confirmed by 6 live scenarios;
+  untested: a plan that ends with a lone restart entry `R (0,0)`.
 - Should the "eaten, last entry" case get the tag too, so it is repaired once
   moves are added after it? (Now: no tag, per Ben.)

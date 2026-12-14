@@ -51,13 +51,13 @@ function start() {
     setTimeout(() => box.remove(), 4000);
   }
 
-  async function load(gameId) {
-    current = { gameId, state: 'loading' };
+  async function load(gameId, notice = null) {
+    current = { gameId, state: 'loading', notice };
     shownKey = null;
     try {
       const [user, game] = await Promise.all([client.checkUser(), loadGame(client, gameId)]);
       if (current.gameId !== gameId) return;
-      current = { gameId, state: 'ready', user, game, result: checkGame(game, user.id) };
+      current = { gameId, state: 'ready', user, game, result: checkGame(game, user.id), notice };
     } catch (failure) {
       if (current.gameId !== gameId) return;
       current = { gameId, state: 'error', error: failure };
@@ -176,7 +176,14 @@ function start() {
       content.append(el('p', { className: 'error', role: 'alert' }, text, links()));
       return;
     }
-    const { view, draw } = gameView({ game: withColors(current.game, colors), myId: current.user.id, extra: links() });
+    const { view, draw } = gameView({
+      game: withColors(current.game, colors),
+      myId: current.user.id,
+      extra: links(),
+      client,
+      notice: current.notice,
+      onRepaired: (text) => load(current.gameId, text),
+    });
     content.append(view);
     redraw = draw;
     draw();

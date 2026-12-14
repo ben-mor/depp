@@ -68,12 +68,12 @@ export function startApp({ root, client }) {
     });
   }
 
-  function showGame(gameId) {
+  function showGame(gameId, notice = null) {
     return guarded(async () => {
       loading(`Lade Spiel ${gameId} …`);
       const game = await loadGame(client, gameId);
       const myId = storage.getUser().id;
-      const { view, draw } = gameView({ game, myId });
+      const { view, draw } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text) });
       show(view, { inGame: true });
       redraw = draw;
       refreshButton.onclick = () => showGame(gameId);

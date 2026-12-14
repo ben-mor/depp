@@ -15,7 +15,7 @@ function result(kind, step, message, extra = {}) {
 }
 
 const fail = {
-  vector: (step, entry) => result('vector', step, messages.vector(step, vectorOf(entry))),
+  vector: (step, entry) => result('vector', step, messages.vector(step, vectorOf(entry)), { vector: vectorOf(entry) }),
   crash: (step, point) => result('crash', step, messages.crash(step - 1), { resetPoint: point }),
   jump: (step) => result('jump', step, messages.jump(step)),
   dark: (step) => result('dark', step, messages.dark()),
@@ -79,29 +79,25 @@ function checkStep(map, step, previous, entry) {
   return null;
 }
 
+const crashCount = (entries) => entries.filter((entry) => entry.crash === 1 || entry.crash === true).length;
+
 // Checks the step after a crash and adds it to `walked`. Returns a failure, or null.
 // Explicit restart: the step is the reset point with vector (0, 0).
 // Implicit restart: the reset point is where the player already stands (always
 // with ZZZ 0). The planner cannot store that spot twice, so the step is the
 // first move away from it, starting from vector (0, 0).
-function checkRestart(map, step, walked, zzz, entry) {
+// Every crash goes into `crashes`: its number in the game (played and planned
+// crashes, from 1), the step that must restart, the reset point and whether
+// the plan has an explicit restart entry (manifest: plan-repair).
+function checkRestart(map, step, walked, zzz, entry, crashes) {
   const point = resetPoint(walked, zzz);
+  const crash = { number: crashCount(walked) + 1, step, point: { x: point.x, y: point.y }, explicit: false };
+  crashes.push(crash);
   const restart = { x: point.x, y: point.y, xv: 0, yv: 0, crash: 1 };
   if (isZero(vectorOf(entry)) && samePlace(entry, point)) {
+    crash.explicit = true;
     walked.push(restart);
     return null;
-  }
-  // Re-saving a plan whose restart is on a start field drops the restart entry
-  // (Karopapier's planner); the next entry stays, but with vector (0, 0).
-  // Read it as the first move from the restart (151588-a).
-  if (isZero(vectorOf(entry)) && fieldAt(map, point.x, point.y) === 'start' && !samePlace(entry, point)) {
-    const moved = { ...entry, xv: entry.x - point.x, yv: entry.y - point.y };
-    const failure = checkStep(map, step, restart, moved);
-    if (failure?.kind === 'dark') return failure;
-    if (!failure) {
-      walked.push(restart, moved);
-      return null;
-    }
   }
   if (samePlace(walked[walked.length - 1], point)) {
     const failure = checkStep(map, step, restart, entry);
@@ -111,28 +107,33 @@ function checkRestart(map, step, walked, zzz, entry) {
       return null;
     }
   }
-  return fail.crash(step, { x: point.x, y: point.y });
+  return fail.crash(step, crash.point);
 }
 
+// The result also carries `crashes` (all crashes up to where the check
+// stopped) and `anchorIndex` (history index of step 1, or -1).
 export function checkPlan({ map, zzz, history, plan: saved }) {
   if (!saved || saved.length === 0) return result('none', null, messages.none());
   const plan = dropPlayed(history, saved);
+  const crashes = [];
+  const done = (outcome, anchorIndex = -1) => ({ ...outcome, crashes, anchorIndex });
   const anchored = anchorHistory(map, history, plan[0], zzz);
-  if (!anchored) return fail.vector(1, plan[0]);
+  if (!anchored) return done(fail.vector(1, plan[0]));
+  const anchorIndex = Math.min(anchored.length, history.length) - 1;
   const walked = [...anchored];
   for (let step = 2; step <= plan.length; step++) {
     const previous = walked[walked.length - 1];
     const entry = plan[step - 1];
     const state = crashState(map, previous, vectorOf(previous));
-    if (state === 'unknown') return fail.dark(step);
+    if (state === 'unknown') return done(fail.dark(step), anchorIndex);
     if (state === 'crash') {
-      const failure = checkRestart(map, step, walked, zzz, entry);
-      if (failure) return failure;
+      const failure = checkRestart(map, step, walked, zzz, entry, crashes);
+      if (failure) return done(failure, anchorIndex);
       continue;
     }
     const failure = checkStep(map, step, previous, entry);
-    if (failure) return failure;
+    if (failure) return done(failure, anchorIndex);
     walked.push(entry);
   }
-  return result('valid', null, messages.valid());
+  return done(result('valid', null, messages.valid()), anchorIndex);
 }

@@ -15,10 +15,10 @@ async function parse(response) {
 }
 
 export function createClient({ transport, getKey = () => null }) {
-  async function request(path, method = 'GET') {
+  async function request(path, method = 'GET', body) {
     let response;
     try {
-      response = await transport(path, { method, key: getKey() });
+      response = await transport(path, { method, key: getKey(), body: body === undefined ? undefined : JSON.stringify(body) });
     } catch {
       throw new ApiError(0, 'Server nicht erreichbar.');
     }
@@ -31,5 +31,9 @@ export function createClient({ transport, getKey = () => null }) {
     getGame: (id, withMap) => request(`/api/games/${id}?players=1&moves=1${withMap ? '&mapcode=1' : ''}`),
     getMap: (mapId) => request(`/api/maps/${mapId}?mapcode=true`),
     deleteKey: () => request('/api/key', 'DELETE'),
+    // The two writes of plan-repair, only on the user's click. Values as strings, as in the API docs.
+    savePlan: (id, entries) =>
+      request(`/api/planned-moves/${id}`, 'PUT', entries.map((e) => ({ x: String(e.x), y: String(e.y), xv: String(e.xv), yv: String(e.yv) }))),
+    saveNote: (id, text) => request(`/api/notes/${id}`, 'PUT', { text }),
   };
 }

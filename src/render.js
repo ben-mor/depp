@@ -119,11 +119,12 @@ function segments(map, entries) {
   return result;
 }
 
+// dashed: true (plan), 'dotted' (moves put back by plan-repair) or false.
 function drawSegments(ctx, list, size, color, dashed) {
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = Math.max(1, size / 6);
-  ctx.setLineDash(dashed ? [size / 2, size / 3] : []);
+  ctx.setLineDash(dashed === 'dotted' ? [size / 8, size / 4] : dashed ? [size / 2, size / 3] : []);
   for (const [from, to] of list) {
     ctx.beginPath();
     ctx.moveTo(...centre(from, size));
@@ -141,7 +142,10 @@ function drawSegments(ctx, list, size, color, dashed) {
 // Moves are labelled above right of the node, plan steps below right, so both
 // stay readable where the plan starts at the current position.
 function labelsOf(list, color, below = false) {
-  return list.flatMap(([from, to]) => [from, to]).map((entry) => ({ entry, text: String(entry.number), color, below }));
+  return list
+    .flatMap(([from, to]) => [from, to])
+    .filter((entry) => entry.number != null)
+    .map((entry) => ({ entry, text: String(entry.number), color, below }));
 }
 
 function drawLabels(ctx, map, labels, size) {
@@ -173,16 +177,21 @@ function drawPlayer(ctx, map, player, size, showFull, labels) {
   labels.push(...labelsOf(shown, `#${player.color}`));
 }
 
+// Plan entries may carry `number` (the stored plan step, null for moves put
+// back by plan-repair) and `putBack`; without them the number is the index + 1.
+// result.step is a stored plan step.
 function drawPlan(ctx, map, plan, result, size, color, labels) {
   if (!plan || plan.length < 2) return;
   const badStep = result && result.valid === false ? result.step : null;
-  const steps = plan.map((entry, index) => ({ ...entry, step: index + 1, number: index + 1 }));
-  const good = segments(map, steps).filter(([, to]) => badStep === null || to.step < badStep);
-  drawSegments(ctx, good, size, color, true);
+  const steps = plan.map((entry, index) => ({ ...entry, step: index + 1, number: entry.number === undefined ? index + 1 : entry.number }));
+  const badIndex = badStep === null ? -1 : steps.findIndex((entry) => entry.number === badStep);
+  const good = segments(map, steps).filter(([, to]) => badIndex < 0 || to.step <= badIndex);
+  drawSegments(ctx, good.filter(([, to]) => !to.putBack), size, color, true);
+  drawSegments(ctx, good.filter(([, to]) => to.putBack), size, color, 'dotted');
   labels.push(...labelsOf(good, color, true));
-  if (!badStep) return;
-  const bad = steps[badStep - 1];
-  const before = steps[badStep - 2];
+  if (badIndex < 0) return;
+  const bad = steps[badIndex];
+  const before = steps[badIndex - 1];
   if (before && onMap(map, before) && onMap(map, bad)) drawSegments(ctx, [[before, bad]], size, ERROR_COLOR, true);
   if (onMap(map, bad)) {
     ctx.fillStyle = ERROR_COLOR;

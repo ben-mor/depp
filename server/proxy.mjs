@@ -9,6 +9,9 @@ const HOST = '127.0.0.1';
 const API = 'https://www.karopapier.de';
 const PAGE = new URL('../dist/depp.html', import.meta.url);
 const FORWARDED_METHODS = new Set(['GET', 'DELETE']);
+// PUT only for the two writes of plan-repair.
+const WRITABLE = /^\/api\/(planned-moves|notes)\/\d+$/;
+const MAX_BODY = 100_000;
 
 function log(request, status) {
   const path = request.url.split('?')[0];
@@ -35,12 +38,24 @@ function forwardHeaders(request) {
   return headers;
 }
 
+async function readBody(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw new Error('body too large');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 async function forward(request, response) {
   try {
-    const upstream = await fetch(API + request.url, { method: request.method, headers: forwardHeaders(request) });
-    const body = Buffer.from(await upstream.arrayBuffer());
+    const body = request.method === 'PUT' ? await readBody(request) : undefined;
+    const upstream = await fetch(API + request.url, { method: request.method, headers: forwardHeaders(request), body });
+    const answer = Buffer.from(await upstream.arrayBuffer());
     response.writeHead(upstream.status, { 'Content-Type': upstream.headers.get('content-type') || 'application/json' });
-    response.end(body);
+    response.end(answer);
     log(request, upstream.status);
   } catch {
     response.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -59,6 +74,7 @@ const server = createServer((request, response) => {
   const path = request.url.split('?')[0];
   if (request.method === 'GET' && (path === '/' || path === '/index.html')) return servePage(request, response);
   if (path.startsWith('/api/') && FORWARDED_METHODS.has(request.method)) return forward(request, response);
+  if (request.method === 'PUT' && WRITABLE.test(path)) return forward(request, response);
   return notFound(request, response);
 });
 

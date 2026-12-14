@@ -2,8 +2,8 @@
 
 import { el } from './dom.js';
 import { parseMap } from '../map.js';
-import { checkGame, findPlayer } from '../game.js';
-import { dropPlayed } from '../planCheck.js';
+import { analyzeGame, findPlayer } from '../game.js';
+import { applyRepair, repairTexts } from '../planRepair.js';
 import { drawGame, targetColors, dullColors } from '../render.js';
 import { targetStatus, FINISH } from '../targets.js';
 import { getGameSettings, saveGameSettings } from '../storage.js';
@@ -54,15 +54,42 @@ function targetList(targets, onToggle) {
   );
 }
 
+// Plan repair (manifest: plan-repair): its hints, and one button that writes
+// only on the click. onDone(text) reloads the game and shows the text.
+function repairBox(game, analysis, client, onDone) {
+  if (!analysis || analysis.hints.length === 0) return null;
+  const hints = analysis.hints.map((hint) => el('p', { className: 'repair-hint' }, hint.text));
+  if (!analysis.label || !client) return el('div', { className: 'repair' }, hints);
+  const button = el('button', { type: 'button', className: 'repair-button', title: analysis.changes.join('\n') }, analysis.label);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    let text;
+    try {
+      const checked = { plan: game['planned-moves'] || [], note: game.notes || '' };
+      const outcome = await applyRepair({ client, gameId: game.id, checked, write: analysis.write });
+      text = outcome.status === 'done' ? repairTexts.done(outcome.wrote)
+        : outcome.status === 'changed' ? repairTexts.changed()
+        : repairTexts.failed(outcome.error, outcome.wrote, outcome.request);
+    } catch (error) {
+      text = repairTexts.failed(error, []);
+    }
+    onDone(text);
+  });
+  return el('div', { className: 'repair' }, hints, button);
+}
+
 // game.players may carry the colours shown on the page (bookmarklet);
-// extra: nodes shown under the title (e.g. the bookmarklet's links).
-export function gameView({ game, myId, extra = null }) {
+// extra: nodes shown under the title (e.g. the bookmarklet's links);
+// client and onRepaired(text): for the plan-repair button; notice: a text
+// shown above the status line (e.g. the result of the last repair).
+export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null }) {
   const map = parseMap(game.map.code);
   const me = findPlayer(game, myId);
-  const result = checkGame(game, myId);
+  const analysis = analyzeGame(game, myId);
+  const result = analysis ? analysis.result : null;
   const canvas = el('canvas', { 'aria-label': `Karte von Spiel ${game.id}` });
   const area = el('div', { className: 'map-area' }, canvas);
-  const plan = me ? dropPlayed(me.moves || [], game['planned-moves'] || []) : [];
+  const plan = analysis ? analysis.plan : [];
   const listSlot = el('div');
 
   // Saved per game: { [target]: true (dull) | false (shown) }; default dulls passed ones.
@@ -95,7 +122,9 @@ export function gameView({ game, myId, extra = null }) {
     { className: 'game' },
     el('h2', {}, `${game.name}`),
     el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`, extra),
+    notice ? el('p', { className: 'repair-notice', role: 'status' }, notice) : null,
     statusLine(result),
+    repairBox(game, analysis, client, onRepaired),
     listSlot,
     layerList({ gameId: game.id, players: game.players, myId, onChange: () => draw() }),
     area,

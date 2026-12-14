@@ -1,6 +1,6 @@
 {
   "name": "depp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "D.E.P.P. – Dein Ergebener Planungs Prüfer: checks Karopapier move plans.",
   "type": "module",
   "private": true,
