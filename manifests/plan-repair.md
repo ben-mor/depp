@@ -202,8 +202,9 @@ Shown under the check result, in normal text colour, the button after them.
 | Changed meanwhile | `Plan oder Notiz haben sich inzwischen geändert. Der D.E.P.P. hat nichts geschrieben und neu geprüft.` |
 | Write failed | `Speichern fehlgeschlagen (PUT /api/notes/{id}, Status N).` – names the failing request |
 
-Plan step numbers in all messages stay those of the **stored** plan (what the
-app shows); the put-back entries get no numbers of their own. The map draws
+Move numbers in all messages stay those of the **stored** plan (what the app
+shows, see "Numbering" in [plan-check](plan-check.md)); the put-back entries
+get no numbers of their own (in the stored plan they are one restart, no move). The map draws
 the repaired plan, the put-back entries as a dotted line (see
 [render](render.md)).
 

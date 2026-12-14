@@ -33,18 +33,21 @@ test('fixture plans give the expected results', () => {
   assert.equal(checkFixture('151385-a').kind, 'valid');
   assert.equal(checkFixture('151446-a').kind, 'valid');
 
+  // Step numbers are the app's move numbers: the start entry and crash
+  // restarts are no moves (151806-a). result.index is the plan entry.
   const brokenCrash = checkFixture('151045-b');
   assert.equal(brokenCrash.kind, 'crash');
-  assert.equal(brokenCrash.step, 3);
+  assert.equal(brokenCrash.step, 1);
+  assert.equal(brokenCrash.index, 3);
   assert.deepEqual(brokenCrash.resetPoint, { x: 53, y: 47 });
   assert.equal(
     brokenCrash.message,
-    'Sogar ein D.E.P.P. sieht, dass Zug 2 ein Crash ist und Zug 3 am Wiedereinstiegspunkt starten muss.',
+    'Sogar ein D.E.P.P. sieht, dass nach Zug 1 ein Crash kommt und der Plan am Wiedereinstiegspunkt weitergehen muss.',
   );
 
   const jump = checkFixture('150844-b');
   assert.equal(jump.kind, 'jump');
-  assert.equal(jump.message, 'Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug 4 nicht schaffen kannst.');
+  assert.equal(jump.message, 'Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug 3 nicht schaffen kannst.');
 
   // P fields are walls: step 73 has no move left, so step 74 is the right restart.
   assert.equal(checkFixture('151706-a').kind, 'valid');
@@ -53,7 +56,7 @@ test('fixture plans give the expected results', () => {
   for (const name of ['151603-a', '151603-b']) {
     const result = checkFixture(name);
     assert.equal(result.kind, 'crash');
-    assert.equal(result.step, 89);
+    assert.equal(result.step, 86);
     assert.deepEqual(result.resetPoint, { x: 39, y: 124 });
   }
 
@@ -61,7 +64,7 @@ test('fixture plans give the expected results', () => {
   for (const name of ['151724-a', '151724-b']) {
     const result = checkFixture(name);
     assert.equal(result.kind, 'crash');
-    assert.equal(result.step, 30);
+    assert.equal(result.step, 26);
     assert.deepEqual(result.resetPoint, { x: 45, y: 15 });
   }
 
@@ -80,18 +83,27 @@ test('fixture plans give the expected results', () => {
     assert.deepEqual(result.resetPoint, { x: 20, y: 3 });
   }
 
+  // Not the app's bug: the history has 3 moves, nothing to re-drive. The restart
+  // after crash 4 is one entry too late on the plan's own route (45,45 instead
+  // of 42,48); no ZZZ reaches 45,45, because crash 3 lies in the counted stretch.
+  const late = checkFixture('151806-a');
+  assert.equal(late.kind, 'crash');
+  assert.equal(late.step, 90);
+  assert.equal(late.index, 95);
+  assert.deepEqual(late.resetPoint, { x: 42, y: 48 });
+
   // No legal move left at 41,19: the crash is certain but not recorded yet.
   // The plan starts at its reset point 33,18 from vector (0, 0).
   assert.equal(checkFixture('151388-a').kind, 'valid');
 
   const secondCrash = checkFixture('150844-d');
   assert.equal(secondCrash.kind, 'crash');
-  assert.equal(secondCrash.step, 31);
+  assert.equal(secondCrash.step, 28);
   assert.deepEqual(secondCrash.resetPoint, { x: 128, y: 79 });
 
   const vector = checkFixture('150844-c');
   assert.equal(vector.kind, 'vector');
-  assert.equal(vector.message, 'Sogar ein D.E.P.P. sieht, dass in Zug 28 der Vektor 2,-3 nicht möglich ist.');
+  assert.equal(vector.message, 'Sogar ein D.E.P.P. sieht, dass in Zug 27 der Vektor 2,-3 nicht möglich ist.');
 });
 
 const corridor = parseMap('XXXXXXXX\nSOOOOOOX\nXXXXXXXX');

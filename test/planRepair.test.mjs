@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseMap } from '../src/map.js';
 import { dropPlayed } from '../src/planCheck.js';
-import { analyzePlan, addTag, removeTag, parseTags, applyRepair, samePlan, repairTexts } from '../src/planRepair.js';
+import { analyzePlan, moveNumbers, addTag, removeTag, parseTags, applyRepair, samePlan, repairTexts } from '../src/planRepair.js';
 import { createClient } from '../src/api/client.js';
 import { loadGameForPlan, loadPlan, BEN } from './helpers.mjs';
 
@@ -51,13 +51,14 @@ test('eaten: repaired as the plan before the save, with the tag', () => {
       'Notiz: #app-plan-respawn-point-eaten-3-20-3 ergänzen',
     ]);
   }
-  // 20,3 (0,0) and 21,3 … 24,3 are put back without numbers; 25,3 keeps step 17.
+  // 20,3 (0,0) and 21,3 … 25,3 are put back without numbers (the app shows
+  // none of them: 25,3 (0,0) is a restart there); the moves after keep theirs.
   const { analysis } = analyzeFixture('152393-b');
   const back = analysis.plan.filter((entry) => entry.putBack);
   assert.deepEqual(back.map((entry) => [entry.x, entry.y, entry.number]), [
-    [20, 3, null], [21, 3, null], [22, 3, null], [23, 3, null], [24, 3, null], [25, 3, 17],
+    [20, 3, null], [21, 3, null], [22, 3, null], [23, 3, null], [24, 3, null], [25, 3, null],
   ]);
-  assert.deepEqual(analysis.plan.slice(-2).map((entry) => entry.number), [18, 19]);
+  assert.deepEqual(analysis.plan.slice(-2).map((entry) => entry.number), [16, 17]);
   assert.equal(
     analysis.hints[0].text,
     'Die App hat den Wiedereinstieg bei Crash 3 (20,3) verschluckt. Der D.E.P.P. prüft den Plan so, wie du ihn gemeint hast.',
@@ -71,7 +72,8 @@ test('eaten: repaired as the plan before the save, with the tag', () => {
 test('a plain broken crash is no repair (151045-b)', () => {
   const { analysis } = analyzeFixture('151045-b');
   assert.equal(analysis.result.kind, 'crash');
-  assert.equal(analysis.result.step, 3);
+  assert.equal(analysis.result.step, 1);
+  assert.equal(analysis.result.index, 3);
   assert.deepEqual(analysis.hints, []);
   assert.equal(analysis.label, null);
 });
@@ -140,7 +142,16 @@ test('hand-made: two eaten crashes in one plan give two tags', () => {
   assert.deepEqual(analysis.hints.map((hint) => hint.kind), ['eaten', 'eaten']);
   assert.equal(analysis.write.note, '#app-plan-respawn-point-eaten-1-1-1\n#app-plan-respawn-point-eaten-2-1-1');
   assert.equal(analysis.write.plan.length, 8);
-  assert.deepEqual(analysis.plan.map((entry) => entry.number), [1, 2, null, 3, 4, null, 5, 6]);
+  assert.deepEqual(analysis.plan.map((entry) => entry.number), [null, 1, null, null, 2, null, null, 3]);
+});
+
+test('move numbers: the start entry and restarts are no moves', () => {
+  assert.deepEqual(moveNumbers([step(1, 1, 0, 0), step(2, 1, 1, 0), step(1, 1, 0, 0), step(2, 2, 1, 1)]), [null, 1, null, 2]);
+  // Before the first move of the game, placing the car is move 1.
+  assert.deepEqual(moveNumbers([step(1, 1, 0, 0), step(2, 1, 1, 0)], false), [1, 2]);
+  // 151806-a: 96 entries after the played ones, 4 restarts, the app shows 91 moves.
+  const { analysis } = analyzeFixture('151806-a');
+  assert.equal(Math.max(...analysis.plan.map((entry) => entry.number ?? 0)), 91);
 });
 
 test('note tags: added at the end, removed with and without their line', () => {

@@ -187,7 +187,8 @@ function drawPlan(ctx, map, plan, result, size, color, labels) {
   if (!plan || plan.length < 2) return;
   const badStep = result && result.valid === false ? result.step : null;
   const steps = plan.map((entry, index) => ({ ...entry, step: index + 1, number: entry.number === undefined ? index + 1 : entry.number }));
-  const badIndex = badStep === null ? -1 : steps.findIndex((entry) => entry.number === badStep);
+  // result.index: the entry (1-based) of the checked plan; result.step is the app's move number.
+  const badIndex = badStep === null ? -1 : result.index != null ? result.index - 1 : steps.findIndex((entry) => entry.number === badStep);
   const good = segments(map, steps).filter(([, to]) => badIndex < 0 || to.step <= badIndex);
   drawSegments(ctx, good.filter(([, to]) => !to.putBack), size, color, true);
   drawSegments(ctx, good.filter(([, to]) => to.putBack), size, color, 'dotted');
@@ -199,7 +200,7 @@ function drawPlan(ctx, map, plan, result, size, color, labels) {
   if (onMap(map, bad)) {
     ctx.fillStyle = ERROR_COLOR;
     ctx.font = `bold ${Math.max(10, size * 1.5)}px sans-serif`;
-    ctx.fillText(String(badStep), ...centre(bad, size));
+    if (bad.number != null) ctx.fillText(String(bad.number), ...centre(bad, size));
   }
 }
 

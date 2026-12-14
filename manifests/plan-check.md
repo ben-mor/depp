@@ -14,15 +14,21 @@ The one case where the D.E.P.P. changes a plan (on the user's click) is
 
 ## Numbering
 
-Step N means the same as on Karopapier's planner (its "N Vektoren"), not a game
-move number: Karopapier shows no move numbers anywhere.
+Inside the check, a step is a plan entry. The messages use the **app's move
+numbers** (Ben, 2026-12-14, fixture `151806-a`: the app said 91 moves for 96
+entries): only real moves count. The start entry (where the player stands)
+and crash restarts (vector `(0, 0)`) are no moves – the wiki: placing the car
+on a start field is a move, a crash is not. Before the first move of the game
+the start entry is that move (move 1). Karopapier shows no numbers on the map.
+The numbering is done in [plan-repair](plan-repair.md) (`moveNumbers`); the
+result keeps the plan entry as `index` for the map.
 
 Karopapier keeps moves that were played after the plan was saved at the start
 of the plan, until it is saved again. So first the played part is dropped: from
 the latest history entry at the plan's first position, every following plan
 entry that equals the next history entry (position and vector, crash entries
 included) is removed, keeping the last one as the new first entry. Then step 1
-is the first remaining entry, step N the Nth. The map draws the same trimmed
+is the first remaining entry, step N the Nth (move numbers: see above). The map draws the same trimmed
 plan. Seen in fixture `151603-a`: saved 7 moves ago, counts like `151603-b`.
 
 ## Step 1 (the anchor)
@@ -95,9 +101,9 @@ Same text in phase 1 and phase 2. The first error wins, nothing after it is chec
 | Case | Message |
 |---|---|
 | valid | `Der D.E.P.P. hat deine Planung für gut befunden.` |
-| illegal vector (not reachable, wall, wrong position, bad anchor) | `Sogar ein D.E.P.P. sieht, dass in Zug N der Vektor X,Y nicht möglich ist.` |
-| crash, wrong restart | `Sogar ein D.E.P.P. sieht, dass Zug N ein Crash ist und Zug N+1 am Wiedereinstiegspunkt starten muss.` |
-| disjunct plan, N = first step of the second part | `Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug N nicht schaffen kannst.` |
+| illegal vector (not reachable, wall, wrong position, bad anchor), N = that move | `Sogar ein D.E.P.P. sieht, dass in Zug N der Vektor X,Y nicht möglich ist.` |
+| crash, wrong restart, N = the move after which the crash comes | `Sogar ein D.E.P.P. sieht, dass nach Zug N ein Crash kommt und der Plan am Wiedereinstiegspunkt weitergehen muss.` |
+| disjunct plan, N = first move of the second part | `Sogar ein D.E.P.P. sieht, dass du den Sprung in Zug N nicht schaffen kannst.` |
 | dark square reached (night map) | `Der D.E.P.P. sieht nichts im Dunkeln.` |
 | no plan | `Der D.E.P.P. kann den Plan nicht finden.` |
 

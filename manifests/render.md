@@ -19,8 +19,11 @@ Used by the standalone UI and the bookmarklet's game view.
 6. **Numbers**: tiny numbers (0.3 tile high, white outline) next to every drawn
    node, only readable when zoomed in. Moves above right, in the player's
    colour: the index in the move list (start = 0; crash entries count, a crash
-   uses up a turn). Plan steps below right, in the own colour: the plan step
-   as in the messages (1 = anchor). Ben's wish, 2026-12-09.
+   uses up a turn). Plan steps below right, in the own colour: the app's move
+   number as in the messages; the start entry, restarts and put-back moves
+   get none. Ben's wish, 2026-12-09; app numbers since 2026-12-14. The big red
+   number at an error is that entry's move number (none for a wrong restart:
+   the red ring marks the right one).
 
 ## Defaults for visible lines
 

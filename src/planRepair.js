@@ -87,22 +87,39 @@ const texts = {
   stale: (tag) => `In der Notiz steht ${tag}, aber dazu gibt es keinen Crash mehr.`,
 };
 
-// Rewrites a check result in the step numbers of the stored plan.
+// The app's move numbers (Ben, 2026-12-14, 151806-a): only real moves count.
+// The plan's start entry (where the player stands) and crash restarts
+// (vector (0, 0)) are no moves and get null. Before the first move of the game
+// the start entry is the move "placing the car" (wiki: "Was zählt als Zug?").
+export function moveNumbers(plan, gameStarted = true) {
+  let move = 0;
+  return plan.map((entry, index) => {
+    if (index === 0) return gameStarted ? null : ++move;
+    return entry.xv === 0 && entry.yv === 0 ? null : ++move;
+  });
+}
+
+// Rewrites a check result (entry indices of the checked plan) in the app's
+// move numbers. Keeps the entry index as `index` for the map.
 function renumber(result, numbers) {
   const at = (index) => {
     for (let i = index; i < numbers.length; i++) if (numbers[i] != null) return numbers[i];
-    return numbers[numbers.length - 1];
+    return null;
   };
-  const crashes = result.crashes?.map((crash) => ({ ...crash, step: at(crash.step - 1) }));
+  const before = (index) => {
+    for (let i = index; i >= 0; i--) if (numbers[i] != null) return numbers[i];
+    return 0;
+  };
+  const crashes = result.crashes?.map((crash) => ({ ...crash, move: before(crash.step - 2) }));
   if (result.step == null) return { ...result, crashes };
-  const step = at(result.step - 1);
+  const step = result.kind === 'crash' ? before(result.step - 2) : at(result.step - 1) ?? before(result.step - 1);
   const message = {
     vector: () => messages.vector(step, result.vector),
-    crash: () => messages.crash(at(result.step - 2)),
+    crash: () => messages.crash(step),
     jump: () => messages.jump(step),
     dark: () => result.message,
   }[result.kind]();
-  return { ...result, step, message, crashes };
+  return { ...result, step, index: result.step, message, crashes };
 }
 
 // Checks the plan with the repair applied. Returns:
@@ -115,7 +132,7 @@ export function analyzePlan({ map, zzz, history, plan: saved = [], note = '' }) 
   const stored = saved.length ? dropPlayed(history, saved) : [];
   const offset = saved.length - stored.length;
   let plan = stored.map(plain);
-  let numbers = plan.map((_, i) => i + 1);
+  let numbers = moveNumbers(plan, history.length > 0);
   let putBack = plan.map(() => false);
   const repairedAt = [];
   const hints = [];
@@ -132,15 +149,15 @@ export function analyzePlan({ map, zzz, history, plan: saved = [], note = '' }) 
       break;
     }
     const restart = { x: crash.point.x, y: crash.point.y, xv: 0, yv: 0 };
-    repairedAt.push(numbers[index]);
+    repairedAt.push(crash.number);
     plan = [...plan.slice(0, index), restart, ...route, ...plan.slice(index + 1)];
-    numbers = [...numbers.slice(0, index), ...route.map(() => null), numbers[index], ...numbers.slice(index + 1)];
+    numbers = [...numbers.slice(0, index), null, ...route.map(() => null), ...numbers.slice(index + 1)];
     putBack = [...putBack.slice(0, index), ...route.map(() => true), true, ...putBack.slice(index + 1)];
   }
   const raw = result.crashes || [];
   result = renumber(result, numbers);
   const crashes = result.crashes || [];
-  const repaired = crashes.filter((crash) => repairedAt.includes(crash.step));
+  const repaired = crashes.filter((crash) => repairedAt.includes(crash.number));
   const risky = crashes.filter((crash, i) => !repaired.includes(crash) && atRisk(history, plan, raw[i]));
   for (const crash of repaired) hints.push({ kind: 'eaten', crash });
   for (const crash of risky) hints.push({ kind: 'risk', crash });
