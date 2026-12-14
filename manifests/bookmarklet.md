@@ -71,6 +71,11 @@ or changed otherwise; **off** restores exactly the previous state (hidden
 elements shown again, disabled controls enabled again).
 
 Everything else stays: status line, Bordfunk, player table, notes.
+
+The footer line `Präsentiert von: …` gets ` und einem D.E.P.P. v0.2.2` appended
+(the version of the script running now, from `package.json` at build time;
+Ben, 2026-12-14), on every page where the bookmark was clicked, switch on or
+off.
 The check result also goes into `#statusinfo` as before (see [ui](ui.md),
 the status line of the userscript), whether the switch is on or off.
 

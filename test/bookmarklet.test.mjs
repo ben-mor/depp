@@ -1,10 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cssColorToHex, fieldColor } from '../src/colors.js';
-import { gameIdFromPath, pageColors, withColors } from '../src/pageData.js';
+import { gameIdFromPath, pageColors, withColors, creditLine } from '../src/pageData.js';
 import { bookmark } from '../scripts/build.mjs';
 import { parseMap } from '../src/map.js';
 import { cellColors, cellEdge } from '../src/render.js';
+
+test('the footer line "Präsentiert von:" is found', () => {
+  const div = (text) => ({ firstChild: { textContent: text } });
+  const credit = div('Präsentiert von:\n    ');
+  const doc = { querySelectorAll: () => [div(''), div('Letzter Satz im '), credit] };
+  assert.equal(creditLine(doc), credit);
+  assert.equal(creditLine({ querySelectorAll: () => [div('Letzter Satz im ')] }), null);
+});
 
 test('page colours are read as the API writes them', () => {
   assert.equal(cssColorToHex('rgb(153, 204, 254)'), '99ccfe');

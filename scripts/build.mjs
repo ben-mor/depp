@@ -33,6 +33,7 @@ const bundleOptions = (entry) => ({
   target: 'es2020',
   charset: 'utf8',
   loader: { '.css': 'text' },
+  define: { DEPP_VERSION: JSON.stringify(version) },
   logLevel: 'warning',
 });
 

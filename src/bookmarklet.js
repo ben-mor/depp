@@ -11,9 +11,11 @@ import * as storage from './storage.js';
 import { el } from './ui/dom.js';
 import { gameView } from './ui/gameView.js';
 import { CHECK_COLOR } from './colors.js';
-import { gameIdFromPath, pageColors, withColors } from './pageData.js';
+import { gameIdFromPath, pageColors, withColors, creditLine } from './pageData.js';
 import viewCss from './view.css';
 
+// Set by the build (package.json); 'dev' when run unbundled.
+const VERSION = typeof DEPP_VERSION === 'string' ? DEPP_VERSION : 'dev';
 const STATUS_CLASS = 'depp-status';
 const STATUS_COLORS = { valid: CHECK_COLOR, error: '#ff0000' };
 const PAGE_CSS = `
@@ -206,11 +208,19 @@ function start() {
     location.reload();
   }
 
+  // " und einem D.E.P.P. v0.2.2" after "Präsentiert von: …", the version running now.
+  function ensureCredit() {
+    const line = creditLine(document);
+    if (!line || line.querySelector('.depp-credit')) return;
+    line.append(el('span', { className: 'depp-credit' }, ` und einem D.E.P.P. v${VERSION}`));
+  }
+
   let busy = false;
   function update() {
     if (busy) return;
     busy = true;
     try {
+      ensureCredit();
       const gameId = gameIdFromPath(location.pathname);
       if (!gameId) return;
       if (!current || current.gameId !== gameId) load(gameId);

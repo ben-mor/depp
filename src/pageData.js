@@ -3,6 +3,11 @@
 
 import { cssColorToHex } from './colors.js';
 
+// The footer line "Präsentiert von: …" (Karopapier's page), or null.
+export function creditLine(doc) {
+  return [...doc.querySelectorAll('footer div')].find((div) => div.firstChild?.textContent?.trim().startsWith('Präsentiert von:')) || null;
+}
+
 export function gameIdFromPath(pathname) {
   const match = pathname.match(/\/spiele\/(\d+)/);
   return match ? Number(match[1]) : null;
