@@ -28,9 +28,6 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -87,5 +84,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pages
+
+  # A job of its own, as in GitHub's Pages template: deploying in the same job
+  # right after the upload did not find the artifact (run 49341615968).
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
