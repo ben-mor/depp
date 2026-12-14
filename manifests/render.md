@@ -1,13 +1,13 @@
 # render
 
 `src/render.js` – draws one game on a `<canvas>`. No logic, only drawing.
-Phase 1 only (in phase 2 the game is not drawn; the drawing is for debugging).
+Used by the standalone UI and the bookmarklet's game view.
 
 ## Layers (bottom to top)
 
 0. **Border**: one row / column per checkpoint and finish on each side, see [targets](targets.md).
-1. **Map**: one square per cell, colours from [map](map.md). Dull checkpoints / finish: see [targets](targets.md). Wall `#00FF00`, floor `#BBBBBB`, dark (night maps) `#5E5E5E` by default.
-2. **Grid**: 1 px lines between cells, `#999999` by default.
+1. **Map**: one square per cell, Karopapier's colour of its letter, see [map](map.md). Dull checkpoints / finish: see [targets](targets.md) (floor `#808080` with 10 % of their colours).
+2. **Grid**: a 1 px edge right and bottom of every cell in the cell's edge colour (see [map](map.md)), as in the server image.
 3. **Player lines**: one layer per player, order from the game settings.
    - Past moves: solid line in the player's colour, a dot on every position.
    - Crash entries: the line is broken there, no line from the crash spot to the reset point.
@@ -28,7 +28,7 @@ Phase 1 only (in phase 2 the game is not drawn; the drawing is for debugging).
 | me | full history |
 | opponents | only their last move |
 
-Changeable per game in the game settings (see [ui](ui.md)).
+Changeable per game in the player list above the map (see [ui](ui.md)).
 
 ## Size
 
@@ -40,6 +40,6 @@ sharp at any zoom. Redrawn on window resize (browser zoom triggers it too).
 
 ## Functions
 
-- `drawGame(canvas, { map, players, plan, planResult, settings, gameSettings })`
+- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets })`
 
 Called again after every change. No animation.

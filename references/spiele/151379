@@ -1,0 +1,1091 @@
+<html>
+<head>
+        <meta charset="UTF-8">
+        <meta name="theme-color" content="#333399">
+        <title>Karopapier - Autofahren wie in der Vorlesung</title>
+        <style>
+            .mobile-nav{background-color:#fff;border-top:1px solid #339;bottom:0;display:flex;flex-direction:column;height:50px;position:fixed;transition-duration:.5s;transition-property:height;width:100vw;z-index:2147483647}.mobile-nav-quicklinks{display:flex;flex-direction:row;height:75px}.mobile-nav-toggle{display:flex;width:50px}.mobile-nav-toggle img{margin:auto}.mobile-nav-item{display:flex;flex:1}.mobile-nav-item a{margin:auto}.mobile-menu{background-image:url(/images/background.jpg);border:0;min-height:0;overflow:auto;width:100vw}.mobile-menu-shown{height:90vh}
+        </style>
+        <link rel="stylesheet" href="">
+        <link rel="stylesheet" href="/app/appcss.5ded2c.css">
+        <link rel="stylesheet" type="text/css" href="/css/karo.css?v=20251212">
+        <link rel="stylesheet" href="/css/theme.css">
+        <link rel="stylesheet" href="/css/quicktip/quicktip.css?v=1511511124346">
+        <link rel="manifest" href="/manifest.json">
+                    <link rel="stylesheet" type="text/css" media="screen" href="/themes/black/css/theme.css">
+                        
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+                    <meta name="robots" content="noindex">
+
+        <style type="text/css">
+            .unread {
+                animation: wobble 2s infinite;
+            }
+        </style>
+
+        <script async="" src="//stats.kenorland.de/matomo.js"></script><script>
+            var _paq = window._paq = window._paq || [];
+        </script>
+                    <!-- Matomo -->
+            <script>
+                /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+                _paq.push(['trackPageView']);
+                _paq.push(['enableLinkTracking']);
+                _paq.push(['requireCookieConsent']);
+                (function() {
+                    var u = "//stats.kenorland.de/";
+                    _paq.push(['setTrackerUrl', u + 'matomo.php']);
+                    _paq.push(['setSiteId', '1']);
+                    var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+                    g.async = true;
+                    g.src = u + 'matomo.js';
+                    s.parentNode.insertBefore(g, s);
+                })();
+            </script>
+            <!-- End Matomo Code -->
+            <link rel="preload" as="style" href="/app/229.636a60.css"><link rel="preload" as="style" href="/app/585.1bea89.css"><style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style><link id="favicon" type="image/x-icon" rel="shortcut icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABhUlEQVQ4T62SsUsCYRiHn4+siAaHkGiQhgh0PmhRKJqiJaRaCnEQWo7Aoe3uoCRqqC1uqQyEiAYHJYiWQBuklkKyIf+BirqEkI6QvKA4K7nioJ7p5f3e7+H3fbyCcyz+gLAFcT1u90jJqWb9FaeZbwJZltF1/VdB68z/JVg+XP44AdRxtVn/1LdxLQgEAgyMD9Dr6aVBA7Nhot/r7gRer5doNIqUlujc6eS59ow5bVJcKjoLFEVBCIFlWYgLwbxvnuBjkNWJVfLFPFaXxag0yuT+pLNAVdWPy0LAOaT8KYw9g5vbG9ZX1t+fcHp9ir/P7yxoTVAYLLCr7FKjRuWsgvFg0D3TTU7JOQta/yAWi6FpGqXLEgdHB7y8vjA2MsbC5oI7QSQSIZPJcPV0RXotjUAwFB9CDsnuBOFwmGq1irakcXxyjKfNw3BomMRG4lPgtGU2UpfEdv82ydkk5XKZer2ONWWRTWa/C1r3/CtzPXMsti/i8/kwTZO7jju2jC13CWycZt4A4pXher4GbXwAAAAQZGVCR0UyOTIyQ0E2RTkyQTdENDW3rmYbAAAAAElFTkSuQmCC"></head>
+    <body class="menu-visible">
+        <div class="menu-container desktop-only" style="width: 250px; min-width: 250px;"><div class="menu karoborder-always border-animation3"><span class="karoage">Karopapier ist seit 5.2.2002 schon 24.8565166 Jahre für Euch da!</span><br>
+
+<div style="display: flex; justify-content: space-between">
+    <b>Hallo Ben Mor</b>
+    <a href="/abmelden" style="font-size: 12px">Logout</a>
+</div>
+
+
+<ul class="menulinks">
+    <li style="display:flex; justify-content: space-between; position: relative">
+        <a href="/">Home</a>
+        <a href="/suche" class="js-applink"><img src="/images/search.png" style="position: absolute; right: 0;top:0; width: 40px"></a>
+    </li>
+    <div class="adventskarolender"><div><span><b>AdventsKarolender</b></span><div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+1
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Action-Adventskarolender</h2>
+        Karo läuft schon viel zu lange einfach so wie es läuft zu rund. Zu wenige unerwartet neue Fehler, zu wenige Änderungen, über die man sich aufregen kann, zu wenige Neuerungen, die niemand haben will und zu wenige neue Bugs... Es ist Zeit für einen Action-Adventskarolender... So wie früher, mit wilden Dingen, die erst nicht funktionieren und dann am nächsten Tag gefixt werden...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+2
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Bald kommts...</h2>
+        Heute hat Didi die letzten von ultimate vorgeschlagenen Änderungen am großen Zug-Umbau eingebaut. Könnten wir morgen vielleicht dann ausrollen, was?
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+3
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>PermaChat</h2>
+        Wer nichts verpassen will kann sich jetzt jede Chat Nachricht als Push schicken lassen. <a href="/benachrichtigungen">Hier einstellen</a>
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+4
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Youtube Shorts</h2>
+        Der Chat macht jetzt auch Previews für Links auf youtube shorts
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+5
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Smilies willkommheißen dich</h2>
+        Die alten smilies, die von RealMurphys "smilies.welcomes-you.com" kamen, hat er mir freundlicherweise zur Verfügung gestellt - und jetzt werden sie im Browser umgebogen und wieder dargestellt. Aktuell passiert das lediglich in deinem HTML-fähigen Anzeige-Dings
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+6
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Großes Update für Entwickler</h2>
+        Euch wumpe - für mich schön und ein weiterer Schritt für ein zukünftiges karopapier... Die Entwicklung wird jetzt lokal für mich oder auch mal nen ultimate einfacher
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+7
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Bild-Hochlade-Chat-Plus</h2>
+        Bilder können ja schon seit einiger Zeit im Chat einfach rein-eingefügt werden, mit [Strg]+v und so... Jetzt gibts dazu auch ein ordentliches + zum hinzufügen. Das geht dann auch auf dem Handtelefon
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+8
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Karopapier als PDF</h2>
+        Mit großem Entsetzen habe ich festgestellt, dass die Dateien zum Ausdrucken unter https://www.karopapier.de/zeuch nicht mehr verfügbar waren. Es war ein großer Türchen-Aufwand, dies wiederherzustellen!!!!11!!!
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+9
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Karo Chatbot kann Wiki</h2>
+        Der Chatbot kann jetzt mehr oder weniger erfolgreich auf das wiki zugreifen und Artikel suchen - und das manchmal sinnvoll zusammenfassen...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+10
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>API Doku</h2>
+        Ein paar mehr URLs sind aufgeführt...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+11
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Türchen auf, Türchen zu</h2>
+        Ganz wichtig!! Wenn du ein neues Türchen aufmachst, geht ein gerade offenes Türchen zu. Dann liegen die nicht mehr übereinander...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+12
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Smilies per API</h2>
+        Die RealMurphy'schen Smilies gibts jetzt auch als Liste per API - ich fürchte, ich ahne, was ulli vor hat...
+    </div>
+</div>
+
+
+</div><div class="tuerchen late"><div class="js-tor tuerchen-inner">
+    <span>
+13
+    </span>
+</div>
+
+
+</div><div class="tuerchen late"><div class="js-tor tuerchen-inner">
+    <span>
+14
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+15
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+16
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+17
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+18
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+19
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+20
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+21
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+22
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+23
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+24
+    </span>
+</div>
+
+
+</div></div></div></div>
+    <li><a href="/forum.php?forumid=4">Neues</a></li>
+    <li><a href="//block.karopapier.de/">Ganz Neues</a></li>
+    
+
+    <li><a href="/suche" class="js-applink">Suche</a></li>
+    <li><a href="/susi.php">Susi von Karo</a></li>
+    
+    <li>
+        <div class="submenu">
+            <span>Das Spiel</span>
+            <ul>
+                <li><a href="/regeln">Spielregeln</a></li>
+                <li><a href="//wiki.karopapier.de/FAQs">FAQs</a></li>
+                
+                <li><a href="/wunschzettel">Wunschzettel</a></li>
+                
+            </ul>
+        </div>
+    </li>
+
+    
+    <li>
+        <div class="submenu submenu-expanded">
+            <span>Laufende Spiele</span>
+            <ul>
+                <li><a href="/spiele/?mine=0">Alle</a></li>
+                <li><a href="/spiele/">Suche (Nur meine)</a></li>
+                <li><a href="/dran" class="js-applink">Ich bin dran</a></li>
+            </ul>
+        </div>
+    </li>
+
+<!--    <li>-->
+<!--        <div class="submenu">-->
+<!--            <span>Neue Spiele</span>-->
+<!--            <ul>-->
+                <li style="padding: 5px 0 10px"><a href="/erstellen" class="js-applink"><b>Spiel erstellen</b></a></li>
+<!--                <li><a href="/newgame.php">... oder so wie 2002</a></li>-->
+<!--                <li><a href="/creategame.php">... oder so wie 2007</a></li>-->
+<!--            </ul>-->
+<!--        </div>-->
+<!--    </li>-->
+
+    <li>
+        <div class="submenu">
+            <span>Karten</span>
+            <ul>
+                <li><a href="/kartenbewertung">Kartenbewertung</a></li>
+                <li><a href="/kartendesign.php">Kartendesign</a></li>
+                <li><a href="/editor" class="js-applink">KaMEL - Karteneditor</a></li>
+                <li><a href="/usermap">Eigene Karten der Spieler</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Community</span>
+            <ul>
+                <li><a href="/users.php">Wer spielt mit?</a></li>
+                <li><a href="/wer-wohnt-wo">Wer wohnt wo?</a></li>
+                <li><a href="/wer-wen-wie" class="js-applink">Wer-Wen-Wie</a></li>
+                <li><a href="/signup.php">Neue(n) einladen</a></li>
+                <li><a href="/addicts">Karo-Addicts</a></li>
+                <li><a href="/toploader.php">Aktivste Einlader</a></li>
+                <li><a href="/mailer.php">Mail an Mitspieler</a></li>
+                <li><a href="/zettel" class="js-applink">Zettel an Mitspieler</a></li>
+                <li><a href="/birthdays.php">Geburztaxkinder</a></li>
+                <li><a href="/stats.php">Statistiken</a></li>
+                <li><a href="/polls.php">Umfragen</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Einstellungen</span>
+            <ul>
+                <li><a class="submenulink" href="/einstellungen">Daten/Einstellungen</a></li>
+                <li><a href="/benachrichtigungen" class="js-applink">Benachrichtigungen</a></li>
+                <li><a class="submenulink" href="/geomapenter.php">Mein Wohnort</a></li>
+                <li><a class="submenulink" href="/passwort">Passwort</a></li>
+                <li><a class="submenulink" href="/karte.php">Kartendarstellung</a></li>
+                <li><a class="submenulink" href="/faulpelz.php">FAUL:PELZ</a></li>
+                <li><a class="submenulink" href="/altpapiertonne">Abmelden/Löschen</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Foren</span>
+            <ul>
+                <li><a href="/forum.php?forumid=1">Allgemeines Forum</a></li>
+                <li><a href="/forum.php?forumid=3">Bugfinder</a></li>
+                <li><a href="/forum.php?forumid=4">Didis Newsforum</a></li>
+                <li><a href="/forum.php?forumid=6">International Board</a></li>
+                <li><a href="/forum.php?forumid=5">KaroWiki</a></li>
+                <li><a href="/forum.php?forumid=8">Meisterschaften und Ranglisten</a></li>
+                <li><a href="/forum.php?forumid=7">Umgefallener Reissack</a></li>
+                <li><a href="/forum.php?forumid=2">Wunschzettel</a></li>
+            </ul>
+        </div>
+    </li>
+
+    
+
+    <li>
+        <div class="submenu">
+            <span>Rund um Karopapier</span>
+            <ul>
+                <li><a href="/zufi">ZUFI</a></li>
+                <li><a href="//wiki.karopapier.de" target="_blank">KaroWiki</a></li>
+                <li><a href="/zeuch">KaroZeuch</a></li>
+            </ul>
+        </div>
+    </li>
+    
+    <li><a href="/chat" class="js-applink">Chat</a></li>
+    <li><a href="/karolenderblatt">Karolenderblatt</a></li>
+    <li onclick="dranfenster()" class="clickable">Popup</li>
+    
+    <li>&nbsp;</li>
+    <li><a href="https://www.nichtdran.de/" target="_blank">Nicht dran?</a></li>
+    <li><a href="/blocker">Blockerliste</a></li>
+    <li><a href="/support.php">Support karopapier</a></li>
+    <li><a href="/rechtliches">Rechtliches</a></li>
+    <li><a href="/links">Schamlose Eigenwerbung</a></li>
+    <li><a href="javascript:fluch()">Verwirre mich!</a></li>
+</ul>
+<script>
+    function dranfenster() {
+        window.open("/dran.php?dranbin=1", "Karo", "width=20,height=20");
+    }
+
+    function fluch() {
+        if (typeof Fluchstaben === 'undefined') {
+            const s = document.createElement('script');
+            s.src = '/js/Fluchstaben.js?v=' + Math.round(Math.random() * 1000000);
+            s.onload = () => {
+                doFluch();
+            }
+            document.body.appendChild(s);
+        } else {
+            doFluch();
+        }
+    }
+
+    function doFluch() {
+        new Fluchstaben(document.body, .7);
+    }
+</script>
+
+<p style="text-align: center">
+    Zugzähler: <br><b><span class="moveCount">41350515</span></b><br>seit dem Relaunch am 18.06.03
+</p>
+<div class="js-version"><div>Version vom 01.12.2026:<br>
+<a href="/version">Action-Adventskarolender</a>
+
+</div></div>
+</div></div>
+        <div class="container">
+            <div class="broadcast-wrapper"></div>
+            <div class="game-notifications-wrapper"></div>
+            <header>
+                <ul class="top-nav medium-above-only"><li><img class="menu-toggle" src="/images/karoicons/menu-toggle.jpg"></li>
+
+<li><a href="/dran" class="js-applink">
+    Dran
+    
+    (6)
+    
+</a></li>
+<li><a href="/chat" class="js-applink">Chat</a></li>
+<li><a href="/erstellen" class="js-applink">Neues Spiel</a></li>
+<li><a href="/susi.php">Susi</a></li>
+<li><a href="/zettel" class="js-applink">Zettel</a></li>
+
+</ul>
+                                    <div class="header-dran-preview"><a class="js-applink header-dran-preview-img" href="/spiele/151217"><img src="https://eimer.karopapier.de/images/previews/151217.png" class="header-preview-thumbnail">
+
+
+
+
+</a><a class="js-applink header-dran-preview-img" href="/spiele/151317"><img src="https://eimer.karopapier.de/images/previews/151317.png" class="header-preview-thumbnail">
+
+
+
+
+</a><a class="js-applink header-dran-preview-img" href="/spiele/152423"><img src="https://eimer.karopapier.de/images/previews/152423.png" class="header-preview-thumbnail">
+
+
+
+
+</a><a class="js-applink header-dran-preview-img" href="/spiele/151672"><img src="https://eimer.karopapier.de/images/previews/151672.png" class="header-preview-thumbnail">
+
+
+
+
+</a><a class="js-applink header-dran-preview-img" href="/spiele/150817"><img src="https://eimer.karopapier.de/images/previews/150817.png" class="header-preview-thumbnail">
+
+
+
+
+</a><a class="js-applink header-dran-preview-img" href="/spiele/151440"><img src="https://eimer.karopapier.de/images/previews/151440.png" class="header-preview-thumbnail">
+
+
+
+
+</a></div>
+                    <div class="header-user-infobar medium-above-only"><div>
+
+<span class="userLabel">Ben Mor</span>
+<small>(<a href="/dran" class="js-spalink">6</a>/<a href="/showgames.php?spielevon=3348">83</a>)
+</small>
+<a href="/logout">Logout</a>
+
+</div></div>
+                            </header>
+            <section class="content transition-fade" id="swup"><div class="game-layout"><div class="game-title-container"><div><h1 class="game-title">
+    <img style="vertical-align: middle" src="/images/karo_fav_off.png" width="35" height="35">
+    CraZZZy Crash Challenge 7 - Challenge 3.3.2 - Bagger Variante 1 | 5er Challenge | ZZZ=1
+</h1>
+</div></div>
+
+<div class="last-move-messages-container hidden">
+    <small><b>Bordfunk seit Deinem letzten Zug:</b></small>
+    <div class="last-move-messages"><div></div></div>
+</div>
+
+<div class="touch-confirm"><div class="hidden"><button>ZIEH</button>
+</div></div>
+<div class="game-info-container"><div class="game-info"><div class="game-short-info">
+    <div class="game-full-info" style="display: inline">
+        <img src="/images/info.png" class="js-showinfo">
+        <img src="/images/pin.png" class="js-pin">
+        <div class="game-info-details hidden">
+            <b>Renninfos:</b><br>
+            Game ID: 151379
+            <a href="/showmap.php?GID=151379"><small>(Karo1 Link)</small></a>
+            <a href="/logs/151379.log"><small>(Logdatei)</small></a><br>
+            Karte: 13852 - "Eine spannende Karte vom Bodo BAGGER"<br>
+            Richtungsmodus <b>egal</b>, fahrt wie ihr wollt<br>
+            ZZZ steht auf 1<br>
+            Checkpoints sind <b>aktiviert</b><br>
+            Taktisches Crashen ist <b>erlaubt</b><br>
+            Das Rennen wurde am 18.10.2026 um 04:00 von CraZZZy gestartet.<br>
+            <button class="js-restart">Revanche!</button>
+            Gleiches Spiel nochmal starten (du kannst es vorher ändern)
+            
+        </div>
+        
+        <img src="/images/karoicons/notes_y.png" class="game-notes-icon js-notes game-notes-attention">
+        Schnell ist wic
+        
+        
+        <div class="starvote" style="display: inline-block"><div title="Kartenbewertung: 0"><img src="/images/starvote/star0_t.png"><img src="/images/starvote/star0_t.png"><img src="/images/starvote/star0_t.png"><img src="/images/starvote/star0_t.png"><img src="/images/starvote/star0_t.png"></div></div>
+        
+        
+            
+                <span class="game-info-tag">CCC</span>
+            
+        
+        <span class="short-label-warning">ZZZ: 1</span><img class="short-label-warning" src="/images/game/tc.png"><img class="short-label-warning" src="/images/game/dir-free.png">
+    </div>
+
+    
+</div>
+<div class="game-notes-details hidden"></div>
+</div></div>
+<div class="map-viewport" role="region" aria-label="Spielkarte" style="width: 800px; height: 800px; touch-action: none; overflow: hidden;">
+  <div id="mapImage" style="width: 800px; height: 800px; transform-origin: 0px 0px 0px;" class="warning-tc">
+    <div class="mapBackgroundView"><img class="map-background" width="800" height="800" src="/map/13852.png?size=15&amp;border=1" style="opacity: 1;"></div>
+    <div class="mapOverlayView"><canvas class="mapRenderView" width="800" height="800"></canvas></div>
+    <div class="planned-moves"><svg class="planned-moves-view" style="width: 800px; height: 800px;" width="800" height="800"><rect x="549" y="613" width="5" height="5" fill="#undefined"></rect><rect x="501" y="597" width="5" height="5" fill="#undefined"></rect><rect x="469" y="597" width="5" height="5" fill="#undefined"></rect><rect x="453" y="613" width="5" height="5" fill="#undefined"></rect><rect x="421" y="645" width="5" height="5" fill="#undefined"></rect><rect x="373" y="693" width="5" height="5" fill="#undefined"></rect><rect x="341" y="725" width="5" height="5" fill="#undefined"></rect><rect x="293" y="741" width="5" height="5" fill="#undefined"></rect><rect x="229" y="757" width="5" height="5" fill="#undefined"></rect><rect x="181" y="757" width="5" height="5" fill="#undefined"></rect><rect x="149" y="741" width="5" height="5" fill="#undefined"></rect><rect x="133" y="709" width="5" height="5" fill="#undefined"></rect><rect x="117" y="661" width="5" height="5" fill="#undefined"></rect><rect x="117" y="613" width="5" height="5" fill="#undefined"></rect><rect x="101" y="581" width="5" height="5" fill="#undefined"></rect><rect x="69" y="549" width="5" height="5" fill="#undefined"></rect><rect x="53" y="501" width="5" height="5" fill="#undefined"></rect><rect x="53" y="469" width="5" height="5" fill="#undefined"></rect><rect x="69" y="437" width="5" height="5" fill="#undefined"></rect><rect x="101" y="421" width="5" height="5" fill="#undefined"></rect><rect x="149" y="405" width="5" height="5" fill="#undefined"></rect><rect x="213" y="389" width="5" height="5" fill="#undefined"></rect><rect x="261" y="373" width="5" height="5" fill="#undefined"></rect><rect x="309" y="373" width="5" height="5" fill="#undefined"></rect><rect x="341" y="389" width="5" height="5" fill="#undefined"></rect><rect x="357" y="421" width="5" height="5" fill="#undefined"></rect><rect x="357" y="453" width="5" height="5" fill="#undefined"></rect><rect x="341" y="485" width="5" height="5" fill="#undefined"></rect><rect x="309" y="517" width="5" height="5" fill="#undefined"></rect><rect x="277" y="565" width="5" height="5" fill="#undefined"></rect><rect x="261" y="613" width="5" height="5" fill="#undefined"></rect><rect x="245" y="645" width="5" height="5" fill="#undefined"></rect><rect x="229" y="661" width="5" height="5" fill="#undefined"></rect><rect x="229" y="677" width="5" height="5" fill="#undefined"></rect><rect x="245" y="677" width="5" height="5" fill="#undefined"></rect><rect x="277" y="677" width="5" height="5" fill="#undefined"></rect><rect x="309" y="661" width="5" height="5" fill="#undefined"></rect><rect x="341" y="629" width="5" height="5" fill="#undefined"></rect><path d="M551.5,615.5L551.5,615.5L503.5,599.5L471.5,599.5L455.5,615.5L423.5,647.5L375.5,695.5L343.5,727.5L295.5,743.5L231.5,759.5L183.5,759.5L151.5,743.5L135.5,711.5L119.5,663.5L119.5,615.5L103.5,583.5L71.5,551.5L55.5,503.5L55.5,471.5L71.5,439.5L103.5,423.5L151.5,407.5L215.5,391.5L263.5,375.5L311.5,375.5L343.5,391.5L359.5,423.5L359.5,455.5L343.5,487.5L311.5,519.5L279.5,567.5L263.5,615.5L247.5,647.5L231.5,663.5L231.5,679.5L247.5,679.5L279.5,679.5L311.5,663.5L343.5,631.5" stroke="#undefined" stroke-style="dotted" stroke-dasharray="3,3" stroke-width="1.5" fill="none"></path></svg></div>
+    <div class="faulpelz-container"><div class="faulpelz"><div class="faulpelz-field faulpelz-yellow" style="left: 338px; top: 610px; height: 12px; width: 12px; font-size: 12px; line-height: 12px;">4</div><div class="faulpelz-field faulpelz-yellow" style="left: 338px; top: 626px; height: 12px; width: 12px; font-size: 12px; line-height: 12px;">5</div><div class="faulpelz-field faulpelz-yellow" style="left: 338px; top: 658px; height: 12px; width: 12px; font-size: 12px; line-height: 12px;">6</div><div class="faulpelz-field faulpelz-red" style="left: 274px; top: 610px; height: 12px; width: 12px; font-size: 12px; line-height: 12px;">7</div><div class="faulpelz-field faulpelz-red" style="left: 274px; top: 626px; height: 12px; width: 12px; font-size: 12px; line-height: 12px;">8</div><div class="faulpelz-field faulpelz-red" style="left: 274px; top: 658px; height: 12px; width: 12px; font-size: 12px; line-height: 12px;">9</div></div></div>
+    <div id="mapPlayerMoves"><svg class="mapPlayerMoves" style="width: 800px; height: 800px;" width="800" height="800"><g class="playerMoves" style="display: inline;"><rect x="485" y="597" width="5" height="5" fill="#99ccfe"></rect><rect x="469" y="613" width="5" height="5" fill="#99ccfe"></rect><rect x="437" y="645" width="5" height="5" fill="#99ccfe"></rect><path d="M487.5,599.5L487.5,599.5L471.5,615.5L439.5,647.5" stroke="#99ccfe" stroke-width="1.5" fill="none"></path><circle cx="439.5" cy="647.5" r="6.5" fill="#99ccfe" class="playerPosition" data-playerId="518"></circle></g><g class="playerMoves" style="display: inline;"><rect x="565" y="645" width="5" height="5" fill="#ffccff"></rect><rect x="533" y="613" width="5" height="5" fill="#ffccff"></rect><rect x="517" y="597" width="5" height="5" fill="#ffccff"></rect><path d="M567.5,647.5L567.5,647.5L535.5,615.5L519.5,599.5" stroke="#ffccff" stroke-width="1.5" fill="none"></path><circle cx="519.5" cy="599.5" r="6.5" fill="#ffccff" class="playerPosition" data-playerId="875"></circle></g><g class="playerMoves" style="display: inline;"><rect x="517" y="597" width="5" height="5" fill="#63b8ff"></rect><rect x="485" y="597" width="5" height="5" fill="#63b8ff"></rect><rect x="453" y="613" width="5" height="5" fill="#63b8ff"></rect><path d="M519.5,599.5L519.5,599.5L487.5,599.5L455.5,615.5" stroke="#63b8ff" stroke-width="1.5" fill="none"></path><circle cx="455.5" cy="615.5" r="6.5" fill="#63b8ff" class="playerPosition" data-playerId="1989"></circle></g><g class="playerMoves" style="display: inline;"><rect x="517" y="597" width="5" height="5" fill="#613583"></rect><rect x="485" y="597" width="5" height="5" fill="#613583"></rect><rect x="437" y="613" width="5" height="5" fill="#613583"></rect><path d="M519.5,599.5L519.5,599.5L487.5,599.5L439.5,615.5" stroke="#613583" stroke-width="1.5" fill="none"></path><circle cx="439.5" cy="615.5" r="6.5" fill="#613583" class="playerPosition" data-playerId="3273"></circle></g><g class="playerMoves" style="display: inline;"><rect x="21" y="69" width="5" height="5" fill="#218d63"></rect><rect x="37" y="53" width="5" height="5" fill="#218d63"></rect><rect x="69" y="53" width="5" height="5" fill="#218d63"></rect><rect x="117" y="53" width="5" height="5" fill="#218d63"></rect><rect x="181" y="37" width="5" height="5" fill="#218d63"></rect><rect x="261" y="37" width="5" height="5" fill="#218d63"></rect><rect x="357" y="53" width="5" height="5" fill="#218d63"></rect><rect x="437" y="85" width="5" height="5" fill="#218d63"></rect><rect x="501" y="133" width="5" height="5" fill="#218d63"></rect><rect x="549" y="197" width="5" height="5" fill="#218d63"></rect><rect x="581" y="277" width="5" height="5" fill="#218d63"></rect><rect x="597" y="357" width="5" height="5" fill="#218d63"></rect><rect x="629" y="421" width="5" height="5" fill="#218d63"></rect><rect x="661" y="469" width="5" height="5" fill="#218d63"></rect><rect x="693" y="501" width="5" height="5" fill="#218d63"></rect><rect x="725" y="533" width="5" height="5" fill="#218d63"></rect><rect x="741" y="565" width="5" height="5" fill="#218d63"></rect><rect x="725" y="533" width="5" height="5" fill="#218d63"></rect><rect x="741" y="549" width="5" height="5" fill="#218d63"></rect><rect x="757" y="549" width="5" height="5" fill="#218d63"></rect><rect x="741" y="549" width="5" height="5" fill="#218d63"></rect><rect x="757" y="549" width="5" height="5" fill="#218d63"></rect><rect x="757" y="549" width="5" height="5" fill="#218d63"></rect><rect x="741" y="565" width="5" height="5" fill="#218d63"></rect><rect x="709" y="581" width="5" height="5" fill="#218d63"></rect><rect x="661" y="613" width="5" height="5" fill="#218d63"></rect><rect x="613" y="661" width="5" height="5" fill="#218d63"></rect><rect x="661" y="613" width="5" height="5" fill="#218d63"></rect><rect x="677" y="629" width="5" height="5" fill="#218d63"></rect><rect x="613" y="661" width="5" height="5" fill="#218d63"></rect><rect x="597" y="661" width="5" height="5" fill="#218d63"></rect><rect x="581" y="645" width="5" height="5" fill="#218d63"></rect><rect x="549" y="613" width="5" height="5" fill="#218d63"></rect><rect x="501" y="597" width="5" height="5" fill="#218d63"></rect><path d="M23.5,71.5L23.5,71.5L39.5,55.5L71.5,55.5L119.5,55.5L183.5,39.5L263.5,39.5L359.5,55.5L439.5,87.5L503.5,135.5L551.5,199.5L583.5,279.5L599.5,359.5L631.5,423.5L663.5,471.5L695.5,503.5L727.5,535.5L743.5,567.5L727.5,535.5L743.5,551.5L759.5,551.5L743.5,551.5L759.5,551.5L759.5,551.5L743.5,567.5L711.5,583.5L663.5,615.5L615.5,663.5L663.5,615.5L679.5,631.5L615.5,663.5L599.5,663.5L583.5,647.5L551.5,615.5L503.5,599.5" stroke="#218d63" stroke-width="1.5" fill="none"></path><circle cx="503.5" cy="599.5" r="6.5" fill="#218d63" class="playerPosition" data-playerId="3348"></circle></g></svg></div>
+    <div class="possibles-container mod-transparent"><div><div class="possibleMove noCrash" style="left: 400px; top: 640px; height: 13px; width: 13px;" title="(-2|2)
+[Alt]+[3]" data-motionstring="[25|40] (-2|2)" data-num="9"><div></div></div></div></div>
+    <div id="hover-view"><div class="hover-info hidden">
+</div></div>
+    <div class="stopposition-container"><div class="stopPosition hidden"></div></div>
+  </div>
+</div>
+<div class="clearer"></div>
+
+<div class="testmode-container"><div class="testmode-view"><label title="Regelkonform Angelegter Testmodus Zum Folgenfreien Ausprobieren Tückischer Züge. Geht auch mit [Strg/Mac] oder [CapsLock]">RATZFATZ:
+    <input type="checkbox" accesskey="t"></label>
+<img src="/images/karoicons/undo.png" class="clickable js-undo" title="Undo ([Strg]+[←])" style="height: 30px">
+<img src="/images/karoicons/do_move.png" class="clickable js-execute" title="Zieh so! ([Strg]+[Enter])" style="height: 30px">
+<img src="/images/karoicons/hourglass.png" class="clickable js-skip" title="Zurückstellen ([Strg]+[↓])" style="height: 30px">
+<img src="/images/karoicons/conway-glider.png" class="clickable js-conway" title="Conway's Game of Life" style="height: 20px">
+</div></div>
+<!--<label for="move2">MUTIG: </label><input type="checkbox" id="move2" accesskey="m"/>-->
+<!--Benutze move2.php. BETA, aber hoffentlich bald besser<br>-->
+<br>
+<div class="drawsettings-container"><div>Zuganzeige:
+<span class="drawlimit clickable" data-limit="0">Pos</span>
+<span class="drawlimit clickable" data-limit="1">1</span>
+<span class="drawlimit clickable" data-limit="2">2</span>
+<span class="drawlimit clickable" data-limit="5">5</span>
+<span class="drawlimit clickable" data-limit="10">10</span>
+<span class="drawlimit clickable" data-limit="-1">Alle</span>
+| Feldgröße: <input type="number" min="0" class="js-size" size="2" value="15" style="width: 36px">
+| Rahmen: <input type="number" min="0" class="js-border" size="2" value="1" style="width: 36px">
+| <label title="Für Anfänger Ungeeignete Lösung: Positions-Endpunkt-Lande-Zähler">FAUL:PELZ
+    <input type="checkbox" class="js-faulpelz" checked="checked"></label>
+| <label title="NAchspielfunktion: Wieso Ist Eigentlich Der/die Andere Da?">NA:WIEDAD?
+    <input type="checkbox" class="js-wiedad-box"></label>
+<div class="draw-wiedad js-wiedad hidden">
+    <div class="wiedad-controls">
+        <button class="js-dec-round"> ⇐</button>
+        <div class="show-round">
+            Runde <span class="js-show-round">-1</span>
+        </div>
+        <button class="js-inc-round"> ⇒</button>
+    </div>
+    <div class="wiedad-slider">
+        <input type="range" min="0" max="1" class="js-round" value="-1">
+    </div>
+</div>
+
+
+
+</div></div>
+<br>
+<span id="statusinfo"><div>Du bist nicht dran</div><div class="depp-status depp-valid" style="color: rgb(0, 160, 0);">Der D.E.P.P. hat deine Planung für gut befunden.</div></span>
+
+<div class="move-message-container"><form><span class="movemessage-username">Du sagst</span>:
+<span id="movemessageDisplay" class="hidden"></span><br>
+<input type="text" id="movemessage" size="80" maxlength="255" autocomplete="off">
+<button>Nachricht mitschicken</button>
+</form></div>
+<br>
+<div id="moveMessagesView">
+    <b>Bordfunk</b><br>
+    <div id="moveMessages"><div><div><small>Ben Mor (2026-12-02): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>Ben Mor (2026-12-02): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>Ben Mor (2026-11-26): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>Ben Mor (2026-11-25): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>Ben Mor (2026-11-18): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>Yashem (2026-11-18): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>Yashem (2026-11-18): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>recke (2026-11-17): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div><div><small>sparrows bruder (2026-11-04): "<i>Ich werde 1 Züge zurückgesetzt</i>"<br></small>
+</div></div></div>
+</div>
+<div class="chat-popup"><div><button>Alle anzeigen</button>
+</div></div>
+<br>
+<br>
+
+<div id="playerTable"><table class="playerCollection playerList thin">
+    <thead>
+        <tr>
+            <th role="columnheader" tabindex="0">Farben <input type="checkbox" class="js-check-all" checked="checked"></th>
+            <th role="columnheader" tabindex="0">Spieler</th>
+            <th data-sort-method="number" role="columnheader" tabindex="0">Züge</th>
+            <th role="columnheader" tabindex="0">Runde</th>
+            <th data-sort-method="number" role="columnheader" tabindex="0">Checkpoints</th>
+            <th role="columnheader" tabindex="0">letzter Zug</th>
+            <th data-sort-method="number" role="columnheader" tabindex="0">Bedenkzeit</th>
+            
+        </tr>
+    </thead>
+    <tbody><tr class="playerTableRow"><td style="background-color: #99ccfe; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); vertical-align: middle; text-align: center">
+    &nbsp;<input type="checkbox" checked="checked"> &nbsp;
+</td><td>Yashem</td>
+<td data-sort="30"><img src="/images/car.png">28
+    
+    <img src="/images/crash.png"> 2
+    
+</td>
+
+<td>
+    
+    
+        
+            
+                
+                    <span class="tomove">kommt noch</span>
+                
+            
+        
+    
+</td>
+<td data-sort="2">
+    
+        
+        
+        <span data-cp="2" class="checkpoint cp-2 cp-checked"></span>
+        
+        
+        <span data-cp="3" class="checkpoint cp-3 cp-checked"></span>
+        
+    
+
+    
+        &nbsp;&nbsp;(
+        
+            
+            <span data-cp="4" class="checkpoint cp-4"></span>
+        
+            
+            <span data-cp="5" class="checkpoint cp-5"></span>
+        
+            
+            <span data-cp="6" class="checkpoint cp-6"></span>
+        
+            
+            <span data-cp="7" class="checkpoint cp-7"></span>
+        
+            
+            <span data-cp="8" class="checkpoint cp-8"></span>
+        
+            
+            <span data-cp="9" class="checkpoint cp-9"></span>
+        
+        )
+    
+</td><td>2026-12-09 08:19:54</td>
+<td data-sort="430301" style="text-align: right">
+    4 Tage, 23:31:41
+</td>
+
+
+
+</tr><tr class="playerTableRow"><td style="background-color: #ffccff; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); vertical-align: middle; text-align: center">
+    &nbsp;<input type="checkbox" checked="checked"> &nbsp;
+</td><td>sparrows bruder</td>
+<td data-sort="30"><img src="/images/car.png">29
+    
+    <img src="/images/crash.png"> 1
+    
+</td>
+
+<td>
+    
+    
+        
+            
+                
+                    <span class="moved">war schon</span>
+                
+            
+        
+    
+</td>
+<td data-sort="2">
+    
+        
+        
+        <span data-cp="2" class="checkpoint cp-2 cp-checked"></span>
+        
+        
+        <span data-cp="3" class="checkpoint cp-3 cp-checked"></span>
+        
+    
+
+    
+        &nbsp;&nbsp;(
+        
+            
+            <span data-cp="4" class="checkpoint cp-4"></span>
+        
+            
+            <span data-cp="5" class="checkpoint cp-5"></span>
+        
+            
+            <span data-cp="6" class="checkpoint cp-6"></span>
+        
+            
+            <span data-cp="7" class="checkpoint cp-7"></span>
+        
+            
+            <span data-cp="8" class="checkpoint cp-8"></span>
+        
+            
+            <span data-cp="9" class="checkpoint cp-9"></span>
+        
+        )
+    
+</td><td>2026-12-09 08:49:06</td>
+<td data-sort="204629" style="text-align: right">
+    2 Tage, 08:50:29
+</td>
+
+
+
+</tr><tr class="playerTableRow"><td style="background-color: #63b8ff; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); vertical-align: middle; text-align: center">
+    &nbsp;<input type="checkbox" checked="checked"> &nbsp;
+</td><td>recke</td>
+<td data-sort="30"><img src="/images/car.png">29
+    
+    <img src="/images/crash.png"> 1
+    
+</td>
+
+<td>
+    
+    
+        
+            
+                
+                    <span class="moved">war schon</span>
+                
+            
+        
+    
+</td>
+<td data-sort="2">
+    
+        
+        
+        <span data-cp="2" class="checkpoint cp-2 cp-checked"></span>
+        
+        
+        <span data-cp="3" class="checkpoint cp-3 cp-checked"></span>
+        
+    
+
+    
+        &nbsp;&nbsp;(
+        
+            
+            <span data-cp="4" class="checkpoint cp-4"></span>
+        
+            
+            <span data-cp="5" class="checkpoint cp-5"></span>
+        
+            
+            <span data-cp="6" class="checkpoint cp-6"></span>
+        
+            
+            <span data-cp="7" class="checkpoint cp-7"></span>
+        
+            
+            <span data-cp="8" class="checkpoint cp-8"></span>
+        
+            
+            <span data-cp="9" class="checkpoint cp-9"></span>
+        
+        )
+    
+</td><td>2026-12-09 20:04:25</td>
+<td data-sort="493952" style="text-align: right">
+    5 Tage, 17:12:32
+</td>
+
+
+
+</tr><tr class="playerTableRow"><td style="background-color: #613583; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); vertical-align: middle; text-align: center">
+    &nbsp;<input type="checkbox" checked="checked"> &nbsp;
+</td><td>augsteinboson</td>
+<td data-sort="28"><img src="/images/car.png">28
+    
+</td>
+
+<td>
+    
+    
+        
+            <span class="dran">dran</span>
+        
+    
+</td>
+<td data-sort="2">
+    
+        
+        
+        <span data-cp="2" class="checkpoint cp-2 cp-checked"></span>
+        
+        
+        <span data-cp="3" class="checkpoint cp-3 cp-checked"></span>
+        
+    
+
+    
+        &nbsp;&nbsp;(
+        
+            
+            <span data-cp="4" class="checkpoint cp-4"></span>
+        
+            
+            <span data-cp="5" class="checkpoint cp-5"></span>
+        
+            
+            <span data-cp="6" class="checkpoint cp-6"></span>
+        
+            
+            <span data-cp="7" class="checkpoint cp-7"></span>
+        
+            
+            <span data-cp="8" class="checkpoint cp-8"></span>
+        
+            
+            <span data-cp="9" class="checkpoint cp-9"></span>
+        
+        )
+    
+</td><td>2026-12-08 11:19:32</td>
+<td data-sort="2858045" style="text-align: right">
+    33 Tage, 01:54:05
+</td>
+
+
+
+</tr><tr class="playerTableRow"><td style="background-color: #218d63; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); vertical-align: middle; text-align: center">
+    &nbsp;<input type="checkbox" checked="checked"> &nbsp;
+</td><td>Ben Mor</td>
+<td data-sort="34"><img src="/images/car.png">29
+    
+    <img src="/images/crash.png"> 5
+    
+</td>
+
+<td>
+    
+    
+        
+            
+                
+                    <span class="moved">war schon</span>
+                
+            
+        
+    
+</td>
+<td data-sort="2">
+    
+        
+        
+        <span data-cp="2" class="checkpoint cp-2 cp-checked"></span>
+        
+        
+        <span data-cp="3" class="checkpoint cp-3 cp-checked"></span>
+        
+    
+
+    
+        &nbsp;&nbsp;(
+        
+            
+            <span data-cp="4" class="checkpoint cp-4"></span>
+        
+            
+            <span data-cp="5" class="checkpoint cp-5"></span>
+        
+            
+            <span data-cp="6" class="checkpoint cp-6"></span>
+        
+            
+            <span data-cp="7" class="checkpoint cp-7"></span>
+        
+            
+            <span data-cp="8" class="checkpoint cp-8"></span>
+        
+            
+            <span data-cp="9" class="checkpoint cp-9"></span>
+        
+        )
+    
+</td><td>2026-12-09 13:44:25</td>
+<td data-sort="515910" style="text-align: right">
+    5 Tage, 23:18:30
+</td>
+
+
+
+</tr></tbody>
+
+</table></div>
+<br>
+</div></section>
+            <div class="modal-container hidden"></div>
+                <script>
+        const appOptions = {"turtedHost":"https:\/\/papa.karopapier.de\/","imageBaseUrl":"https:\/\/eimer.karopapier.de","imageBucketName":"images","sentryDsn":"https:\/\/7f25f904084843749ae91ae814808b06@log.pd-it.de\/1"};
+        window.swjs = '/sw.js?v=1fc20e';
+    </script>
+    <script src="/app/app.js?v=f4efaa"></script>
+            
+<link rel="stylesheet" href="/assets/styles/app-b57de04be473265b7cde2520c7aef9f4.css">
+<link rel="stylesheet" href="/assets/@symfony/ux-live-component/live.min-59166e3b7b54eff97026293556d2242a.css">
+<script type="importmap">
+{
+    "imports": {
+        "app": "/assets/app-8e03e6dbe2f283051f848709251e9c4e.js",
+        "/assets/bootstrap.js": "/assets/bootstrap-c423b8bbc1f9cae218c105ca8ca9f767.js",
+        "/assets/styles/app.css": "data:application/javascript,",
+        "@symfony/stimulus-bundle": "/assets/@symfony/stimulus-bundle/loader-20ecc10cbbb74d097d458e14577bcd99.js",
+        "@hotwired/stimulus": "/assets/vendor/@hotwired/stimulus/stimulus.index-4b8ccd71e6b1c4ddba22853d5a50a26c.js",
+        "/assets/@symfony/stimulus-bundle/controllers.js": "/assets/@symfony/stimulus-bundle/controllers-dd8e3cf45e6ffc9982f6a1c9e85366aa.js",
+        "/assets/@symfony/ux-live-component/live_controller.js": "/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js",
+        "/assets/@symfony/ux-live-component/live.min.css": "data:application/javascript,",
+        "/assets/controllers/geo_controller.js": "/assets/controllers/geo_controller-f25f52751e3777183885a6f193613910.js",
+        "/assets/controllers/hello_controller.js": "/assets/controllers/hello_controller-55882fcad241d2bea50276ea485583bc.js",
+        "/assets/controllers/dirty_form_controller.js": "/assets/controllers/dirty_form_controller-01503add558b9c50975c42975a77b06c.js",
+        "/assets/@symfony/ux-leaflet-map/map_controller.js": "/assets/@symfony/ux-leaflet-map/map_controller-b32728b32b17055f0d97be45885ca135.js",
+        "leaflet": "/assets/vendor/leaflet/leaflet.index-63df962efa2291c98faecac6c65e0647.js",
+        "leaflet/dist/leaflet.min.css": "data:application/javascript,document.head.appendChild%28Object.assign%28document.createElement%28%22link%22%29%2C%7Brel%3A%22stylesheet%22%2Chref%3A%22%2Fassets%2Fvendor%2Fleaflet%2Fdist%2Fleaflet.min-eca67356f10ad8812f66fd3ac8e63d08.css%22%7D%29%29",
+        "@symfony/ux-leaflet-map": "/assets/@symfony/ux-leaflet-map/map_controller-b32728b32b17055f0d97be45885ca135.js",
+        "@symfony/ux-live-component": "/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js"
+    }
+}
+</script>
+<!-- ES Module Shims: Import maps polyfill for modules browsers without import maps support -->
+<script async="" src="https://ga.jspm.io/npm:es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<link rel="modulepreload" href="/assets/app-8e03e6dbe2f283051f848709251e9c4e.js">
+<link rel="modulepreload" href="/assets/bootstrap-c423b8bbc1f9cae218c105ca8ca9f767.js">
+<link rel="modulepreload" href="/assets/@symfony/stimulus-bundle/loader-20ecc10cbbb74d097d458e14577bcd99.js">
+<link rel="modulepreload" href="/assets/vendor/@hotwired/stimulus/stimulus.index-4b8ccd71e6b1c4ddba22853d5a50a26c.js">
+<link rel="modulepreload" href="/assets/@symfony/stimulus-bundle/controllers-dd8e3cf45e6ffc9982f6a1c9e85366aa.js">
+<link rel="modulepreload" href="/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js">
+<link rel="modulepreload" href="/assets/controllers/geo_controller-f25f52751e3777183885a6f193613910.js">
+<link rel="modulepreload" href="/assets/controllers/hello_controller-55882fcad241d2bea50276ea485583bc.js">
+<link rel="modulepreload" href="/assets/controllers/dirty_form_controller-01503add558b9c50975c42975a77b06c.js">
+<script type="module">import 'app';</script>            <footer class="desktop-only"><div><hr width="75%">
+<div class="small center" style="text-align: center; font-size: 80%">Präsentiert von:
+    <a href="https://gitlab.xosofox.de/karopapier/">Die Zukunft des Karopapiers™</a>
+</div>
+<div>
+    Letzter Satz im <a href="/chat">Chat</a>:<br>
+    <div class="footer-chat-message"><div class="chat-message">
+<span class="chat-user-tag"><a href="/zettel/Madeleine" title="Gespräch anzetteln" class="js-applink chat-user-tag">Madeleine</a></span>
+    
+        <span title="Zeile 499148 im Chat">(14:11)</span>:
+    
+
+
+
+<span class="chatText">Wenn Du das öfter machst, solltest Du das ärztlich untersuchen lassen</span>
+<div class="chat-msg-action">
+    <span class="js-reply clickable"><img class="chat-msg-reply" src="/images/karoicons/reply.png" title="Antworten/Zitieren"></span>
+</div>
+</div></div>
+</div>
+</div></footer>
+        </div>
+        <div class="mobile-nav mobile-only"><div class="mobile-nav-quicklinks">
+    <div class="mobile-nav-toggle js-toggle">
+        <img src="/images/karoicons/menu-toggle.jpg">
+    </div>
+    
+    <div class="mobile-nav-item"><a href="/dran" class="js-applink">Dran&nbsp;(6)</a></div>
+    <div class="mobile-nav-item"><a href="/chat" class="js-applink">Chat</a></div>
+    <div class="mobile-nav-item"><a href="/erstellen" class="js-applink">Spiel</a></div>
+    <div class="mobile-nav-item"><a href="/susi.php">Susi</a></div>
+    <div class="mobile-nav-item"><a href="/zettel" class="js-applink">Zettel</a>
+    </div>
+    
+</div>
+<div class="mobile-menu"></div>
+</div>
+
+                <script>
+            const d = new Date();
+            // Besoffen am 1.1.
+            if (d.getDate() === 1 && d.getMonth() === 0) {
+                document.getElementsByTagName('html')[0].classList.add('prost-neujahr');
+            }
+        </script>
+    
+
+
+<link href="/app/229.636a60.css" rel="stylesheet" type="text/css"><link href="/app/585.1bea89.css" rel="stylesheet" type="text/css"></body>
+</html>

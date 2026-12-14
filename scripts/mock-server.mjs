@@ -1,6 +1,8 @@
 // Development only: serves dist/depp.html and answers /api/* from the test
 // fixtures, so the UI can be tried without the real server or a real key.
 // Any key except "falsch" is accepted. Usage: node scripts/mock-server.mjs
+// For the bookmarklet: /spiele/{id} serves the saved game page
+// references/spiele/151379 (for any fixture game), /pages/* serves dist/pages/.
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -30,6 +32,17 @@ createServer(async (request, response) => {
     if (url.pathname === '/') {
       response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return response.end(await readFile(new URL('dist/depp.html', root)));
+    }
+    if (/^\/spiele\/\d+$/.test(url.pathname)) {
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return response.end(await readFile(new URL('references/spiele/151379', root)));
+    }
+    const page = url.pathname.match(/^\/pages\/([\w.-]+)$/);
+    if (page) {
+      const type = page[1].endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8';
+      const content = await readFile(new URL(`dist/pages/${page[1]}`, root));
+      response.writeHead(200, { 'Content-Type': `${type}`, 'Access-Control-Allow-Origin': '*' });
+      return response.end(content);
     }
     const { status, file, body } = await answer(url, request.headers['x-auth-key']);
     const content = file ? await readFile(file) : body;

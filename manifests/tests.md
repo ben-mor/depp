@@ -40,12 +40,13 @@ into `planCheck.test.mjs`.
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
 | `gameList.test.mjs` | sorting of the `Dran` column |
+| `bookmarklet.test.mjs` | page colours (`rgb(…)` → API format), game id from the path, player colours from the `Farben` cells, Karopapier's map colours per letter and cell edge, normal and pinned bookmark |
 
 ## Manual scripts (never run automatically)
 
 - `npm run fetch-fixture -- <gameId>`: with `DEPP_KEY`, stores one game as a new fixture (see above).
 - `npm run check-samples`: runs crash and move checks over everything in `samples/` and `test/fixtures/games/` and prints a summary. Offline. Last run: 508 games, 16,453 crashes, 310,027 moves, 0 mismatches.
-- `node scripts/mock-server.mjs`: serves `dist/depp.html` on port 8053 and answers `/api/*` from the fixtures. Any key except `falsch` logs in. For trying the UI without the real server.
+- `node scripts/mock-server.mjs`: serves `dist/depp.html` on port 8053 and answers `/api/*` from the fixtures. Any key except `falsch` logs in. For trying the UI without the real server. Also serves the saved game page at `/spiele/{id}` and `dist/pages/` at `/pages/` for trying the bookmarklet (see [bookmarklet](bookmarklet.md)).
 - `npm run check-live`: with `DEPP_KEY`, loads all own games from the server (one request at a time) and runs the same checks plus plan-check. Started by hand only.
 
 ## Results so far (prototype, 2026-12-06, 503 games)

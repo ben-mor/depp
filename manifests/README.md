@@ -8,15 +8,15 @@ behaviour of the server. UI in German, code in English.
 | Phase | How the page reaches the API | Who can use it |
 |---|---|---|
 | 1 | Through a small local Node proxy (`server/proxy.mjs`). The page is served by that proxy, so there is no CORS. | Ben only (practically) |
-| 2 | As a userscript on the game page `www.karopapier.de/spiele/{id}`. Same origin, so no CORS and no proxy. Shows one line: plan OK or the first error. | Everyone with Tampermonkey/Violentmonkey |
-| 2 (planned) | Replaces the userscript: a bookmarklet loads the D.E.P.P. from GitHub Pages into the game page, with a `D.E.P.P.` switch that shows the full game view there. See [bookmarklet](bookmarklet.md). Phase 1 stays for testing and debugging. | Everyone, with one bookmark |
+| 2 | A bookmarklet loads the D.E.P.P. from GitHub Pages into the game page `www.karopapier.de/spiele/{id}`. Same origin, so no CORS, no proxy, no key. A `D.E.P.P.` switch shows the game view in place of the page's map. See [bookmarklet](bookmarklet.md). Replaced the userscript (2026-12-14). Phase 1 stays for testing and debugging. | Everyone, with one bookmark |
 
-The logic (map, rules, crash, plan check) is the same in both phases. Phase 1
-adds the full UI and drawing for debugging; phase 2 only prints the result.
+The logic (map, rules, crash, plan check) and the game view are the same in
+both phases. Phase 1 adds login, game list and settings around it; phase 2
+puts the game view into the game page.
 
 D.E.P.P. only reads. It never edits plans and never makes moves.
 
-## Why the proxy / userscript
+## Why the proxy / bookmarklet
 
 Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 `Access-Control-Allow-Origin` for any origin and only allows the headers
@@ -28,7 +28,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 |---|---|---|
 | [api-client](api-client.md) | `src/api/` | All server calls, one place |
 | [storage](storage.md) | `src/storage.js` | Key, settings, 24 h cache in `localStorage` |
-| [map](map.md) | `src/map.js` | Parse map code, field types, colours |
+| [map](map.md) | `src/map.js`, `src/colors.js` | Parse map code, field types, Karopapier's colours |
 | [rules](rules.md) | `src/rules.js` | Allowed vectors, wall test |
 | [crash](crash.md) | `src/crash.js` | Reset point, exactly like the server |
 | [plan-check](plan-check.md) | `src/planCheck.js` | Validate a plan, first error |
@@ -36,8 +36,8 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [render](render.md) | `src/render.js` | Draw map, grid, lines on a canvas |
 | [ui](ui.md) | `src/ui/` | Header, login, game list, game view, settings |
 | [proxy](proxy.md) | `server/proxy.mjs` | Phase 1 only |
-| [build](build.md) | `scripts/build.mjs` | One HTML file, one userscript |
-| [bookmarklet](bookmarklet.md) | `src/bookmarklet.js` | Planned: the D.E.P.P. for everyone, loaded from GitHub Pages into karopapier.de |
+| [build](build.md) | `scripts/build.mjs` | One HTML file, the bookmarklet script and its install page |
+| [bookmarklet](bookmarklet.md) | `src/bookmarklet.js`, `src/pageData.js` | The D.E.P.P. for everyone, loaded from GitHub Pages into karopapier.de |
 | [tests](tests.md) | `test/` | Unit tests on saved data and a mock; live checks only by hand |
 
 ## Ground rules

@@ -4,7 +4,6 @@ import { el, clear } from './dom.js';
 import { loginScreen } from './login.js';
 import { gameListScreen } from './gameList.js';
 import { gameView } from './gameView.js';
-import { gameSettingsDialog } from './gameSettings.js';
 import { settingsScreen } from './settings.js';
 import { logoutDialog } from './logout.js';
 import { loadGame } from '../data.js';
@@ -12,14 +11,12 @@ import * as storage from '../storage.js';
 
 export function startApp({ root, client }) {
   const main = el('main');
-  const gameSettingsButton = el('button', { type: 'button', hidden: true }, 'Spieleinstellungen');
   const refreshButton = el('button', { type: 'button', hidden: true }, 'Aktualisieren');
   const nav = el(
     'nav',
     { hidden: true },
     el('button', { type: 'button', onclick: () => showList() }, 'Spieleliste'),
     refreshButton,
-    gameSettingsButton,
     el('button', { type: 'button', onclick: () => showSettings() }, 'Einstellungen'),
     el('button', { type: 'button', onclick: () => askLogout() }, 'Abmelden'),
   );
@@ -28,14 +25,9 @@ export function startApp({ root, client }) {
   let redraw = null;
   window.addEventListener('resize', () => redraw && redraw());
 
-  const applyColors = () =>
-    document.documentElement.style.setProperty('--check', storage.getSettings().colors.check);
-
   const show = (content, { inGame = false } = {}) => {
     redraw = null;
-    applyColors();
     nav.hidden = !storage.getKey();
-    gameSettingsButton.hidden = !inGame;
     refreshButton.hidden = !inGame;
     clear(main).append(content);
   };
@@ -85,17 +77,12 @@ export function startApp({ root, client }) {
       show(view, { inGame: true });
       redraw = draw;
       refreshButton.onclick = () => showGame(gameId);
-      gameSettingsButton.onclick = () => {
-        const dialog = gameSettingsDialog({ gameId, players: game.players, myId, onChange: draw });
-        document.body.append(dialog);
-        dialog.showModal();
-      };
       draw();
     });
   }
 
   function showSettings() {
-    show(settingsScreen({ onChange: applyColors }));
+    show(settingsScreen());
   }
 
   function logout(message) {

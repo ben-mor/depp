@@ -24,8 +24,9 @@ Browsers do not allow setting `User-Agent` from page code, hence the header in p
 
 No other endpoints. No writes except `deleteKey`.
 
-Phase 2 uses only `getGame(id, true)` and `checkUser()`. `checkUser` is
-needed there to know which player is "me" (`id`); it works with the login cookie.
+Phase 2 (bookmarklet) uses only `getGame` (through the 24 h map cache, like
+phase 1) and `checkUser()`. `checkUser` is needed there to know which player is
+"me" (`id`); it works with the login cookie.
 
 ## Tests
 

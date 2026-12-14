@@ -1,0 +1,406 @@
+= Was ist die KaroRAUPE? =
+
+'''KaroRAUPE''' steht für '''R'''udimentärer '''AU'''to-'''P'''ilot ohne '''E'''xtras  und ist ein von {{Benutzer|ultimate}} geschriebenes [[:Kategorie:Tools|Tool]] welches automatisch geplante Züge ausführen kann. Dafür prüft das Tool deine „Dran“-Spiele und führt den nächsten geplanten Zug automatisch aus, falls bestimmte Bedingungen (u.a. Zugfeld nicht belegt, kein [[Bordfunk]] seit letztem Zug) erfüllt sind. Die KaroRAUPE ist dabei komplett dumm / "ohne Extras" und führt einfach stumpf aus, was du geplant / konfiguriert hast. Du bist also selbst verantwortlich dafür, was passiert...
+
+= Hintergrundinformationen =
+
+Die KaroRAUPE ist ursprünglich mal für die Durchführung der [[CraZZZy Map Challenge]] entstanden.
+Sie wird inzwischen aber auch gerne genutzt um längliche Spiele zu beschleunigen / "durchzuziehen"...
+
+Im Hintergrund nutzt die KaroRAUPE, die auch für den [[KaroMUSKEL]] verwendetet [https://github.com/ultimate/KaroToolsCollection/tree/master/KaroAPI4J KaroAPI4J].
+
+= Benutzung & FAQ =
+
+=== Grundprinzip ===
+
+Die KaroRAUPE ist dafür designed irgendwo im Hintergrund zu laufen, regelmässig deine Dran-Spiele zu prüfen und dann die entsprechenden Bedingungen zu prüfen. Sie hat keine Nutzeroberfläche, sondern wird nahezu vollständig über deine persönliche Spielnotiz gesteuert. So kannst du bequem von überall die KaroRAUPE kontrollieren, egal, wo, wann oder wie häufig sie ausgeführt wird.
+
+=== Cron oder Standalone? ===
+
+Bevor du loslegst musst du dich für einen Ausführungsmodus entscheiden. Die KaroRAUPE bietet zwei Modi:
+
+{| class="wikitable"
+! !! Cron (Einzellauf) !! Standalone (Scanning-Modus)
+|-
+! Aufruf
+| Ohne <code>-s</code>
+| Mit <code>-s</code>
+|-
+! Ablauf
+| Meldet sich an, prüft einmal alle „Dran“-Spiele und beendet sich.
+| Prüft sofort nach der Anmeldung und bleibt für weitere Prüfungen aktiv.
+|-
+! Zeitplan
+| Cron oder ein anderer Aufgabenplaner startet jeden Lauf.
+| Die KaroRAUPE prüft im Abstand von <code>karoraupe.interval</code> Sekunden.
+|-
+! Änderungen an der Config-Datei
+| Werden beim nächsten Lauf eingelesen.
+| Werden nach einem Neustart eingelesen.
+|-
+! Änderungen an der Spielnotiz
+| Werden beim nächsten Lauf eingelesen.
+| Werden beim nächsten Prüflauf gemäß Interval eingelesen.
+|}
+
+=== Was ist die minimale Konfiguration, die ich brauche? ===
+
+Lege neben der JAR eine Datei <code>karoraupe.properties</code> an und ersetze die Platzhalter durch deine Karopapier-Zugangsdaten (zwingend erforderlich!).
+Alle weiteren Einstellungen haben Defaults (siehe unten) - du musst sie also nicht konfigurieren und kannst sie auch erst im Spiel definieren. 
+
+<pre>
+karoAPI.user=DEIN_LOGIN
+karoAPI.password=DEIN_PASSWORT
+</pre>
+
+=== Was ist die maximale Konfiguration, die möglich ist? ===
+
+Um die Konfiguration zu vereinfachen gibt es hier mal ein Template für die <code>karoraupe.properties</code>.
+Die Erläuterung der Einstellungen findest du unten...
+
+<pre>
+karoAPI.user=
+karoAPI.password=
+karoAPI.images=false
+karoRAUPE.trigger=nonotification
+karoRAUPE.timeout=300
+karoRAUPE.interval=300
+karoRAUPE.message=
+karoRAUPE.strict=false
+#karoRAUPE.fromzero=false
+karoRAUPE.remulade=true
+karoRAUPE.remulade.message=RE
+karoRAUPE.singleoption=true
+karoRAUPE.singleoption.message=
+#karoRAUPE.repeat=false
+#karoRAUPE.repeat.moves=1
+#karoRAUPE.repeat.message=
+#karoRAUPE.random=false
+#karoRAUPE.random.maxspeed=99
+#karoRAUPE.random.message=
+#karoRAUPE.antiaddict=false
+#karoRAUPE.antiaddict.maxwollust=
+#karoRAUPE.antiaddict.maxmoves=
+</pre>
+
+Zeilen, die mit <code>#</code> beginnen sind auskommentiert und haben keine Wirkung.
+Durch entfernen von <code>#</code> werden sie scharf geschaltet.
+
+=== Gibt es einen Debug- oder Dry-Run-Mode? ===
+
+Mit <code>-d</code> kannst du die Entscheidung im Log ansehen.
+Die KaroRAUPE meldet sich dazu bei Karopapier an und liest echte Spieldaten.
+Sie protokolliert den gewählten Zug, überspringt aber dessen Ausführung.
+Bei fehlenden Zugmöglichkeiten kann sie weiterhin die Crash-Aktualisierung anstoßen.
+
+<code>
+java -cp KaroRAUPE-1.3.1-bin.jar ultimate.karoraupe.Launcher -d karoraupe.properties
+</code>
+
+= Konfiguration =
+
+Die <code>.properties</code>-Datei gilt für alle Spiele des angemeldeten Kontos. Gib sie bei jedem Start ausdrücklich an.
+Als Vorlage kannst du das Snippet von oben oder die folgende  [https://github.com/ultimate/KaroToolsCollection/blob/master/KaroRAUPE/src/main/resources/karoraupe.properties Beispieldatei] verwenden.
+
+In den eigenen Spielnotizen kannst du Einstellungen für jedes Spiel einzeln überschreiben. 
+Schreibe dafür einfach pro Zeile einen Eintrag im Format <code>karoraupe.schlüssel=wert</code>.
+Zeilen, die nicht mit <code>karoraupe.</code> beginnen werden ignoriert.
+
+Es ergibt sich daraus eine dreistufige Konfiguration, wobei diese für jede Einstellung in der folgenden Priorität vorgeht, falls eine Einstellung nicht vorhanden ist:
+
+# von dir erstellte Spielnotiz
+# beim Start übermittelte <code>.properties</code> Datei
+# im Code hinterlegte Default-Werte
+
+=== Welche Einstellungen gibt es? ===
+
+{| class="wikitable"
+! Schlüssel !! Beschreibung !! Default-Wert !! Erlaubte Werte / Typ !! Bedeutung (je erlaubtem Wert)
+|-
+! colspan="5" | Login
+|-
+| <code>karoAPI.user</code>
+| Karopapier-Login
+| <code></code> (Pflicht)
+| String
+| 
+|-
+| <code>karoAPI.password</code>
+| Karopapier-Passwort
+| <code></code> (Pflicht)
+| String
+| Hinweis: es kann ggf. erforderlich sein, dass du Sonderzeichen mit <code>\</code> escapen musst.
+|-
+! colspan="5" | Betrieb und Wartezeit
+|-
+| <code>karoraupe.interval</code>
+| Prüfintervall Standalone-Modus (<code>-s</code>). Kann nicht per Spielnotiz überschrieben werden.
+| <code></code> (Pflicht bei <code>-s</code>).
+| Integer > <code>1</code>
+| Intervall in Sekunden
+|-
+| <code>karoraupe.timeout</code>
+| Mindestwartezeit seit dem letzten bekannten Zug im Spiel. Ohne Zugzeitpunkt zählt der Spielstart.
+| <code>300</code>
+| Integer >= <code>0</code>
+| Mindestwartezeit in Sekunden; 0 = keine Wartezeit = Zug beim nächsten Lauf<br/>ACHTUNG: wann wirklich der nächste Zug ausgeführt wird, hängt auch von deinem Cron-Job bzw. <code>karoraupe.interval</code> ab. Wenn du z. B. 10s wählst, aber das Interval 300s ist, dann wird nach 10-310s der nächste Zug ausgeführt, je nachdem, wie lange der letzte Zug vor der Lauf her ist. Wenn du umgekehrt z. B. 300s wählst, und das Interval 10s ist, dann wird nach 300-310s der nächste Zug ausgeführt.
+|-
+! colspan="5" | Trigger
+|-
+| rowspan="4" | <code>karoraupe.trigger</code>
+| rowspan="4" | Legt fest, ob die KaroRAUPE für dieses Spiel aktiviert ist und unter welchen Bordfunk-Bedingungen ein Zug ausgeführt wird.
+| rowspan="4" | <code>nomessage</code>
+| <code>always</code><br/><code>immer</code>
+| Zugausführung unter den gegebenen Bedingungen, egal ob eine Bordfunk-Nachricht oder eine Benachrichtigung vorliegt.
+|-
+| <code>nomessage</code><br/><code>nomsg</code><br/><code>keinbordfunk</code>
+| Zugausführung unter den gegebenen Bedingungen nur, wenn keine Bordfunk-Nachricht (eines Spielers) vorliegt. Benachrichtigungen (wie Crash, Rauswürfe oder Ausstiege) verhindern den Zug nicht
+|-
+| <code>nonotification</code><br/><code>nonote</code><br/><code>nocrashorkick</code><br/><code>keinhinweis</code>
+| Zugausführung unter den gegebenen Bedingungen nur, wenn weder eine Bordfunk-Nachricht (eines Spielers) noch eine Benachrichtigungen (wie Crash, Rauswürfe oder Ausstiege) vorliegt
+|-
+| <code>never</code><br/><code>nie</code><br/><code>niemals</code>
+| Keine Zugausführung, egal was die Bedingungen sagen
+|-
+! colspan="5" | Start und geplante Züge
+|-
+| rowspan="2" | <code>karoraupe.startcheck</code>
+| rowspan="2" | Prüfung der Startposition.
+| rowspan="2" | <code>true</code>
+| <code>true</code>
+| Wartet auf die manuelle Wahl der Startposition - vorher wird kein Zug ausgeführt
+|-
+| <code>false</code>
+| Setzt die Regelprüfung auch ohne gewählte Startposition fort und wählt den Startplatz gemäss Planung.
+|-
+| rowspan="2" | <code>karoraupe.fromzero</code>
+| rowspan="2" | Anfahren aus dem Stand nach einem Crash.
+| rowspan="2" | <code>false</code>
+| <code>true</code>
+| Erlaubt automatische Züge beim Anfahren aus (0/0), sofern die übrigen Regeln sie zulassen.<br/>ACHTUNG: diese Einstellung ist mit Vorsicht zu genießen, da sie zu Dauerschleifen führen kann, sofern am Crashpunkt zufällig ein Vektor geplant ist, der aus (0/0) möglich ist.
+|-
+| <code>false</code>
+| Führt aus dem Stand (0/0) keine Züge aus. Nach einem Crash musst du also wieder selbst losfahren.
+|-
+| rowspan="2" | <code>karoraupe.strict</code>
+| rowspan="2" | Auswahl eines möglichen Zugs aus dem Plan.
+| rowspan="2" | <code>true</code>
+| <code>true</code>
+| Verlangt genau einen passenden Zug mit direktem Anschluss an den eigenen letzten Zug. Der erste Planeintrag zählt unabhängig vom Vorgänger als direkter Anschluss.
+|-
+| <code>false</code>
+| Akzeptiert auch einen einzelnen Treffer an anderer Stelle des Plans. Bei mehreren Treffern muss genau einer direkt anschließen.
+|-
+| <code>karoraupe.message</code>
+| Bordfunk für einen Planzug
+| <code></code>
+| String
+|
+|-
+! colspan="5" | Spezialregeln
+|-
+| rowspan="2" | <code>karoraupe.remulade</code>
+| rowspan="2" | Wiederholung gemäß REMulAde-Regel. Erkannt werden der Tag <code>§RE§</code> und Titel, die mit <code>§remulade§</code> beginnen.
+| rowspan="2" | <code>false</code>
+| <code>true</code>
+| wiederholt den aktuellen Geschwindigkeitsvektor, wenn die Regel es verlangt (gemäss Spieletitel), der Zug möglich und das Zielfeld frei ist. 
+|-
+| <code>false</code>
+| deaktiviert die Regel.
+|-
+| <code>karoraupe.remulade.message</code>
+| Bordfunk für eine REMulAde-Wiederholung.
+| <code></code>
+| String
+|
+|-
+| rowspan="2" | <code>karoraupe.singleoption</code>
+| rowspan="2" | Automatik bei genau einer möglichen Zugoption.
+| rowspan="2" | <code>false</code>
+| <code>true</code>
+| Führt auch dann einen Zug aus, wenn nur eine einzige Option verfügbar ist, egal ob dieser Zug geplant ist oder nicht.
+|-
+| <code>false</code>
+| deaktiviert die Regel.
+|-
+| <code>karoraupe.singleoption.message</code>
+| Bordfunk für die einzige Zugoption.
+| <code></code>
+| String
+|
+|-
+| rowspan="2" | <code>karoraupe.repeat</code>
+| rowspan="2" | Wiederholung eines früheren eigenen Geschwindigkeitsvektors.
+| rowspan="2" | <code>false</code>
+| <code>true</code>
+| Versucht die Wiederholung des per <code>karoraupe.repeat.moves</code> angegebenen Zugs und überspringt das Spiel, falls sie unmöglich ist.
+|-
+| <code>false</code>
+| deaktiviert die Regel.
+|-
+| <code>karoraupe.repeat.moves</code>
+| Abstand zum früheren Zug in der eigenen Zughistorie. Startposition und Crash-Einträge können nicht wiederholt werden.
+| <code>1</code>
+| Int > <code>0</code>
+| <code>1</code> wählt den letzten Eintrag, <code>2</code> den vorletzten und so weiter.<br/> Bei <code>2</code> würden (sofern zwischendurch keine anderen Züge gemacht wurden) also immer die letzten beiden Züge abwechselnd wiederholt werden.
+|-
+| <code>karoraupe.repeat.message</code>
+| Bordfunk für den wiederholten Zug.
+| <code></code>
+| String
+|
+|-
+| rowspan="2" | <code>karoraupe.random</code>
+| rowspan="2" | Zufällige Wahl unter den möglichen Zügen innerhalb der Geschwindigkeitsgrenze.
+| rowspan="2" | <code>false</code>
+| <code>true</code>
+| Wählt einen passenden Zufallszug mit Geschwindigkeit <= <code>karoraupe.random.maxspeed</code> oder überspringt das Spiel, wenn keiner die Grenze einhält. 
+|-
+| <code>false</code>
+| deaktiviert die Regel.
+|-
+| <code>karoraupe.random.maxspeed</code>
+| Obergrenze für den Betrag des Geschwindigkeitsvektors bei <code>karoraupe.random</code>
+| <code>99</code>
+| Decimal >= <code>0</code>
+| 
+|-
+| <code>karoraupe.random.message</code>
+| Bordfunk für den Zufallszug.
+| <code></code>.
+| String
+|
+|-
+| rowspan="2" | <code>karoraupe.antiaddict</code>
+| rowspan="2" | Prüfung der Addict-Statistik. Die Daten werden beim Programmstart abgefragt.
+| rowspan="2" | <code>false</code>
+| <code>true</code>
+| prüft die gesetzten Grenzen, sofern die Statistik verfügbar ist. 
+|-
+| <code>false</code>
+| deaktiviert die Regel.
+|-
+| <code>karoraupe.antiaddict.maxwollust</code>
+| Obergrenze für den WOLLUST-Wert.
+| <code>0</code>
+| Int >= <code>0</code>
+| <code>0</code> deaktiviert die Grenze. Bei einem positiven Wert überspringt Anti-Addict das Spiel, wenn dein WOLLUST-Wert darüber liegt.
+|-
+| <code>karoraupe.antiaddict.maxmoves</code>
+| Obergrenze für die Gesamtzugzahl in der Addict-Statistik.
+| <code>0</code>
+| Int >= <code>0</code>
+| <code>0</code> deaktiviert die Grenze. Bei einem positiven Wert überspringt Anti-Addict das Spiel, wenn deine Gesamtzugzahl darüber liegt.
+|}
+
+=== In welcher Reihenfolge werden die Regeln ausgewertet? ===
+
+Die KaroRAUPE prüft die Tabelle pro Spiel von oben nach unten. Bei '''Zug''' wählt sie den Zug aus, bei '''Kein Zug''' überspringt sie das Spiel für diesen Prüflauf. Beide Ausgänge beenden die Regelprüfung für das Spiel. Bei '''Keine Entscheidung''' prüft sie die nächste Zeile. Ein Gedankenstrich bedeutet, dass die Regel diesen Ausgang nicht liefern kann.
+
+{| class="wikitable"
+! scope="col" | Regel
+! scope="col" | Zug
+! scope="col" | Kein Zug
+! scope="col" | Keine Entscheidung → nächste Regel
+|-
+! scope="row" | 1. Freigabe
+| —
+| <code>karoraupe.trigger</code> steht auf <code>never</code>, <code>nie</code> oder <code>niemals</code> oder die Spielkonfiguration ist ungültig.
+| Die Spielkonfiguration ist gültig und <code>karoraupe.trigger</code> ist ungleich <code>never</code>, <code>nie</code> und <code>niemals</code>
+|-
+! scope="row" | 2. Spielende
+| —
+| Das Spiel ist beendet.
+| Das Spiel läuft.
+|-
+! scope="row" | 3. Wer ist dran?
+| —
+| Du nimmst am Spiel nicht teil oder bist nicht dran.
+| Du bist dran.
+|-
+! scope="row" | 4. Startposition
+| —
+| Die Startprüfung <code>karoraupe.startcheck</code> ist aktiv und du hast noch keine Startposition gewählt.
+| Du hast eine Startposition gewählt oder die Startprüfung ist aus.
+|-
+! scope="row" | 5. Mögliche Züge
+| —
+| Es gibt keine möglichen Züge und die Crash-Aktualisierung schlägt fehl oder liefert weiterhin keine Zugmöglichkeit.
+| Es gibt mögliche Züge, gegebenenfalls nach der Crash-Aktualisierung.
+|-
+! scope="row" | 6. Anfahren nach Crash
+| —
+| Du musst nach einem Crash aus dem Stand anfahren und <code>karoraupe.fromzero</code> ist aus.
+| Du musst nicht aus dem Stand anfahren oder <code>karoraupe.fromzero</code> ist an.
+|-
+! scope="row" | 7. Wartezeit
+| —
+| <code>karoraupe.timeout</code> ist noch nicht erreicht.
+| Die Mindestwartezeit ist abgelaufen.
+|-
+! scope="row" | 8. Anti-Addict
+| —
+| Die Regel ist aktiv und dein WOLLUST-Wert oder deine Gesamtzugzahl überschreitet eine gesetzte Grenze.
+| Die Regel ist aus, keine Grenze greift oder die Statistik ist nicht verfügbar.
+|-
+! scope="row" | 9. Bordfunk und Hinweise
+| —
+| Seit deinem letzten Zug gab es Bordfunk bei <code>nomessage</code> oder Bordfunk-Nachricht eines Spieles bzw. eine Benachrichtigung bei <code>nonotification</code>.
+| Der Trigger erlaubt die weitere Prüfung trotz der vorliegenden Nachrichten oder es gab keine sperrende Nachricht.
+|-
+! scope="row" | 10. REMulAde
+| Wiederholt den aktuellen Geschwindigkeitsvektor, wenn die REMulAde-Regel eine Wiederholung verlangt und diese möglich ist.
+| Das Spiel ist ein REMulAde-Spiel und die Regel ist aktiv, aber es liegt kein aktueller Zug vor, anhand dessen sie die Wiederholung prüfen kann.
+| Die Regel ist aus, das Spiel ist kein REMulAde-Spiel oder es ist keine Wiederholung erforderlich.
+|-
+! scope="row" | 11. Einzige Zugmöglichkeit
+| Führt bei aktiver Regel den einzigen möglichen Zug aus.
+| —
+| Die Regel ist aus oder es gibt mehrere Zugmöglichkeiten.
+|-
+! scope="row" | 12. Geplanter Zug
+| Führt den eindeutig passenden Planzug gemäß <code>karoraupe.strict</code> aus.
+| —
+| Der Plan liefert keinen eindeutigen Treffer.
+|-
+! scope="row" | 13. Wiederholung
+| Wiederholt bei aktiver Regel den Geschwindigkeitsvektor des eingestellten früheren Zugs, falls möglich.
+| Die Regel ist aktiv, aber der ausgewählte Zug kann nicht wiederholt werden, etwa weil der Vektor aktuell unmöglich ist oder der frühere Zug ein Crash war.
+| Die Regel ist aus.
+|-
+! scope="row" | 14. Zufallszug
+| Wählt bei aktiver Regel einen zufälligen möglichen Zug innerhalb der Geschwindigkeitsgrenze.
+| Die Regel ist aktiv, aber kein möglicher Zug liegt innerhalb der Geschwindigkeitsgrenze.
+| Die Regel ist aus. Da dies die letzte Regel ist, bleibt der Zug offen.
+|}
+
+= Wie kriege ich die KaroRAUPE? =
+
+== Systemvoraussetzungen & Installation ==
+
+'''KaroRAUPE''' ist in Java geschrieben und benötigt daher für die Ausführung lediglich eine installierte Java Runtime Environment (mindesten Java 8).
+Sie wird als "executable JAR" verteilt. Ihr müsst dafür lediglich die KaroMUSKEL-1.x.x-bin.jar herunterladen, die Default-Konfiguration anpassen und via das Programm "java -jar KaroMUSKEL-1.x.x-bin.jar <parameter>" starten.
+
+Kurz und knapp bedeutet das:
+
+* JAR-Datei
+* JRE 8 oder höher
+* eine Konsole oder das Script zum Starten 
+* Internet für die Verbindung zu karopapier.de
+
+Und dann:
+
+<code>
+java -cp KaroRAUPE-1.3.1-bin.jar ultimate.karoraupe.Launcher [-s] [-d] karoraupe.properties
+</code>
+
+== Download ==
+
+https://github.com/ultimate/KaroToolsCollection/releases/tag/KaroRAUPE-1.3.1
+
+= Disclaimer =
+
+Nutzung auf eigene Gefahr. Ich habe damit schon so manche Route verkackt... ;-)
+
+[[Kategorie:Tools]]
+[[Kategorie:Definition]]

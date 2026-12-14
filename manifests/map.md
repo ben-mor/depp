@@ -12,18 +12,35 @@ Checked against the move positions of game 44773, 145114, 151045.
 
 | Char | Type | Passable | Drawn as |
 |---|---|---|---|
-| `O` | floor | yes | floor colour |
-| `P` | parc fermé (finished players are parked here) | no | wall colour |
+| `O` | floor | yes | `#808080` |
+| `P` | parc fermé (finished players are parked here) | no | `#C8C8C8` |
 | `S` | start | yes | checkerboard `#646464` / `#C8C8C8` |
 | `F` | finish | yes | checkerboard black / white |
 | `1`–`9` | checkpoint | yes | checkerboard checkpoint colour / black-white |
-| `X Y Z N V W G L` and anything unknown | wall | no | wall colour |
+| `X` | wall | no | `#00C800` |
+| `Y` | wall | no | `#E6E673` |
+| `Z` | wall | no | `#644600` |
+| `T` | wall | no | `#000000` |
+| `L` | wall | no | `#F00000` |
+| `N` | wall | no | `#FFFFFF` |
+| `V` | wall | no | `#646464` |
+| `W` | wall | no | `#003CC8` |
+| `G` | wall | no | `#FFC90E` |
+| anything unknown | wall | no | like `X` |
+| `.` | dark (night map) | unknown | `#404040` (floor at 50 % over black) |
 
 `P` was first treated as floor. Game 151706 showed it is not: no real move in
 477 saved games with `P` crosses or lands on one (finish and drop-out
 relocations excluded), and a gap of `P` fields is a wall on Karopapier.
 
-Wall decoration (the different wall letters) is not drawn.
+All letters are drawn in Karopapier's colours (since 2026-12-14; before, every
+wall was one colour). Karopapier's map colours are not in its CSS: the map is
+a server image. Measured from `/map/{id}.png` of maps 12138, 13695, 102 and
+13733 against their map codes (`references/maps/`), in `src/colors.js`.
+
+**Grid** (server image with border, `references/maps/13852-size15-border1.png`):
+every cell has a 1 px edge on its right and bottom. `X` `#00B400`, `Y`
+`#C8C864`, everything else `#646464`.
 Coordinates outside the map are walls.
 
 ## Checkpoint colours
@@ -44,8 +61,7 @@ D.E.P.P. does the same per cell quarter.
 | 8 | `#C80000` |
 | 9 | `#FF00FF` |
 
-These are fixed. Wall and floor colour are user settings (see [ui](ui.md)),
-defaults wall `#00FF00`, floor `#BBBBBB`.
+All map colours are fixed; there are no colour settings.
 
 ## Functions
 

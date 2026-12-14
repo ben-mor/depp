@@ -6,18 +6,31 @@
 
 | File | Phase | Content |
 |---|---|---|
-| `dist/depp.html` | 1 | One HTML file: CSS and JS inlined, proxy transport, full UI. Served by `server/proxy.mjs`. |
-| `dist/depp.user.js` | 2 | One userscript, `@match https://www.karopapier.de/spiele/*`. Contains only api-client (same-origin), map, rules, crash, plan-check and the status div in `#statusinfo` (see [ui](ui.md)). |
+| `dist/depp.html` | 1 | One HTML file: CSS (`style.css` + `view.css`) and JS inlined, proxy transport, full UI. Served by `server/proxy.mjs`. For testing and debugging. |
+| `dist/pages/depp.js` | 2 | The bookmarklet script (`src/bookmarklet.js`), with a header line (version, source). `view.css` is bundled as text for the shadow root. |
+| `dist/pages/depp-<version>.js` | 2 | The same file under a versioned name, for the pinned bookmark. |
+| `dist/pages/index.html` | 2 | German install page with both bookmarks (see [bookmarklet](bookmarklet.md)). |
 
 ## Steps
 
-1. Bundle `src/main.js` (phase 1) and `src/userscript.js` (phase 2) with esbuild
-   (`format: iife`, `minify: false` so it stays readable and checkable).
+1. Bundle `src/main.js` and `src/bookmarklet.js` with esbuild (`format: iife`,
+   `minify: false` so it stays readable and checkable, `.css` as text).
 2. Phase 1: read `src/index.html`, replace the `<link>` with an inline `<style>`
    and the `<script src>` with an inline `<script>`, write `dist/depp.html`.
-3. Phase 2: put the userscript header in front of the bundle, write `dist/depp.user.js`.
+3. Phase 2: write `depp.js` and `depp-<version>.js`, compute the `sha384` of
+   the file, write `index.html` with the normal and the pinned bookmark.
+   The script address is `https://ben-mor.github.io/depp/`; `DEPP_PAGES_URL`
+   overrides it (e.g. `http://localhost:8053/pages/` with the mock server).
 
-The version from `package.json` goes into the page footer and the userscript header.
+The version from `package.json` goes into the page footer, the script header
+and the install page.
+
+## Release
+
+`.github/workflows/release.yml`, on a pushed tag `v*`: tests, build, a GitHub
+release with `depp-<version>.js`, then GitHub Pages with `dist/pages/` plus the
+`depp-*.js` of all earlier releases, so old pinned bookmarks keep working.
+Pages must be set to source "GitHub Actions" once (Ben).
 
 ## Commands
 
@@ -25,7 +38,7 @@ The version from `package.json` goes into the page footer and the userscript hea
 npm run build
 ```
 
-Dev in phase 1: `npm run dev` = build on change + start the proxy.
+Dev in phase 1: `npm run dev` = build on change (both entries) + start the proxy.
 
 ## "App" feel
 

@@ -6,8 +6,8 @@ import { checkGame, findPlayer } from '../game.js';
 import { dropPlayed } from '../planCheck.js';
 import { drawGame, targetColors, dullColors } from '../render.js';
 import { targetStatus, FINISH } from '../targets.js';
-import { getSettings, getGameSettings, saveGameSettings } from '../storage.js';
-import { layerSettings } from './gameSettings.js';
+import { getGameSettings, saveGameSettings } from '../storage.js';
+import { layerSettings, layerList } from './gameSettings.js';
 
 function statusLine(result) {
   if (!result) return el('p', { className: 'status' }, 'Du spielst in diesem Spiel nicht mit.');
@@ -36,7 +36,7 @@ function targetState(target) {
 }
 
 // Checkpoints and finish with their state; the checkbox shows or dulls them.
-function targetList(targets, colors, onToggle) {
+function targetList(targets, onToggle) {
   return el(
     'ul',
     { className: 'targets' },
@@ -47,14 +47,16 @@ function targetList(targets, colors, onToggle) {
       return el(
         'li',
         { className: `target target-${kind}` },
-        el('label', {}, checkbox, swatch(target.hidden ? dullColors(target.id, colors.floor) : targetColors(target.id)),
+        el('label', {}, checkbox, swatch(target.hidden ? dullColors(target.id) : targetColors(target.id)),
           ` ${targetName(target.id)}: `, el('span', { className: 'target-state' }, text)),
       );
     }),
   );
 }
 
-export function gameView({ game, myId }) {
+// game.players may carry the colours shown on the page (bookmarklet);
+// extra: nodes shown under the title (e.g. the bookmarklet's links).
+export function gameView({ game, myId, extra = null }) {
   const map = parseMap(game.map.code);
   const me = findPlayer(game, myId);
   const result = checkGame(game, myId);
@@ -72,9 +74,8 @@ export function gameView({ game, myId }) {
   };
 
   const draw = () => {
-    const settings = getSettings();
     const targets = targetStatus(map, me ? me.moves || [] : [], plan, hiddenTargets());
-    listSlot.replaceChildren(targetList(targets, settings.colors, toggle));
+    listSlot.replaceChildren(targetList(targets, toggle));
     const layers = layerSettings(game.id, game.players, myId);
     const byId = Object.fromEntries(game.players.map((p) => [p.id, p]));
     drawGame(canvas, {
@@ -84,7 +85,6 @@ export function gameView({ game, myId }) {
       targets,
       planResult: result,
       myColor: me ? me.color : '000000',
-      colors: settings.colors,
       cellSize: tileSize(),
       pixelRatio: window.devicePixelRatio || 1,
     });
@@ -94,9 +94,10 @@ export function gameView({ game, myId }) {
     'section',
     { className: 'game' },
     el('h2', {}, `${game.name}`),
-    el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`),
+    el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`, extra),
     statusLine(result),
     listSlot,
+    layerList({ gameId: game.id, players: game.players, myId, onChange: () => draw() }),
     area,
   );
   return { view, draw };

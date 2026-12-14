@@ -1,6 +1,7 @@
 // Draws one game on a canvas (manifest: render). Drawing only, no logic.
 
-import { fieldAt } from './map.js';
+import { fieldAt, charAt } from './map.js';
+import { fieldColor, edgeColor, DARK_COLOR, EDGE_COLOR } from './colors.js';
 import { isCrashEntry } from './crash.js';
 import { targetAt, FINISH } from './targets.js';
 
@@ -24,20 +25,28 @@ export function targetColors(id) {
   return [CHECKPOINT_COLORS[id], Number(id) % 2 === 1 ? '#000000' : '#ffffff'];
 }
 
+const FLOOR_COLOR = fieldColor('O');
+
 // Hidden targets: floor colour with 10 % of the target's colours.
-export function dullColors(id, floor) {
-  return targetColors(id).map((color) => mix(floor, color, DULL_SHARE));
+export function dullColors(id) {
+  return targetColors(id).map((color) => mix(FLOOR_COLOR, color, DULL_SHARE));
 }
 
-const shownColors = (id, hidden, colors) => (hidden.has(id) ? dullColors(id, colors.floor) : targetColors(id));
+const shownColors = (id, hidden) => (hidden.has(id) ? dullColors(id) : targetColors(id));
 
-function cellColors(map, x, y, colors, hidden) {
+// Fill colours of one cell: Karopapier's colour of its letter (manifest: map).
+export function cellColors(map, x, y, hidden = new Set()) {
   const target = targetAt(map, x, y);
-  if (target) return shownColors(target, hidden, colors);
+  if (target) return shownColors(target, hidden);
   const field = fieldAt(map, x, y);
   if (field === 'start') return START_COLORS;
-  const plain = { wall: colors.wall, floor: colors.floor, dark: colors.dark }[field];
+  const plain = field === 'dark' ? DARK_COLOR : fieldColor(charAt(map, x, y));
   return [plain, plain];
+}
+
+// Colour of the 1 px edge on the right and bottom of a cell, as in the server image.
+export function cellEdge(map, x, y) {
+  return ['wall', 'floor'].includes(fieldAt(map, x, y)) ? edgeColor(charAt(map, x, y)) : EDGE_COLOR;
 }
 
 function drawCell(ctx, x, y, size, [a, b]) {
@@ -50,23 +59,23 @@ function drawCell(ctx, x, y, size, [a, b]) {
   ctx.fillRect(x * size, y * size + half, half, half);
 }
 
-function drawMap(ctx, map, size, colors, hidden) {
+function drawMap(ctx, map, size, hidden) {
   for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) drawCell(ctx, x, y, size, cellColors(map, x, y, colors, hidden));
+    for (let x = 0; x < map.width; x++) drawCell(ctx, x, y, size, cellColors(map, x, y, hidden));
   }
 }
 
 // Border of one row / column per target on each side; target i lies at
 // distance i + 1 from the map. A cell is filled where the target has a cell in
 // that column (top, bottom) or row (left, right). Labels sit in the corners.
-function drawBorder(ctx, map, size, colors, targets, hidden) {
+function drawBorder(ctx, map, size, targets, hidden) {
   const right = map.width;
   const bottom = map.height;
   ctx.font = `bold ${size}px sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   targets.forEach((target, i) => {
-    const cell = shownColors(target.id, hidden, colors);
+    const cell = shownColors(target.id, hidden);
     const [near, far] = [-1 - i, i];
     for (const x of target.columns) {
       drawCell(ctx, x, near, size, cell);
@@ -76,7 +85,7 @@ function drawBorder(ctx, map, size, colors, targets, hidden) {
       drawCell(ctx, near, y, size, cell);
       drawCell(ctx, right + far, y, size, cell);
     }
-    ctx.fillStyle = colors.grid;
+    ctx.fillStyle = EDGE_COLOR;
     for (const [x, y] of [[near, near], [right + far, near], [near, bottom + far], [right + far, bottom + far]]) {
       ctx.fillText(target.id === FINISH ? 'Z' : target.id, x * size + size / 2, y * size + size / 2 + 1);
     }
@@ -85,19 +94,15 @@ function drawBorder(ctx, map, size, colors, targets, hidden) {
   ctx.textBaseline = 'alphabetic';
 }
 
-function drawGrid(ctx, map, size, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 0; x <= map.width; x++) {
-    ctx.moveTo(x * size + 0.5, 0);
-    ctx.lineTo(x * size + 0.5, map.height * size);
+// The grid: every cell gets a 1 px edge right and bottom in its own edge colour.
+function drawGrid(ctx, map, size) {
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      ctx.fillStyle = cellEdge(map, x, y);
+      ctx.fillRect((x + 1) * size - 1, y * size, 1, size);
+      ctx.fillRect(x * size, (y + 1) * size - 1, size, 1);
+    }
   }
-  for (let y = 0; y <= map.height; y++) {
-    ctx.moveTo(0, y * size + 0.5);
-    ctx.lineTo(map.width * size, y * size + 0.5);
-  }
-  ctx.stroke();
 }
 
 const centre = (entry, size) => [entry.x * size + size / 2, entry.y * size + size / 2];
@@ -218,7 +223,7 @@ function drawPositions(ctx, map, players, size) {
 // canvas as fine as the screen, so it stays sharp at any browser zoom.
 // targets: from targetStatus(), drawn in the border; hidden ones are dull.
 export function drawGame(canvas, options) {
-  const { map, layers, plan, planResult, myColor, colors, cellSize, pixelRatio = 1, targets = [] } = options;
+  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [] } = options;
   const margin = targets.length;
   const hidden = new Set(targets.filter((t) => t.hidden).map((t) => t.id));
   const width = (map.width + 2 * margin) * cellSize;
@@ -230,9 +235,9 @@ export function drawGame(canvas, options) {
   const ctx = canvas.getContext('2d');
   ctx.scale(pixelRatio, pixelRatio);
   ctx.translate(margin * cellSize, margin * cellSize);
-  drawBorder(ctx, map, cellSize, colors, targets, hidden);
-  drawMap(ctx, map, cellSize, colors, hidden);
-  if (cellSize >= 3) drawGrid(ctx, map, cellSize, colors.grid);
+  drawBorder(ctx, map, cellSize, targets, hidden);
+  drawMap(ctx, map, cellSize, hidden);
+  if (cellSize >= 3) drawGrid(ctx, map, cellSize);
   const labels = [];
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull, labels);
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`, labels);

@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cssColorToHex, fieldColor } from '../src/colors.js';
+import { gameIdFromPath, pageColors, withColors } from '../src/pageData.js';
+import { bookmark } from '../scripts/build.mjs';
+import { parseMap } from '../src/map.js';
+import { cellColors, cellEdge } from '../src/render.js';
+
+test('page colours are read as the API writes them', () => {
+  assert.equal(cssColorToHex('rgb(153, 204, 254)'), '99ccfe');
+  assert.equal(cssColorToHex('#FFCCFF'), 'ffccff');
+  assert.equal(cssColorToHex('#fcf'), 'ffccff');
+  assert.equal(cssColorToHex('rgba(0, 0, 0, 0)'), null);
+  assert.equal(cssColorToHex(''), null);
+});
+
+test('game id from the page path', () => {
+  assert.equal(gameIdFromPath('/spiele/151379'), 151379);
+  assert.equal(gameIdFromPath('/spiele/151379/'), 151379);
+  assert.equal(gameIdFromPath('/spielliste'), null);
+});
+
+test('player colours come from the Farben cells of the player table', () => {
+  const row = (color, name) => ({ cells: [{ style: { backgroundColor: color } }, { textContent: `\n  ${name} ` }] });
+  const doc = { querySelectorAll: () => [row('rgb(153, 204, 254)', 'Yashem'), row('', 'Ben Mor')] };
+  const colors = pageColors(doc);
+  assert.deepEqual(colors, { Yashem: '99ccfe' });
+  const game = { players: [{ name: 'Yashem', color: '000000' }, { name: 'Ben Mor', color: '123456' }] };
+  assert.deepEqual(withColors(game, colors).players.map((p) => p.color), ['99ccfe', '123456']);
+});
+
+test('map colours are Karopapier\'s, per letter', () => {
+  const map = parseMap('XOYZ\nS1F.\nTQPO');
+  assert.deepEqual(cellColors(map, 0, 0), ['#00c800', '#00c800']);
+  assert.deepEqual(cellColors(map, 1, 0), ['#808080', '#808080']);
+  assert.deepEqual(cellColors(map, 2, 0), ['#e6e673', '#e6e673']);
+  assert.deepEqual(cellColors(map, 0, 1), ['#646464', '#c8c8c8']);
+  assert.deepEqual(cellColors(map, 3, 1), ['#404040', '#404040']);
+  assert.deepEqual(cellColors(map, 1, 2), [fieldColor('X'), fieldColor('X')]);
+  assert.equal(cellEdge(map, 0, 0), '#00b400');
+  assert.equal(cellEdge(map, 2, 0), '#c8c864');
+  assert.equal(cellEdge(map, 1, 0), '#646464');
+  assert.equal(cellEdge(map, 1, 1), '#646464');
+});
+
+test('the bookmark loads the script once, the pinned one checks the hash', () => {
+  const normal = bookmark('https://example.org/depp.js');
+  assert.match(normal, /^javascript:/);
+  assert.match(normal, /if\(window\.depp\)return window\.depp\.toggle\(\)/);
+  assert.match(normal, /depp\.js\?h='\+Math\.floor\(Date\.now\(\)\/36e5\)/);
+  const pinned = bookmark('https://example.org/depp-1.js', 'sha384-abc');
+  assert.match(pinned, /s\.integrity='sha384-abc';s\.crossOrigin='anonymous';/);
+  assert.doesNotMatch(pinned, /\?h=/);
+});

@@ -1,4 +1,4 @@
-// Per game: whose history is shown, and the layer order (manifest: ui, game settings).
+// Per game: whose history is shown, and the layer order (manifest: ui, game view).
 
 import { el } from './dom.js';
 import { getGameSettings, saveGameSettings } from '../storage.js';
@@ -14,16 +14,18 @@ export function layerSettings(gameId, players, myId) {
   return { order, full };
 }
 
-export function gameSettingsDialog({ gameId, players, myId, onChange }) {
-  const settings = layerSettings(gameId, players, myId);
+// The player list next to the map, always visible. Top of the list = top layer.
+export function layerList({ gameId, players, myId, onChange }) {
   const byId = Object.fromEntries(players.map((p) => [p.id, p]));
-  const list = el('ol', { className: 'layers' });
+  const list = el('ol', { className: 'layers', title: 'Oben in der Liste liegt oben auf der Karte.' });
+  let settings = layerSettings(gameId, players, myId);
+
   const save = () => {
     saveGameSettings(gameId, { ...(getGameSettings(gameId) || {}), ...settings });
     onChange();
     fill();
   };
-  // order is the drawing order (bottom first); the list shows the top layer first.
+  // order is the drawing order (bottom first).
   const move = (id, delta) => {
     const index = settings.order.indexOf(id);
     const target = index + delta;
@@ -31,9 +33,9 @@ export function gameSettingsDialog({ gameId, players, myId, onChange }) {
     [settings.order[index], settings.order[target]] = [settings.order[target], settings.order[index]];
     save();
   };
-  const row = (id) => {
+  const row = (id, position, count) => {
     const player = byId[id];
-    const checkbox = el('input', { type: 'checkbox', checked: settings.full[id], id: `full-${id}` });
+    const checkbox = el('input', { type: 'checkbox', checked: settings.full[id] });
     checkbox.addEventListener('change', () => {
       settings.full[id] = checkbox.checked;
       save();
@@ -42,24 +44,16 @@ export function gameSettingsDialog({ gameId, players, myId, onChange }) {
       'li',
       {},
       el('span', { className: 'swatch', style: { background: `#${player.color}` } }),
-      el('span', { className: 'player' }, player.name),
-      checkbox,
-      el('label', { for: `full-${id}` }, 'Verlauf anzeigen'),
-      el('button', { type: 'button', onclick: () => move(id, 1), title: 'Ebene nach oben' }, '▲'),
-      el('button', { type: 'button', onclick: () => move(id, -1), title: 'Ebene nach unten' }, '▼'),
+      el('label', { className: 'player' }, checkbox, ` ${player.name}`),
+      el('button', { type: 'button', onclick: () => move(id, 1), title: 'Ebene nach oben', disabled: position === 0 }, '▲'),
+      el('button', { type: 'button', onclick: () => move(id, -1), title: 'Ebene nach unten', disabled: position === count - 1 }, '▼'),
     );
   };
-  const fill = () => list.replaceChildren(...[...settings.order].reverse().map(row));
+  const fill = () => {
+    settings = layerSettings(gameId, players, myId);
+    const top = [...settings.order].reverse();
+    list.replaceChildren(...top.map((id, i) => row(id, i, top.length)));
+  };
   fill();
-
-  const dialog = el(
-    'dialog',
-    { className: 'game-settings' },
-    el('h2', {}, 'Spieleinstellungen'),
-    el('p', { className: 'hint' }, 'Reihenfolge der Ebenen: oben in der Liste liegt oben auf der Karte.'),
-    list,
-    el('form', { method: 'dialog' }, el('button', {}, 'Schließen')),
-  );
-  dialog.addEventListener('close', () => dialog.remove());
-  return dialog;
+  return el('div', { className: 'layer-box' }, el('span', { className: 'layer-head' }, 'Verlauf:'), list);
 }

@@ -5,10 +5,7 @@ const PREFIX = 'depp.';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const memory = new Map();
 
-export const DEFAULT_SETTINGS = {
-  gameLimit: 25,
-  colors: { wall: '#00ff00', floor: '#bbbbbb', grid: '#999999', check: '#00a000', dark: '#5e5e5e' },
-};
+export const DEFAULT_SETTINGS = { gameLimit: 25 };
 
 function backend() {
   try {
@@ -57,13 +54,14 @@ export const setUser = (user) => write('user', user);
 
 export function getSettings() {
   const saved = read('settings') || {};
-  return {
-    gameLimit: saved.gameLimit || DEFAULT_SETTINGS.gameLimit,
-    colors: { ...DEFAULT_SETTINGS.colors, ...(saved.colors || {}) },
-  };
+  return { gameLimit: saved.gameLimit || DEFAULT_SETTINGS.gameLimit };
 }
 
 export const saveSettings = (settings) => write('settings', settings);
+// Bookmarklet: the D.E.P.P. switch on the game page is on.
+export const isActive = () => read('active') === true;
+export const setActive = (on) => write('active', on);
+
 export const getGameSettings = (gameId) => read(`game.${gameId}`);
 export const saveGameSettings = (gameId, settings) => write(`game.${gameId}`, settings);
 

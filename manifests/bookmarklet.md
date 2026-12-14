@@ -1,6 +1,7 @@
 # bookmarklet
 
-The way the D.E.P.P. gets to everyone (planned, 2026-12-14). A small bookmark
+The way the D.E.P.P. gets to everyone (built 2026-12-14, `src/bookmarklet.js`,
+page reading in `src/pageData.js`). A small bookmark
 loads the D.E.P.P. from GitHub Pages into the karopapier.de page. No extension,
 no key, no server of our own, no install beyond dragging a bookmark.
 
@@ -79,7 +80,8 @@ One element `#depp-root` in place of `.map-viewport`, with a **shadow root**,
 so the page's CSS does not reach in and ours does not leak out. It contains,
 from today's game view ([ui](ui.md), [render](render.md)):
 
-- the check message,
+- the check message, with two links after the title line: `Aktualisieren`
+  (loads the game again and checks anew) and `Vergiss den D.E.P.P.`,
 - the checkboxes for checkpoints and finish ([targets](targets.md)),
 - the map with the checkpoint borders. Tile size fixed as today, scaled only by
   browser zoom; `Feldgröße` and `Rahmen` of the page are ignored,
@@ -88,8 +90,8 @@ from today's game view ([ui](ui.md), [render](render.md)):
   last), ▲ ▼ for the layer order. Built like the checkpoint boxes inside the
   D.E.P.P. view, not as a column in the page's player table: that table is
   built, sorted and rebuilt by the page's script, our own list is not.
-  Today this sits behind the game-settings button; it moves into the view
-  (in the standalone UI too).
+  It sits above the map in one wrapping row, like the checkpoint boxes, so it
+  stays visible on wide maps (the standalone UI has the same list).
 
 **Colours:**
 
@@ -101,10 +103,9 @@ from today's game view ([ui](ui.md), [render](render.md)):
   Note: Karopapier's map colours are not in its CSS: the map is a server
   image (`/map/{id}.png?size=…&border=…`) and the checkpoints are images
   (`/images/mapfields/N.png`, see `references/css/`). So the colours are fixed
-  values measured from those images (as the checkpoint colours already are,
-  from `maps/12138.png`), the same in the bookmarklet and in the standalone UI.
-  Wall and floor are checked against a `/map/` image with border before
-  building; the grid colour comes from the `border=1` image.
+  values measured from those images (`references/maps/`, table in
+  [map](map.md)), the same in the bookmarklet and in the standalone UI,
+  grid included.
 
 ### What is not needed on the page
 
@@ -113,7 +114,7 @@ from today's game view ([ui](ui.md), [render](render.md)):
 | Login with key, logout dialog, key storage | gone: the login cookie is enough; `checkUser` gives the own id |
 | Proxy transport | same-origin transport |
 | Game list | not needed: one game per page |
-| Settings | only `Vergiss den D.E.P.P.`, a small link in the view (see below) |
+| Settings | none; only the links `Aktualisieren` and `Vergiss den D.E.P.P.` in the view |
 | 24 h cache | yes, in `localStorage` of karopapier.de, every key prefixed `depp.` |
 
 - Not logged in (`401`): the view says `Melde dich bei Karopapier an, dann klick nochmal auf den D.E.P.P.`
@@ -168,6 +169,17 @@ Its status line in `#statusinfo` moves into the bookmarklet script.
 `dist/pages/depp.js` (+ `depp-<version>.js`) and `dist/pages/index.html` with
 the bookmark addresses and the integrity hash filled in. Publishing to GitHub
 Pages is Ben's step (push).
+
+## Trying it locally
+
+`node scripts/mock-server.mjs` (launch config `depp-mock`) serves the saved game
+page `references/spiele/151379` at `/spiele/{id}` for any fixture game and
+`dist/pages/` at `/pages/`. Build with
+`DEPP_PAGES_URL=http://localhost:8053/pages/ npm run build`, open e.g.
+`http://localhost:8053/spiele/151388` and run the bookmark from
+`/pages/index.html`. The saved page has none of Karopapier's own scripts and
+styles, so it looks plain; the player names there are not those of the
+fixture game, so the API colours are used.
 
 ## Not here
 

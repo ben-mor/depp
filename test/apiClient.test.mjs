@@ -83,12 +83,9 @@ test('cache entries expire after 24 hours', () => {
   assert.equal(cacheGet('x', now + 25 * 60 * 60 * 1000), null);
 });
 
-test('settings default to 25 games and Ben\'s colours', () => {
+test('settings default to 25 games', () => {
   clearAll();
   assert.equal(getSettings().gameLimit, 25);
-  assert.equal(getSettings().colors.wall, '#00ff00');
-  saveSettings({ gameLimit: 50, colors: { wall: '#123456' } });
+  saveSettings({ gameLimit: 50 });
   assert.equal(getSettings().gameLimit, 50);
-  assert.equal(getSettings().colors.wall, '#123456');
-  assert.equal(getSettings().colors.floor, '#bbbbbb');
 });

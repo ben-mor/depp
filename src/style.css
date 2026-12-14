@@ -3,8 +3,6 @@
 
 :root {
   color-scheme: light dark;
-  --check: #00a000;
-  --error: #ff0000;
 }
 
 [hidden] {
@@ -47,24 +45,6 @@ footer {
   opacity: 0.7;
 }
 
-.hint {
-  opacity: 0.8;
-}
-
-.error,
-.status-error {
-  color: var(--error);
-}
-
-.status-valid .check {
-  color: var(--check);
-  font-weight: bold;
-}
-
-.status {
-  font-weight: bold;
-}
-
 .login {
   display: grid;
   gap: 0.5rem;
@@ -102,16 +82,7 @@ button.link {
   text-decoration: underline;
 }
 
-.map-area {
-  width: max-content;
-}
-
-.map-area canvas {
-  display: block;
-}
-
-.settings .row,
-.layers li {
+.settings .row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -122,48 +93,7 @@ button.link {
   min-width: 14rem;
 }
 
-.swatch {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid;
-}
-
-.layers .player {
-  min-width: 10rem;
-}
-
 .warning {
   color: var(--error);
 }
 
-.targets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.2rem;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 0.6rem;
-}
-
-.target label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.target-passed .target-state {
-  opacity: 0.6;
-}
-
-.target-planned .target-state {
-  color: var(--check);
-  font-weight: bold;
-}
-
-.target-missing .target-state {
-  color: var(--error);
-  font-weight: bold;
-}

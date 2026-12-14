@@ -1,6 +1,9 @@
-# Builds and publishes the userscript when a version tag (v1.2.3) is pushed.
-# The file then is available at
-# https://github.com/ben-mor/depp/releases/latest/download/depp.user.js
+# Publishes the bookmarklet when a version tag (v1.2.3) is pushed
+# (manifest: bookmarklet, build):
+# - a GitHub release with depp-<version>.js (the pinned file, kept for good),
+# - GitHub Pages with the install page, depp.js and every depp-<version>.js
+#   released so far, so old pinned bookmarks keep working.
+# Needs Pages enabled in the repository settings with source "GitHub Actions".
 
 name: Release
 
@@ -11,10 +14,19 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -38,4 +50,22 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/depp.user.js --title "D.E.P.P. $GITHUB_REF_NAME" --generate-notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/pages/depp-$VERSION.js" --title "D.E.P.P. $GITHUB_REF_NAME" --generate-notes
+
+      - name: Add the pinned files of earlier releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tag in $(gh release list --limit 1000 --json tagName -q '.[].tagName'); do
+            gh release download "$tag" --pattern 'depp-*.js' --dir dist/pages --skip-existing || true
+          done
+          ls dist/pages
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/pages
+      - id: deploy
+        uses: actions/deploy-pages@v4

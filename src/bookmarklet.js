@@ -1,0 +1,237 @@
+// Loaded by the bookmark into a karopapier.de page (manifest: bookmarklet).
+// Adds the "D.E.P.P." switch to the draw settings of a game page; while it is
+// on, the D.E.P.P. game view replaces the page's map. The check result always
+// goes into the page's status line.
+
+import { createClient } from './api/client.js';
+import { sameOriginTransport } from './api/transports.js';
+import { checkGame } from './game.js';
+import { loadGame } from './data.js';
+import * as storage from './storage.js';
+import { el } from './ui/dom.js';
+import { gameView } from './ui/gameView.js';
+import { CHECK_COLOR } from './colors.js';
+import { gameIdFromPath, pageColors, withColors } from './pageData.js';
+import viewCss from './view.css';
+
+const STATUS_CLASS = 'depp-status';
+const STATUS_COLORS = { valid: CHECK_COLOR, error: '#ff0000' };
+const PAGE_CSS = `
+.depp-hidden { display: none !important; }
+.depp-disabled { opacity: 0.4 !important; pointer-events: none !important; }
+.depp-note { position: fixed; right: 1rem; bottom: 1rem; z-index: 2147483647; padding: 0.6rem 0.9rem;
+  background: #fff; color: #000; border: 1px solid #339; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); }
+`;
+const SHADOW_CSS = `${viewCss}
+:host { display: block; margin: 0.5rem 0; }
+h2 { margin: 0.2rem 0; font-size: 1.1rem; }
+p { margin: 0.3rem 0; }
+button.link { background: none; border: none; padding: 0; margin-left: 0.8rem; font: inherit; cursor: pointer; text-decoration: underline; color: inherit; }
+`;
+
+// Page elements the switch hides or disables (references/spiele/151379).
+const HIDE = ['.map-viewport', '.testmode-container', '.js-wiedad'];
+const DISABLE_INPUTS = ['.js-size', '.js-border', '.js-faulpelz', '.js-wiedad-box'];
+const DISABLE_SPANS = ['.drawlimit'];
+
+const client = createClient({ transport: sameOriginTransport });
+
+function start() {
+  let current = null; // { gameId, state: 'loading' | 'ready' | 'error', game, user, result, error }
+  let host = null;
+  let shadow = null;
+  let shownKey = null; // what the view shows now, to rebuild only on change
+  let redraw = null;
+
+  document.head.append(el('style', { id: 'depp-page-style' }, PAGE_CSS));
+
+  function note(text) {
+    const box = el('div', { className: 'depp-note', role: 'status' }, text);
+    document.body.append(box);
+    setTimeout(() => box.remove(), 4000);
+  }
+
+  async function load(gameId) {
+    current = { gameId, state: 'loading' };
+    shownKey = null;
+    try {
+      const [user, game] = await Promise.all([client.checkUser(), loadGame(client, gameId)]);
+      if (current.gameId !== gameId) return;
+      current = { gameId, state: 'ready', user, game, result: checkGame(game, user.id) };
+    } catch (failure) {
+      if (current.gameId !== gameId) return;
+      current = { gameId, state: 'error', error: failure };
+    }
+    shownKey = null;
+    update();
+  }
+
+  // --- status line in #statusinfo, also while the switch is off ---
+  function renderStatus() {
+    const status = document.getElementById('statusinfo');
+    const result = current && current.state === 'ready' ? current.result : null;
+    if (!status) return;
+    let div = status.querySelector(`.${STATUS_CLASS}`);
+    if (!result) {
+      if (div) div.remove();
+      return;
+    }
+    const kind = result.valid ? 'valid' : result.valid === false ? 'error' : 'dark';
+    if (div && div.textContent === result.message && div.classList.contains(`depp-${kind}`)) return;
+    if (!div) {
+      div = document.createElement('div');
+      status.append(div);
+    }
+    div.className = `${STATUS_CLASS} depp-${kind}`;
+    div.style.color = STATUS_COLORS[kind] || '';
+    div.textContent = result.message;
+  }
+
+  // --- the switch ---
+  function ensureSwitch() {
+    const box = document.querySelector('.drawsettings-container > div');
+    if (!box) return;
+    let input = box.querySelector('.js-depp-box');
+    if (!input) {
+      input = el('input', { type: 'checkbox', className: 'js-depp-box' });
+      input.addEventListener('change', () => {
+        storage.setActive(input.checked);
+        update();
+      });
+      const item = el(
+        'span',
+        { className: 'depp-switch' },
+        '| ',
+        el('label', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P. ', input),
+        '\n',
+      );
+      box.insertBefore(item, box.querySelector('.draw-wiedad'));
+    }
+    input.checked = storage.isActive();
+  }
+
+  // --- hiding and disabling the page's own map controls ---
+  function applyPage(on) {
+    const all = (selectors) => selectors.flatMap((s) => [...document.querySelectorAll(s)]);
+    if (!on) {
+      document.querySelectorAll('.depp-hidden').forEach((node) => node.classList.remove('depp-hidden'));
+      document.querySelectorAll('.depp-disabled').forEach((node) => {
+        node.classList.remove('depp-disabled');
+        node.removeAttribute('aria-disabled');
+      });
+      document.querySelectorAll('[data-depp-disabled]').forEach((node) => {
+        node.disabled = false;
+        delete node.dataset.deppDisabled;
+      });
+      return;
+    }
+    const brs = all(['.drawsettings-container']).map((n) => n.previousElementSibling).filter((n) => n && n.tagName === 'BR');
+    for (const node of [...all(HIDE), ...brs]) node.classList.add('depp-hidden');
+    for (const node of all(DISABLE_SPANS)) {
+      node.classList.add('depp-disabled');
+      node.setAttribute('aria-disabled', 'true');
+    }
+    for (const node of all(DISABLE_INPUTS)) {
+      if (node.disabled || node.dataset.deppDisabled) continue;
+      node.disabled = true;
+      node.dataset.deppDisabled = '1';
+    }
+  }
+
+  // --- the D.E.P.P. view in place of the map ---
+  function placeHost() {
+    const viewport = document.querySelector('.map-viewport');
+    if (!viewport) return false;
+    if (!host) {
+      host = el('div', { id: 'depp-root' });
+      shadow = host.attachShadow({ mode: 'open' });
+    }
+    if (host.nextElementSibling !== viewport) viewport.parentNode.insertBefore(host, viewport);
+    return true;
+  }
+
+  function links() {
+    return [
+      el('button', { type: 'button', className: 'link', onclick: () => current && load(current.gameId) }, 'Aktualisieren'),
+      el('button', { type: 'button', className: 'link', onclick: forget, title: 'Löscht alles, was der D.E.P.P. hier gespeichert hat, und lädt die Seite neu.' }, 'Vergiss den D.E.P.P.'),
+    ];
+  }
+
+  function renderView() {
+    const colors = pageColors(document);
+    const key = current ? `${current.gameId}|${current.state}|${JSON.stringify(colors)}` : 'none';
+    if (key === shownKey) return;
+    shownKey = key;
+    redraw = null;
+    const content = el('div', { className: 'depp' });
+    shadow.replaceChildren(el('style', {}, SHADOW_CSS), content);
+    if (!current || current.state === 'loading') {
+      content.append(el('p', { className: 'hint' }, 'Der D.E.P.P. lädt das Spiel …'));
+      return;
+    }
+    if (current.state === 'error') {
+      const text = current.error.status === 401
+        ? 'Melde dich bei Karopapier an, dann klick nochmal auf den D.E.P.P.'
+        : current.error.message;
+      content.append(el('p', { className: 'error', role: 'alert' }, text, links()));
+      return;
+    }
+    const { view, draw } = gameView({ game: withColors(current.game, colors), myId: current.user.id, extra: links() });
+    content.append(view);
+    redraw = draw;
+    draw();
+  }
+
+  function forget() {
+    storage.clearAll();
+    location.reload();
+  }
+
+  let busy = false;
+  function update() {
+    if (busy) return;
+    busy = true;
+    try {
+      const gameId = gameIdFromPath(location.pathname);
+      if (!gameId) return;
+      if (!current || current.gameId !== gameId) load(gameId);
+      ensureSwitch();
+      renderStatus();
+      const on = storage.isActive();
+      applyPage(on);
+      if (on && placeHost()) renderView();
+      else if (!on && host) {
+        host.remove();
+        shownKey = null;
+        redraw = null;
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+
+  window.depp = {
+    toggle() {
+      if (!gameIdFromPath(location.pathname)) return note('Öffne ein Spiel, dann prüft der D.E.P.P. deine Planung.');
+      storage.setActive(!storage.isActive());
+      update();
+    },
+  };
+
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', () => redraw && redraw());
+  if (!gameIdFromPath(location.pathname)) note('Öffne ein Spiel, dann prüft der D.E.P.P. deine Planung.');
+  update();
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.depp) start();
