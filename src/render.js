@@ -35,17 +35,20 @@ export function dullColors(id) {
 const shownColors = (id, hidden) => (hidden.has(id) ? dullColors(id) : targetColors(id));
 
 // Fill colours of one cell: Karopapier's colour of its letter (manifest: map).
-export function cellColors(map, x, y, hidden = new Set()) {
+// simple: "Vereinfachte Kartendarstellung", every wall is drawn like X.
+export function cellColors(map, x, y, hidden = new Set(), simple = false) {
   const target = targetAt(map, x, y);
   if (target) return shownColors(target, hidden);
   const field = fieldAt(map, x, y);
   if (field === 'start') return START_COLORS;
+  if (simple && field === 'wall') return [fieldColor('X'), fieldColor('X')];
   const plain = field === 'dark' ? DARK_COLOR : fieldColor(charAt(map, x, y));
   return [plain, plain];
 }
 
 // Colour of the 1 px edge on the right and bottom of a cell, as in the server image.
-export function cellEdge(map, x, y) {
+export function cellEdge(map, x, y, simple = false) {
+  if (simple && fieldAt(map, x, y) === 'wall') return edgeColor('X');
   return ['wall', 'floor'].includes(fieldAt(map, x, y)) ? edgeColor(charAt(map, x, y)) : EDGE_COLOR;
 }
 
@@ -59,9 +62,9 @@ function drawCell(ctx, x, y, size, [a, b]) {
   ctx.fillRect(x * size, y * size + half, half, half);
 }
 
-function drawMap(ctx, map, size, hidden) {
+function drawMap(ctx, map, size, hidden, simple) {
   for (let y = 0; y < map.height; y++) {
-    for (let x = 0; x < map.width; x++) drawCell(ctx, x, y, size, cellColors(map, x, y, hidden));
+    for (let x = 0; x < map.width; x++) drawCell(ctx, x, y, size, cellColors(map, x, y, hidden, simple));
   }
 }
 
@@ -95,10 +98,10 @@ function drawBorder(ctx, map, size, targets, hidden) {
 }
 
 // The grid: every cell gets a 1 px edge right and bottom in its own edge colour.
-function drawGrid(ctx, map, size) {
+function drawGrid(ctx, map, size, simple) {
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
-      ctx.fillStyle = cellEdge(map, x, y);
+      ctx.fillStyle = cellEdge(map, x, y, simple);
       ctx.fillRect((x + 1) * size - 1, y * size, 1, size);
       ctx.fillRect(x * size, (y + 1) * size - 1, size, 1);
     }
@@ -231,8 +234,9 @@ function drawPositions(ctx, map, players, size) {
 // cellSize is in CSS pixels. pixelRatio (window.devicePixelRatio) makes the
 // canvas as fine as the screen, so it stays sharp at any browser zoom.
 // targets: from targetStatus(), drawn in the border; hidden ones are dull.
+// simpleMap: all walls green (setting "Vereinfachte Kartendarstellung").
 export function drawGame(canvas, options) {
-  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [] } = options;
+  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false } = options;
   const margin = targets.length;
   const hidden = new Set(targets.filter((t) => t.hidden).map((t) => t.id));
   const width = (map.width + 2 * margin) * cellSize;
@@ -245,8 +249,8 @@ export function drawGame(canvas, options) {
   ctx.scale(pixelRatio, pixelRatio);
   ctx.translate(margin * cellSize, margin * cellSize);
   drawBorder(ctx, map, cellSize, targets, hidden);
-  drawMap(ctx, map, cellSize, hidden);
-  if (cellSize >= 3) drawGrid(ctx, map, cellSize);
+  drawMap(ctx, map, cellSize, hidden, simpleMap);
+  if (cellSize >= 3) drawGrid(ctx, map, cellSize, simpleMap);
   const labels = [];
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull, labels);
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`, labels);

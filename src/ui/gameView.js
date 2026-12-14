@@ -6,7 +6,7 @@ import { analyzeGame, findPlayer } from '../game.js';
 import { applyRepair, repairTexts } from '../planRepair.js';
 import { drawGame, targetColors, dullColors } from '../render.js';
 import { targetStatus, FINISH } from '../targets.js';
-import { getGameSettings, saveGameSettings } from '../storage.js';
+import { getGameSettings, saveGameSettings, getSettings } from '../storage.js';
 import { layerSettings, layerList } from './gameSettings.js';
 
 function statusLine(result) {
@@ -114,6 +114,7 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
       myColor: me ? me.color : '000000',
       cellSize: tileSize(),
       pixelRatio: window.devicePixelRatio || 1,
+      simpleMap: getSettings().simpleMap,
     });
   };
 

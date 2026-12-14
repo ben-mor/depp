@@ -80,8 +80,10 @@ One element `#depp-root` in place of `.map-viewport`, with a **shadow root**,
 so the page's CSS does not reach in and ours does not leak out. It contains,
 from today's game view ([ui](ui.md), [render](render.md)):
 
-- the check message, with two links after the title line: `Aktualisieren`
-  (loads the game again and checks anew) and `Vergiss den D.E.P.P.`,
+- the check message, with links after the title line: `Aktualisieren`
+  (loads the game again and checks anew), the checkbox
+  `Vereinfachte Kartendarstellung` (all walls green, kept in `depp.settings`
+  until changed; Ben, 2026-12-14) and `Vergiss den D.E.P.P.`,
 - the plan-repair hints and button, if the app's bug hit this plan
   ([plan-repair](plan-repair.md)); writes only on the click,
 - the checkboxes for checkpoints and finish ([targets](targets.md)),
@@ -116,7 +118,7 @@ from today's game view ([ui](ui.md), [render](render.md)):
 | Login with key, logout dialog, key storage | gone: the login cookie is enough; `checkUser` gives the own id |
 | Proxy transport | same-origin transport |
 | Game list | not needed: one game per page |
-| Settings | none; only the links `Aktualisieren` and `Vergiss den D.E.P.P.` in the view |
+| Settings | none; only `Aktualisieren`, `Vereinfachte Kartendarstellung` and `Vergiss den D.E.P.P.` in the view |
 | 24 h cache | yes, in `localStorage` of karopapier.de, every key prefixed `depp.` |
 
 - Not logged in (`401`): the view says `Melde dich bei Karopapier an, dann klick nochmal auf den D.E.P.P.`

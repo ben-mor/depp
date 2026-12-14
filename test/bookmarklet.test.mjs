@@ -43,6 +43,20 @@ test('map colours are Karopapier\'s, per letter', () => {
   assert.equal(cellEdge(map, 1, 1), '#646464');
 });
 
+test('simplified map: every wall is green, the rest stays', () => {
+  const map = parseMap('XOYZ\nS1F.\nTQPO\nLNVW');
+  const green = ['#00c800', '#00c800'];
+  for (const [x, y] of [[0, 0], [2, 0], [3, 0], [0, 2], [1, 2], [2, 2], [0, 3], [1, 3], [2, 3], [3, 3]]) {
+    assert.deepEqual(cellColors(map, x, y, new Set(), true), green, `${x},${y}`);
+    assert.equal(cellEdge(map, x, y, true), '#00b400', `${x},${y}`);
+  }
+  assert.deepEqual(cellColors(map, 1, 0, new Set(), true), ['#808080', '#808080']);
+  assert.deepEqual(cellColors(map, 0, 1, new Set(), true), ['#646464', '#c8c8c8']);
+  assert.deepEqual(cellColors(map, 3, 1, new Set(), true), ['#404040', '#404040']);
+  assert.notDeepEqual(cellColors(map, 1, 1, new Set(), true), green);
+  assert.equal(cellEdge(map, 1, 0, true), '#646464');
+});
+
 test('the bookmark loads the script once, the pinned one checks the hash', () => {
   const normal = bookmark('https://example.org/depp.js');
   assert.match(normal, /^javascript:/);

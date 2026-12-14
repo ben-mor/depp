@@ -89,3 +89,11 @@ test('settings default to 25 games', () => {
   saveSettings({ gameLimit: 50 });
   assert.equal(getSettings().gameLimit, 50);
 });
+
+test('the simplified map is off until switched on, and stays on', () => {
+  clearAll();
+  assert.equal(getSettings().simpleMap, false);
+  saveSettings({ ...getSettings(), simpleMap: true });
+  assert.equal(getSettings().simpleMap, true);
+  assert.equal(getSettings().gameLimit, 25);
+});

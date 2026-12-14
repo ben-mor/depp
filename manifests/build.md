@@ -31,6 +31,8 @@ and the install page.
 release with `depp-<version>.js`, then GitHub Pages with `dist/pages/` plus the
 `depp-*.js` of all earlier releases, so old pinned bookmarks keep working.
 Also startable by hand from `main` (`workflow_dispatch`) to deploy Pages again.
+The `github-pages` environment allows deploys from `main` and from `v*` tags
+(tag rule added 2026-12-14; without it a tag release cannot deploy).
 A released `depp-<version>.js` never changes: if the release already has it,
 the new build must be byte-identical, otherwise the workflow stops (raise the
 version).

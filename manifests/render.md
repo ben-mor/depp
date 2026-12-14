@@ -6,7 +6,7 @@ Used by the standalone UI and the bookmarklet's game view.
 ## Layers (bottom to top)
 
 0. **Border**: one row / column per checkpoint and finish on each side, see [targets](targets.md).
-1. **Map**: one square per cell, Karopapier's colour of its letter, see [map](map.md). Dull checkpoints / finish: see [targets](targets.md) (floor `#808080` with 10 % of their colours).
+1. **Map**: one square per cell, Karopapier's colour of its letter, see [map](map.md). Dull checkpoints / finish: see [targets](targets.md) (floor `#808080` with 10 % of their colours). `simpleMap` ("Vereinfachte Kartendarstellung"): every wall cell (all letters that are walls, see [map](map.md)) in the colours of `X`, fill and edge.
 2. **Grid**: a 1 px edge right and bottom of every cell in the cell's edge colour (see [map](map.md)), as in the server image.
 3. **Player lines**: one layer per player, order from the game settings.
    - Past moves: solid line in the player's colour, a dot on every position.
@@ -41,6 +41,6 @@ sharp at any zoom. Redrawn on window resize (browser zoom triggers it too).
 
 ## Functions
 
-- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets })`
+- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets, simpleMap })`
 
 Called again after every change. No animation.

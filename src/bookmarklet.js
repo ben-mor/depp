@@ -26,6 +26,7 @@ const SHADOW_CSS = `${viewCss}
 :host { display: block; margin: 0.5rem 0; }
 h2 { margin: 0.2rem 0; font-size: 1.1rem; }
 p { margin: 0.3rem 0; }
+label.link-box { margin-left: 0.8rem; cursor: pointer; }
 button.link { background: none; border: none; padding: 0; margin-left: 0.8rem; font: inherit; cursor: pointer; text-decoration: underline; color: inherit; }
 `;
 
@@ -153,8 +154,19 @@ function start() {
   function links() {
     return [
       el('button', { type: 'button', className: 'link', onclick: () => current && load(current.gameId) }, 'Aktualisieren'),
+      simpleMapBox(),
       el('button', { type: 'button', className: 'link', onclick: forget, title: 'Löscht alles, was der D.E.P.P. hier gespeichert hat, und lädt die Seite neu.' }, 'Vergiss den D.E.P.P.'),
     ];
+  }
+
+  // "Vereinfachte Kartendarstellung": all walls green; kept until changed.
+  function simpleMapBox() {
+    const box = el('input', { type: 'checkbox', checked: storage.getSettings().simpleMap });
+    box.addEventListener('change', () => {
+      storage.saveSettings({ ...storage.getSettings(), simpleMap: box.checked });
+      if (redraw) redraw();
+    });
+    return el('label', { className: 'link-box', title: 'Zeigt alle Wände grün.' }, box, ' Vereinfachte Kartendarstellung');
   }
 
   function renderView() {

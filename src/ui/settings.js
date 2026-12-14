@@ -15,6 +15,13 @@ export function settingsScreen() {
     note.textContent = 'Gespeichert.';
   });
 
+  const simple = el('input', { type: 'checkbox', id: 'simple', checked: settings.simpleMap });
+  simple.addEventListener('change', () => {
+    settings.simpleMap = simple.checked;
+    saveSettings(settings);
+    note.textContent = 'Gespeichert.';
+  });
+
   const emptyCache = () => {
     clearCache();
     note.textContent = 'Cache geleert.';
@@ -26,6 +33,7 @@ export function settingsScreen() {
     el('h2', {}, 'Einstellungen'),
     el('p', { className: 'hint' }, 'Nur Einstellungen des D.E.P.P., nicht die von Karopapier.'),
     el('div', { className: 'row' }, el('label', { for: 'limit' }, 'Anzahl Spiele in der Liste'), limit),
+    el('div', { className: 'row' }, el('label', { for: 'simple', title: 'Zeigt alle Wände grün.' }, 'Vereinfachte Kartendarstellung'), simple),
     el('div', { className: 'row' }, el('button', { type: 'button', onclick: emptyCache }, 'Cache leeren')),
     note,
   );

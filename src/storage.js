@@ -5,7 +5,7 @@ const PREFIX = 'depp.';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const memory = new Map();
 
-export const DEFAULT_SETTINGS = { gameLimit: 25 };
+export const DEFAULT_SETTINGS = { gameLimit: 25, simpleMap: false };
 
 function backend() {
   try {
@@ -54,7 +54,7 @@ export const setUser = (user) => write('user', user);
 
 export function getSettings() {
   const saved = read('settings') || {};
-  return { gameLimit: saved.gameLimit || DEFAULT_SETTINGS.gameLimit };
+  return { gameLimit: saved.gameLimit || DEFAULT_SETTINGS.gameLimit, simpleMap: saved.simpleMap === true };
 }
 
 export const saveSettings = (settings) => write('settings', settings);

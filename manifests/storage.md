@@ -10,7 +10,7 @@ prefixed with `depp.`. Phase 1 on its own origin (localhost), the bookmarklet on
 | `depp.key` | API key (phase 1 only) | until logout |
 | `depp.active` | the `D.E.P.P.` switch on the game page is on (bookmarklet) | until `Vergiss den D.E.P.P.` |
 | `depp.user` | `{ id, login }` from `user/check` | until logout |
-| `depp.settings` | number of games in the list (default 25), see [ui](ui.md) | until logout |
+| `depp.settings` | number of games in the list (default 25) and `simpleMap` (default off), see [ui](ui.md) | until logout |
 | `depp.game.{id}` | game view settings: visible lines, layer order, dull / bright checkpoints ([targets](targets.md)) | until logout |
 | `depp.cache.map.{gameId}` | `{ savedAt, data: { night, code } }` map code of a day map | 24 h |
 
