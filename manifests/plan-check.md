@@ -36,6 +36,10 @@ The Karopapier planner always stores the first entry with vector `(0, 0)`.
   5 moves back) and `151045-b` (starts at the current position).
 
 All fixture plans and their expected results: [`test/fixtures/README.md`](../test/fixtures/README.md).
+- Pending crash: if no legal move is left at the current position, the next
+  turn is a crash the server has not recorded yet. A plan whose step 1 is that
+  crash's reset point starts there with vector `(0, 0)`; this wins over the
+  history lookup. Seen in `151388-a` (at 41,19 with 4,0, plan starts at 33,18).
 - Neither: error for step 1, vector `0,0`.
 
 Anchor rule confirmed by Ben.

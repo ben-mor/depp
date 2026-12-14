@@ -48,9 +48,17 @@ export function dropPlayed(history, plan) {
 }
 
 // Finds where step 1 sits in the real history. Returns the history up to there, or null.
-function anchorHistory(map, history, first) {
+// Pending crash: no legal move is left at the current position, so the next
+// turn is a crash the server has not recorded yet. A plan that starts at its
+// reset point starts there with vector (0, 0) (151388-a).
+function anchorHistory(map, history, first, zzz) {
   if (history.length === 0) {
     return fieldAt(map, first.x, first.y) === 'start' ? [{ ...first, xv: 0, yv: 0 }] : null;
+  }
+  const current = history[history.length - 1];
+  if (crashState(map, current, vectorOf(current)) === 'crash') {
+    const point = resetPoint(history, zzz);
+    if (samePlace(point, first)) return [...history, { x: point.x, y: point.y, xv: 0, yv: 0, crash: 1 }];
   }
   for (let i = history.length - 1; i >= 0; i--) {
     if (samePlace(history[i], first)) return history.slice(0, i + 1);
@@ -109,7 +117,7 @@ function checkRestart(map, step, walked, zzz, entry) {
 export function checkPlan({ map, zzz, history, plan: saved }) {
   if (!saved || saved.length === 0) return result('none', null, messages.none());
   const plan = dropPlayed(history, saved);
-  const anchored = anchorHistory(map, history, plan[0]);
+  const anchored = anchorHistory(map, history, plan[0], zzz);
   if (!anchored) return fail.vector(1, plan[0]);
   const walked = [...anchored];
   for (let step = 2; step <= plan.length; step++) {

@@ -28,6 +28,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 151724 | yes | ZZZ 10, Ben | plans 151724-a/b: same plan, a saved before the last 10 moves |
 | 151588 | yes | ZZZ 29, Ben | plans 151588-a/b: crash at step 30 back to the start field; b as first saved, a re-saved (restart entry dropped) |
 | 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
+| 151388 | yes | ZZZ 2, Ben | plan 151388-a starts at the reset point of a crash not recorded yet |
 | 152393 | yes | test game, map 2, ZZZ 2, Ben | app bug "respawn point eaten", plans 152393-a/b/c with snapshots (planned repair: manifest in the stash "plan-repair manifests") |
 | 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
 | 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
@@ -72,6 +73,7 @@ checked against `games/<game>.json`.
 | `151588-a.json` | saved twice: the restart on start field 140,53 is gone, step 31 is 139,54 with vector `(0, 0)` | valid |
 | `151588-b.json` | the same plan, first save, end shortened: step 31 is the restart 140,53 `(0, 0)`, step 32 is 139,54 with -1,1 | valid |
 | `152362-a.json` | two crashes, both restart correctly (17,4 and 21,3) | valid |
+| `151388-a.json` | at 41,19 with 4,0 no move is left; the plan starts at the reset point 33,18 with -1,1 | valid |
 | `152393-a.json` | crash at step 16, restart 20,3, then 21,3 … 25,3 `(1,0)` exactly like history 8–12, then 26,4 28,5 31,5 | valid (at risk: the next save eats the restart) |
 | `152393-b.json` | a after the next save: restart and stretch gone, step 17 is 25,3 `(0,0)`, then 26,4 28,5 | step 17: crash at step 16, reset point 20,3 (repaired later: valid) |
 | `152393-c.json` | like b, ends at 26,4 | same as b |

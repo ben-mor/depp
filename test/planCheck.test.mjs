@@ -80,6 +80,10 @@ test('fixture plans give the expected results', () => {
     assert.deepEqual(result.resetPoint, { x: 20, y: 3 });
   }
 
+  // No legal move left at 41,19: the crash is certain but not recorded yet.
+  // The plan starts at its reset point 33,18 from vector (0, 0).
+  assert.equal(checkFixture('151388-a').kind, 'valid');
+
   const secondCrash = checkFixture('150844-d');
   assert.equal(secondCrash.kind, 'crash');
   assert.equal(secondCrash.step, 31);
@@ -138,6 +142,15 @@ test('crash with the right and the wrong restart', () => {
   assert.equal(bad.kind, 'crash');
   assert.equal(bad.step, 3);
   assert.deepEqual(bad.resetPoint, { x: 1, y: 1 });
+});
+
+test('pending crash: a plan may start at the reset point of a crash not yet recorded', () => {
+  const real = [step(0, 1, 0, 0), step(1, 1, 1, 0), step(3, 1, 2, 0), step(6, 1, 3, 0)];
+  const fromReset = checkPlan({ map: corridor, zzz: 2, history: real, plan: [step(1, 1, 0, 0), step(2, 1, 1, 0)] });
+  assert.equal(fromReset.valid, true);
+  const notPending = real.slice(0, 3);
+  const withRealVector = checkPlan({ map: corridor, zzz: 2, history: notPending, plan: [step(1, 1, 0, 0), step(1, 1, 0, 0)] });
+  assert.equal(withRealVector.kind, 'jump');
 });
 
 test('ZZZ 0: the restart may be the first move away from the crash point', () => {
