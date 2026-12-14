@@ -41,6 +41,9 @@ Default sort: `Dran`. Click on a row opens the game.
   checkpoint list: per player colour, checkbox with the name (all moves / only
   the last move), ▲ ▼ for the layer order. Left = top layer. Saved per game
   ([storage](storage.md)). Above the map, so it stays visible on wide maps.
+- Plan repair ([plan-repair](plan-repair.md)): its hints under the status line
+  and one button (`Plan reparieren` / `Notiz ergänzen` / `Notiz aufräumen`).
+  Writes only on the click; after writing the game is loaded and checked again.
 - Canvas from [render](render.md), fixed tile size; the map area scrolls when the map is bigger than the window.
 - Player colours: from the API; in the bookmarklet as shown on the page.
 

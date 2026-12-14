@@ -5,7 +5,9 @@ erlaubte Vektoren, Wände und vor allem den Wiedereinstiegspunkt nach einem
 Crash, so wie der Server ihn wirklich berechnet (siehe
 [docs/zzz_bei_crash.html](docs/zzz_bei_crash.html)).
 
-Der D.E.P.P. liest nur. Er ändert keine Planung und macht keine Züge.
+Der D.E.P.P. zieht nicht und plant nicht. Nur wenn ein Fehler der App eine
+Planung kaputt gemacht hat, bietet er eine Reparatur an; Planung und Notiz
+ändert er erst, wenn man auf seinen Knopf klickt.
 Jede Anfrage ist als `D.E.P.P.` gekennzeichnet.
 
 ## Installationsanleitung

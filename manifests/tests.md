@@ -37,6 +37,7 @@ into `planCheck.test.mjs`.
 | `crash.test.mjs` | all 908 crashes in the fixture games, incl. Ben 151045 move 112 → (103, 85); 4 admin relocations skipped |
 | `planCheck.test.mjs` | the 22 fixture plans; a plan starting at the reset point of a crash not yet recorded; ZZZ 0 restart without a `(0, 0)` step; restart on a start field dropped by re-saving with their expected results; plus small hand-made maps for each message |
 | `targets.test.mjs` | targets in order with rows / columns; touched by the line, not by relocations; only the last target of a move counts; finish only after all checkpoints; passed = `checkedCps` and finish = ranked players in all fixture games; dull by default when passed, saved choice wins |
+| `planRepair.test.mjs` | eaten / at-risk detection and repair on `152393-a/b/c`, `151588-a/b`, crash number N, note tags added / removed, writes only on click and only when nothing changed meanwhile (mock transport) |
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
 | `gameList.test.mjs` | sorting of the `Dran` column |

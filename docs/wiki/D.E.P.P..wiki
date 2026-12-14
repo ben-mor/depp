@@ -40,7 +40,8 @@ Solange das Kästchen an ist, sind Testmodus, ''Zieh so!'' und die Einstellungen
 
 = Was er nie tut =
 
-* Er zieht nicht und ändert keine Planung. Er liest nur.
+* Er zieht nicht. (Das macht der andere D.E.P.P. sobald Ben ihn lässt)
+* Er plant nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)
 * Er redet mit niemandem außer mit Karopapier, mit deiner normalen Anmeldung. Kein Passwort, kein Key, kein fremder Server.
 * Er läuft nur, wenn du das Lesezeichen anklickst, und nur in diesem Tab. Nach dem Neuladen der Seite ist er weg, bis du wieder klickst.
 * Er speichert nur seine eigenen Einstellungen in deinem Browser (alles, was mit <code>depp.</code> beginnt). ''Vergiss den D.E.P.P.'' löscht genau das und lädt die Seite neu.

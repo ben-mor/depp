@@ -14,6 +14,7 @@ Used by the standalone UI and the bookmarklet's game view.
 4. **Plan**: dashed line in the own colour, from the anchor along the plan.
    The first invalid step is drawn in red with its number. (Red is the one fixed signal colour.)
    After a wrong crash restart, a red ring marks the correct reentry point.
+   Entries put back by [plan-repair](plan-repair.md): dotted line, no numbers.
 5. **Current positions**: a filled circle per player in their colour.
 6. **Numbers**: tiny numbers (0.3 tile high, white outline) next to every drawn
    node, only readable when zoomed in. Moves above right, in the player's

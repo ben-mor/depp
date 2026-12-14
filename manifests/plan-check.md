@@ -1,7 +1,8 @@
 # plan-check
 
-`src/planCheck.js` – checks a saved plan and reports the first error. Read only:
-D.E.P.P. never edits plans and never makes moves.
+`src/planCheck.js` – checks a saved plan and reports the first error. Read only.
+The one case where the D.E.P.P. changes a plan (on the user's click) is
+[plan-repair](plan-repair.md); the check then runs on the repaired plan.
 
 ## Input
 
@@ -57,7 +58,8 @@ For each step, from the state after the previous step:
    Karopapier's planner drops the restart entry when the plan is saved again
    and stores the first move away from it with vector `(0, 0)` (`151588-b`
    is the first save with the restart entry, `151588-a` the same plan saved
-   again without it). Such a step counts as that first move when it is reachable from
+   again without it). This is one case of the app bug in
+   [plan-repair](plan-repair.md), which replaces this rule. Such a step counts as that first move when it is reachable from
    the reset point with vector `(0, 0)`; its real vector is taken from the
    positions. A crash cannot be
    declared while valid moves exist; a player can only steer into a position

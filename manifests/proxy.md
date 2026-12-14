@@ -6,7 +6,8 @@
 
 1. `GET /` → serves `dist/depp.html`.
 2. `/api/*` (GET, DELETE) → forwards to `https://www.karopapier.de/api/*`.
-   - passes on: path, query, `X-Auth-Key`, `Content-Type`
+   `PUT` only for `/api/planned-moves/{id}` and `/api/notes/{id}` ([plan-repair](plan-repair.md)), with the request body.
+   - passes on: path, query, `X-Auth-Key`, `Content-Type`, the body of a `PUT`
    - sets: `User-Agent: D.E.P.P.`
    - drops: cookies and all other request headers
    - returns status and body unchanged
@@ -26,4 +27,4 @@ node server/proxy.mjs
 
 Then open `http://localhost:8052`.
 
-Dropped in phase 2.
+Not used by the bookmarklet (phase 2); kept for the standalone UI.

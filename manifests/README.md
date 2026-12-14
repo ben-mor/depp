@@ -14,7 +14,11 @@ The logic (map, rules, crash, plan check) and the game view are the same in
 both phases. Phase 1 adds login, game list and settings around it; phase 2
 puts the game view into the game page.
 
-D.E.P.P. only reads. It never edits plans and never makes moves.
+D.E.P.P. never makes moves and never plans. Its only writes: repairing a plan
+broken by the app's bug and the matching note tags ([plan-repair](plan-repair.md)),
+and only when the user clicks its button. Wiki wording (Ben, 2026-12-14):
+"Er zieht nicht. Er plant nicht. (Abgesehen von einem Bug in der App, der
+Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)"
 
 ## Why the proxy / bookmarklet
 
@@ -32,6 +36,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [rules](rules.md) | `src/rules.js` | Allowed vectors, wall test |
 | [crash](crash.md) | `src/crash.js` | Reset point, exactly like the server |
 | [plan-check](plan-check.md) | `src/planCheck.js` | Validate a plan, first error |
+| [plan-repair](plan-repair.md) | `src/planRepair.js` | Detect / repair the app's eaten respawn point, `#app-plan-…` note tags, on click |
 | [targets](targets.md) | `src/targets.js` | Checkpoints and finish: passed, planned, dull |
 | [render](render.md) | `src/render.js` | Draw map, grid, lines on a canvas |
 | [ui](ui.md) | `src/ui/` | Header, login, game list, game view, settings |

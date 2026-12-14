@@ -21,8 +21,11 @@ Browsers do not allow setting `User-Agent` from page code, hence the header in p
 | `getGame(id, withMap)` | `GET /api/games/{id}?players=1&moves=1` (`&mapcode=1` when the map is not cached) | moves, players, colours, `zzz`, `planned-moves`, `possibles`, map code |
 | `getMap(mapId)` | `GET /api/maps/{mapId}?mapcode=true` | map code |
 | `deleteKey()` | `DELETE /api/key` | only on logout, if the user agrees |
+| `savePlan(id, entries)` | `PUT /api/planned-moves/{id}`, body `[{x, y, xv, yv}, …]` (values as strings, as in the docs) | [plan-repair](plan-repair.md), only on the user's click |
+| `saveNote(id, text)` | `PUT /api/notes/{id}`, body `{ "text": "…" }` | [plan-repair](plan-repair.md) note tags, only on the user's click |
 
-No other endpoints. No writes except `deleteKey`.
+No other endpoints. No writes except `deleteKey` and the two plan-repair writes.
+Writes send `Content-Type: application/json`.
 
 Phase 2 (bookmarklet) uses only `getGame` (through the 24 h map cache, like
 phase 1) and `checkUser()`. `checkUser` is needed there to know which player is
@@ -47,5 +50,6 @@ No test calls the server. See [tests](tests.md).
 
 ## Functions
 
-`createClient({ transport, getKey }) -> { checkUser, listGames, getGame, getMap, deleteKey }`
+`createClient({ transport, getKey }) -> { checkUser, listGames, getGame, getMap, deleteKey, savePlan, saveNote }`
+Transports take `(path, { method, key, body })`; `body` is a JSON string or absent.
 Each returns parsed JSON or throws `ApiError { status, message }`.

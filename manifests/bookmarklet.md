@@ -82,6 +82,8 @@ from today's game view ([ui](ui.md), [render](render.md)):
 
 - the check message, with two links after the title line: `Aktualisieren`
   (loads the game again and checks anew) and `Vergiss den D.E.P.P.`,
+- the plan-repair hints and button, if the app's bug hit this plan
+  ([plan-repair](plan-repair.md)); writes only on the click,
 - the checkboxes for checkpoints and finish ([targets](targets.md)),
 - the map with the checkpoint borders. Tile size fixed as today, scaled only by
   browser zoom; `Feldgröße` and `Rahmen` of the page are ignored,
