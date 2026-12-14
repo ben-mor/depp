@@ -160,7 +160,10 @@ Its status line in `#statusinfo` moves into the bookmarklet script.
 
 - what the D.E.P.P. checks and what it never does (the later wiki page links here),
 - the bookmark as a link to drag into the bookmarks bar (normal and pinned),
-- how to add it on mobile (create any bookmark, replace its address),
+- no mobile instructions: the D.E.P.P. is not meant for phones (Ben),
+- what to do when nothing happens: script blockers (NoScript, uBlock Origin,
+  Privacy Badger) must allow `ben-mor.github.io` (NoScript, Ben, 2026-12-14),
+- a link to the wiki page `D.E.P.P.` (draft: `docs/wiki/D.E.P.P..wiki`),
 - the version and a link to the source.
 
 ## Build
@@ -183,5 +186,7 @@ fixture game, so the API colours are used.
 
 ## Not here
 
-The autopilot gets its own script later (probably under another name), run
-on the game list (Spieleliste), not on a game page.
+The autopilot comes later as its own part: **"Dramatisch Energischer Planungs
+Pilot"** (also D.E.P.P.). It loads with the same bookmark as the planner and
+runs on the game list (Spieleliste), not on a game page. Its manifest is
+stashed (`autopilot manifests`).

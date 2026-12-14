@@ -1,0 +1,72 @@
+= Wer ist der D.E.P.P.? =
+
+'''D.E.P.P.''' steht für '''D'''ein '''E'''rgebener '''P'''lanungs '''P'''rüfer und ist ein von {{Benutzer|Ben Mor}} in Auftrag gegebenes und von seinem Klugen Ingenieur entwickeltes [[:Kategorie:Tools|Tool]], das deine gespeicherte Planung prüft. Er sagt dir, ob deine Planung so funktioniert, wie du sie dir gedacht hast, und wenn nicht, ab welchem Zug sie schiefgeht und warum.
+
+Der D.E.P.P. läuft direkt auf der Spielseite von Karopapier. Du brauchst kein Add-on, keinen Server, kein Passwort und keinen Key, nur ein Lesezeichen.
+
+= Hintergrund =
+
+Wer mit Crashs plant, muss wissen, wo er nach dem Crash wieder einsteigt. Das ist bei Karopapier nicht so einfach, wie es klingt: der Server setzt nach dem Algorithmus zurück, der auf [[ZZZ bei Crash]] erklärt ist, mit allen seinen Eigenheiten. Mehrere Crashs hintereinander schieben den Wiedereinstiegspunkt immer weiter zurück. Wer das im Kopf nachrechnet, verrechnet sich leicht, und merkt es erst, wenn es zu spät ist.
+
+Der D.E.P.P. rechnet das genau so nach wie der Server. Und weil er damit beim Planen hilft, soll er nicht der Vorteil eines Einzelnen sein, sondern für alle da sein, so einfach wie Karopapier selbst.
+
+Der Quelltext ist offen (siehe unten).
+
+= Was prüft er? =
+
+Die Planung wird Zug für Zug geprüft, die erste Abweichung wird gemeldet:
+
+* '''Sprünge:''' Ein Teil der Planung, der nicht an den vorigen anschließt, wird gemeldet.
+* '''Checkpoints und Ziel:''' Welche schon erreicht sind und welche die Planung noch erreicht. Berührt ein Zug mehrere, zählt nur der letzte entlang der Linie. Das Ziel zählt erst, wenn alle Checkpoints vorher erreicht sind.
+
+Andere Spieler werden nicht berücksichtigt. Ob dir jemand im Weg steht, musst du weiter selbst sehen.
+
+Geprüft wurde die Crash-Berechnung an über 16.000 echten Crashs aus gespeicherten Spielen: Der D.E.P.P. kam jedes Mal auf denselben Wiedereinstiegspunkt wie der Server (ausgenommen Fälle, in denen der Große Didi jemanden von Hand versetzt hat).
+
+= Was zeigt er? =
+
+Neben ''NA:WIEDAD?'' erscheint auf der Spielseite ein Kästchen '''D.E.P.P.'''. Ist es an, ersetzt der D.E.P.P. die Karte durch seine eigene:
+
+* die Meldung oben, mit den Links ''Aktualisieren'' und ''Vergiss den D.E.P.P.'',
+* alle Checkpoints und das Ziel: erreicht, geplant oder nicht geplant. Erreichte werden blass gezeichnet, per Häkchen kannst du jeden hervorheben oder blass machen,
+* ''Verlauf:'' pro Spieler ein Häkchen für den ganzen Verlauf (sonst nur der letzte Zug) und ▲ ▼ für die Reihenfolge auf der Karte,
+* die Karte mit einem Rand, der zeigt, in welchen Zeilen und Spalten die Checkpoints liegen,
+* deine Planung als gestrichelte Linie, der erste Fehler in Rot,
+* winzige Zugnummern an jedem Punkt, lesbar, wenn du mit der Browser-Lupe (Strg und +) nah heranzoomst.
+
+Die Meldung steht außerdem immer unter der Statuszeile des Spiels, auch wenn das Kästchen aus ist.
+
+Solange das Kästchen an ist, sind Testmodus, ''Zieh so!'' und die Einstellungen der Kartenanzeige ausgeblendet. Ziehen kannst du also nur mit ausgeschaltetem D.E.P.P.
+
+= Was er nie tut =
+
+* Er zieht nicht und ändert keine Planung. Er liest nur.
+* Er redet mit niemandem außer mit Karopapier, mit deiner normalen Anmeldung. Kein Passwort, kein Key, kein fremder Server.
+* Er läuft nur, wenn du das Lesezeichen anklickst, und nur in diesem Tab. Nach dem Neuladen der Seite ist er weg, bis du wieder klickst.
+* Er speichert nur seine eigenen Einstellungen in deinem Browser (alles, was mit <code>depp.</code> beginnt). ''Vergiss den D.E.P.P.'' löscht genau das und lädt die Seite neu.
+
+= Installation =
+
+Auf der Installationsseite https://ben-mor.github.io/depp/ den Knopf '''D.E.P.P.''' in die Lesezeichenleiste ziehen. Fertig.
+
+Dann ein Spiel öffnen und auf das Lesezeichen klicken.
+
+== FAQ ==
+
+=== Ich klicke, aber nichts passiert ===
+
+Blockiert ein Add-on wie ''NoScript'', ''uBlock Origin'' oder ''Privacy Badger'' Skripte von fremden Seiten, musst du dort <code>ben-mor.github.io</code> erlauben. In der Konsole des Browsers (F12) steht dann z. B. ''Loading failed for the <script> with source …depp.js''.
+
+=== Bekomme ich Updates? ===
+
+Ja, automatisch: das Lesezeichen lädt immer die neueste Version, spätestens eine Stunde nach dem Erscheinen. Wer lieber genau eine geprüfte Version behalten will, nimmt auf der Installationsseite das ''festgenagelte'' Lesezeichen: es lädt nur eine bestimmte Version, und der Browser prüft per Prüfsumme, dass sie unverändert ist.
+
+= Quelltext, Fragen und Fehler =
+
+Der Quelltext liegt offen auf https://github.com/ben-mor/depp. Fragen, Ideen und Fehler gerne an {{Benutzer|Ben Mor}} oder als Issue auf GitHub. Hilfreich ist immer die Spielnummer und was der D.E.P.P. gemeldet hat.
+
+= Disclaimer =
+
+Wenn der D.E.P.P. dich in die Irre führt, ist das wohl dumm gelaufen. Keine Garantien hier.
+
+[[Kategorie:Tools]]
