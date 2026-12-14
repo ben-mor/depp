@@ -30,6 +30,10 @@ and the install page.
 `.github/workflows/release.yml`, on a pushed tag `v*`: tests, build, a GitHub
 release with `depp-<version>.js`, then GitHub Pages with `dist/pages/` plus the
 `depp-*.js` of all earlier releases, so old pinned bookmarks keep working.
+Also startable by hand from `main` (`workflow_dispatch`) to deploy Pages again.
+A released `depp-<version>.js` never changes: if the release already has it,
+the new build must be byte-identical, otherwise the workflow stops (raise the
+version).
 Pages must be set to source "GitHub Actions" once (Ben).
 
 ## Commands

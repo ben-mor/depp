@@ -8,30 +8,17 @@ Crash, so wie der Server ihn wirklich berechnet (siehe
 Der D.E.P.P. liest nur. Er ändert keine Planung und macht keine Züge.
 Jede Anfrage ist als `D.E.P.P.` gekennzeichnet.
 
-## Phase 1: eigene Seite über einen lokalen Proxy
-
-Braucht Node 22.
-
-```bash
-npm install
-npm run build
-npm start
-```
-
-Dann `http://localhost:8052` öffnen und den API-Key eingeben (zu finden auf
-karopapier.de unter `/api/key`, solange man dort angemeldet ist).
-
-## Lesezeichen (für alle)
+## Installationsanleitung
 
 Die Installationsseite <https://ben-mor.github.io/depp/> hat ein Lesezeichen
 zum Ziehen in die Lesezeichenleiste. Auf einer Spielseite angeklickt, lädt es
 den D.E.P.P. in die Seite: neben *NA:WIEDAD?* erscheint ein Kästchen
 **D.E.P.P.**; ist es an, ersetzt der D.E.P.P. die Karte. Kein Add-on, kein Key.
 
-Die eigene Seite (Phase 1, oben) bleibt zum Testen und Debuggen.
-
 ## Entwicklung
 
+- `npm install && npm run build && npm start` – die eigene Seite zum Testen
+  und Debuggen auf `http://localhost:8052` (braucht Node 22 und den API-Key)
 - `npm test` – Tests auf gespeicherten Spielen, ohne Server
 - `node scripts/mock-server.mjs` – Oberfläche mit Testdaten auf Port 8053;
   `/spiele/<id>` zeigt eine gespeicherte Spielseite zum Ausprobieren des Lesezeichens
@@ -50,3 +37,8 @@ Tests, Build, ein GitHub-Release mit `depp-<version>.js` und die neue
 GitHub-Pages-Seite. Das normale Lesezeichen lädt die neue Version spätestens
 nach einer Stunde. Einmalig nötig: in den Repository-Einstellungen unter
 *Pages* als Quelle „GitHub Actions“ wählen.
+
+Die Seite lässt sich auch ohne neue Version neu veröffentlichen: unter
+*Actions → Release → Run workflow* (von `main`). Ein schon veröffentlichtes
+`depp-<version>.js` ändert sich dabei nie; weicht der Build davon ab, bricht
+der Workflow ab und die Version muss erhöht werden.

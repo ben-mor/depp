@@ -4,6 +4,9 @@
 # - GitHub Pages with the install page, depp.js and every depp-<version>.js
 #   released so far, so old pinned bookmarks keep working.
 # Needs Pages enabled in the repository settings with source "GitHub Actions".
+# Can also be started by hand (Actions → Release → Run workflow) to deploy
+# Pages again from main; an existing release is not changed (its pinned file
+# must equal the new build, otherwise raise the version).
 
 name: Release
 
@@ -11,6 +14,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -28,14 +32,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
       - name: Check that the tag matches package.json
+        if: github.ref_type == 'tag'
         run: |
           VERSION="v$(node -p "require('./package.json').version")"
           if [ "$VERSION" != "$GITHUB_REF_NAME" ]; then
@@ -47,12 +52,27 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: Publish release
+      - name: Publish release (if missing)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "dist/pages/depp-$VERSION.js" --title "D.E.P.P. $GITHUB_REF_NAME" --generate-notes
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v$VERSION"
+          FILE="depp-$VERSION.js"
+          if gh release view "$TAG" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$FILE"; then
+            # A pinned file never changes: the released one must equal this build.
+            gh release download "$TAG" --pattern "$FILE" --dir /tmp/released
+            if ! cmp -s "/tmp/released/$FILE" "dist/pages/$FILE"; then
+              echo "dist/pages/$FILE differs from the one released in $TAG. Raise the version (npm version patch)."
+              exit 1
+            fi
+          elif gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "dist/pages/$FILE"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            gh release create "$TAG" "dist/pages/$FILE" --title "D.E.P.P. $TAG" --generate-notes
+          else
+            echo "No release $TAG yet and not started by a tag: Pages only."
+          fi
 
       - name: Add the pinned files of earlier releases
         env:
@@ -63,9 +83,9 @@ jobs:
           done
           ls dist/pages
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pages
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
