@@ -67,9 +67,12 @@ What happens then is in [crash](crash.md).
 
 ## Seen on the server, not modelled yet
 
-- **Onto the finish from the start (checkpoints off):** not offered by the
-  server (152503, KaroWiki "Ziel"). With checkpoints on it is allowed
-  (152454, `startdirection: classic`, 13,1 → 12,2). Issue #3.
+- **Across the finish the wrong way (checkpoints off):** not offered by the
+  server, landing on the finish column or passing over it, at any speed, in
+  `classic` (152503) and in `formula1` (152504-a from the start, 152504-b at
+  speed 2); the app refuses the same. Crossing the other way finishes the race
+  (152504-c). With checkpoints on, 13,1 → 12,2 was allowed (152454, `classic`).
+  Issue #3.
 - **Over the finish backwards, too fast:** in 152503 (map 1, checkpoints off,
   `startdirection: classic`), turning around and driving back over the finish
   line too fast ends in a crash (Ben, 2026-12-26). Still open: the speed from
