@@ -12,6 +12,7 @@ const CHECKPOINT_COLORS = {
 const START_COLORS = ['#646464', '#c8c8c8'];
 const FINISH_COLORS = ['#000000', '#ffffff'];
 const ERROR_COLOR = '#ff0000';
+const ORDER_COLOR = '#ff6601'; // the autopilot's last move (Ben)
 
 const DULL_SHARE = 0.1;
 
@@ -204,13 +205,13 @@ function drawPlan(ctx, map, plan, result, size, color, labels) {
   }
 }
 
-// Red ring around the correct reentry point after a wrong crash restart.
-function drawResetPoint(ctx, map, result, size) {
-  const point = result && result.kind === 'crash' ? result.resetPoint : null;
+// Ring around a field: red for the correct reentry point after a wrong crash
+// restart, orange for the autopilot's last move.
+function drawRing(ctx, map, point, size, ringColor) {
   if (!point || !onMap(map, point)) return;
   const radius = Math.max(12, size * 2.5);
   const width = Math.max(3, size / 2);
-  for (const [color, lineWidth] of [['#ffffff', width + 4], [ERROR_COLOR, width]]) {
+  for (const [color, lineWidth] of [['#ffffff', width + 4], [ringColor, width]]) {
     ctx.strokeStyle = color;
     ctx.lineWidth = lineWidth;
     ctx.beginPath();
@@ -236,8 +237,10 @@ function drawPositions(ctx, map, players, size) {
 // canvas as fine as the screen, so it stays sharp at any browser zoom.
 // targets: from targetStatus(), drawn in the border; hidden ones are dull.
 // simpleMap: all walls green (setting "Vereinfachte Kartendarstellung").
+// orderTarget: the field of the autopilot's last move (orange ring), or null.
+// Returns the geometry, so a click can be turned into a field (fieldAtPoint).
 export function drawGame(canvas, options) {
-  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false } = options;
+  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false, orderTarget = null } = options;
   const margin = targets.length;
   const hidden = new Set(targets.filter((t) => t.hidden).map((t) => t.id));
   const width = (map.width + 2 * margin) * cellSize;
@@ -257,5 +260,12 @@ export function drawGame(canvas, options) {
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`, labels);
   drawPositions(ctx, map, layers.map((layer) => layer.player), cellSize);
   drawLabels(ctx, map, labels, cellSize);
-  drawResetPoint(ctx, map, planResult, cellSize);
+  drawRing(ctx, map, planResult && planResult.kind === 'crash' ? planResult.resetPoint : null, cellSize, ERROR_COLOR);
+  drawRing(ctx, map, orderTarget, cellSize, ORDER_COLOR);
+  return { margin, cellSize };
+}
+
+// The map field under a point of the canvas (CSS pixels from its top left).
+export function fieldAtPoint({ margin, cellSize }, px, py) {
+  return { x: Math.floor(px / cellSize) - margin, y: Math.floor(py / cellSize) - margin };
 }

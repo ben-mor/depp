@@ -32,6 +32,8 @@ header sorts, click again reverses.
 
 Default sort: `Dran`. Click on a row opens the game.
 
+Header (0.3.0, [autopilot](autopilot.md)): while logged in, the button `Lass den D.E.P.P. ans Steuer` and its log at the right end.
+
 ### Game view (`gameView.js`)
 
 - Status line: the message from [plan-check](plan-check.md): green checkmark

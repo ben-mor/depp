@@ -14,9 +14,11 @@ The logic (map, rules, crash, plan check) and the game view are the same in
 both phases. Phase 1 adds login, game list and settings around it; phase 2
 puts the game view into the game page.
 
-D.E.P.P. never makes moves and never plans. Its only writes: repairing a plan
-broken by the app's bug and the matching note tags ([plan-repair](plan-repair.md)),
-and only when the user clicks its button. Wiki wording (Ben, 2026-12-14):
+D.E.P.P. never plans. Its only writes: repairing a plan broken by the app's
+bug and the matching note tags ([plan-repair](plan-repair.md)), only when the
+user clicks its button; and the [autopilot](autopilot.md): it hands
+in planned moves up to the move the user chose, only while its button on a
+list page is pressed, and keeps its `#depp-…` note tags (0.3.0). Wiki wording (Ben, 2026-12-14):
 "Er zieht nicht. Er plant nicht. (Abgesehen von einem Bug in der App, der
 Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)"
 
@@ -37,6 +39,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [crash](crash.md) | `src/crash.js` | Reset point, exactly like the server |
 | [plan-check](plan-check.md) | `src/planCheck.js` | Validate a plan, first error |
 | [plan-repair](plan-repair.md) | `src/planRepair.js` | Detect / repair the app's eaten respawn point, `#app-plan-…` note tags, on click |
+| [autopilot](autopilot.md) | `src/autopilot.js`, `src/pilot.js`, `src/ui/pilotButton.js` | Hand in planned moves up to a chosen move |
 | [targets](targets.md) | `src/targets.js` | Checkpoints and finish: passed, planned, dull |
 | [render](render.md) | `src/render.js` | Draw map, grid, lines on a canvas |
 | [ui](ui.md) | `src/ui/` | Header, login, game list, game view, settings |
@@ -50,6 +53,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 - Plain JavaScript (ES modules), no framework. Node 22 for build, proxy and tests.
 - Only dependency: `esbuild` (dev only, for bundling).
 - The page talks to nothing but the Karopapier API (phase 1: via the proxy, which forwards only `/api/*`).
+  The one exception: the [autopilot](autopilot.md) hands in moves with `GET /move.php` and triggers planned crashes with `GET /showmap.php` (bookmarklet; phase 1 through the proxy).
 - Every request is identifiable: phase 1 `User-Agent: D.E.P.P.`, phase 2 header `X-Client: D.E.P.P.`.
 - Colours: only the colours listed in [map](map.md) and [ui](ui.md) are set. Everything else is left to the browser (`color-scheme: light dark`).
 - Pure logic (map, rules, crash, plan-check) has no DOM and no network, so Node tests can run it directly.

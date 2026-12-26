@@ -74,3 +74,12 @@ test('the bookmark loads the script once, the pinned one checks the hash', () =>
   assert.match(pinned, /s\.integrity='sha384-abc';s\.crossOrigin='anonymous';/);
   assert.doesNotMatch(pinned, /\?h=/);
 });
+
+test('the autopilot runs on /spiele/ (any query) and /dran/', async () => {
+  const { isListPage } = await import('../src/pageData.js');
+  assert.ok(isListPage('/spiele/'));
+  assert.ok(isListPage('/spiele'));
+  assert.ok(isListPage('/dran/'));
+  assert.ok(!isListPage('/spiele/151379'));
+  assert.ok(!isListPage('/spielliste'));
+});

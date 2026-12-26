@@ -11,7 +11,9 @@ import * as storage from './storage.js';
 import { el } from './ui/dom.js';
 import { gameView } from './ui/gameView.js';
 import { CHECK_COLOR } from './colors.js';
-import { gameIdFromPath, pageColors, withColors, creditLine } from './pageData.js';
+import { gameIdFromPath, isListPage, pageColors, withColors, creditLine } from './pageData.js';
+import { giveOrder } from './pilot.js';
+import { createPilot, PILOT_CSS } from './ui/pilotButton.js';
 import viewCss from './view.css';
 
 // Set by the build (package.json); 'dev' when run unbundled.
@@ -23,7 +25,7 @@ const PAGE_CSS = `
 .depp-disabled { opacity: 0.4 !important; pointer-events: none !important; }
 .depp-note { position: fixed; right: 1rem; bottom: 1rem; z-index: 2147483647; padding: 0.6rem 0.9rem;
   background: #fff; color: #000; border: 1px solid #339; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); }
-`;
+${PILOT_CSS}`;
 const SHADOW_CSS = `${viewCss}
 :host { display: block; margin: 0.5rem 0; }
 h2 { margin: 0.2rem 0; font-size: 1.1rem; }
@@ -38,6 +40,12 @@ const DISABLE_INPUTS = ['.js-size', '.js-border', '.js-faulpelz', '.js-wiedad-bo
 const DISABLE_SPANS = ['.drawlimit'];
 
 const client = createClient({ transport: sameOriginTransport });
+const NOT_HERE = 'Öffne ein Spiel oder die Spieleliste, dann hilft dir der D.E.P.P.';
+const orderNotice = {
+  given: (count) => `Der D.E.P.P. darf ${count === 1 ? 'einen Zug' : `${count} Züge`} fahren. Starte ihn in der Spieleliste mit „Lass den D.E.P.P. ans Steuer“.`,
+  taken: 'Der D.E.P.P. hat das Steuer abgegeben.',
+  failed: (gameId, error) => `Speichern fehlgeschlagen (PUT /api/notes/${gameId}, Status ${error?.status ?? 0}).`,
+};
 
 function start() {
   let current = null; // { gameId, state: 'loading' | 'ready' | 'error', game, user, result, error }
@@ -45,6 +53,7 @@ function start() {
   let shadow = null;
   let shownKey = null; // what the view shows now, to rebuild only on change
   let redraw = null;
+  const pilot = createPilot(client);
 
   document.head.append(el('style', { id: 'depp-page-style' }, PAGE_CSS));
 
@@ -197,10 +206,23 @@ function start() {
       client,
       notice: current.notice,
       onRepaired: (text) => load(current.gameId, text),
+      onOrder: (count) => order(current.gameId, count),
     });
     content.append(view);
     redraw = draw;
     draw();
+  }
+
+  // The autopilot's menu on the map (manifest: autopilot).
+  async function order(gameId, count) {
+    let text;
+    try {
+      await giveOrder(client, gameId, count);
+      text = count > 0 ? orderNotice.given(count) : orderNotice.taken;
+    } catch (error) {
+      text = orderNotice.failed(gameId, error);
+    }
+    load(gameId, text);
   }
 
   function forget() {
@@ -221,6 +243,11 @@ function start() {
     busy = true;
     try {
       ensureCredit();
+      if (isListPage(location.pathname)) {
+        pilot.ensure(document);
+        return;
+      }
+      pilot.leave();
       const gameId = gameIdFromPath(location.pathname);
       if (!gameId) return;
       if (!current || current.gameId !== gameId) load(gameId);
@@ -251,7 +278,8 @@ function start() {
 
   window.depp = {
     toggle() {
-      if (!gameIdFromPath(location.pathname)) return note('Öffne ein Spiel, dann prüft der D.E.P.P. deine Planung.');
+      if (isListPage(location.pathname)) return undefined;
+      if (!gameIdFromPath(location.pathname)) return note(NOT_HERE);
       storage.setActive(!storage.isActive());
       update();
     },
@@ -259,7 +287,7 @@ function start() {
 
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('resize', () => redraw && redraw());
-  if (!gameIdFromPath(location.pathname)) note('Öffne ein Spiel, dann prüft der D.E.P.P. deine Planung.');
+  if (!gameIdFromPath(location.pathname) && !isListPage(location.pathname)) note(NOT_HERE);
   update();
 }
 

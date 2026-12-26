@@ -4,7 +4,8 @@ import { el } from './dom.js';
 import { parseMap } from '../map.js';
 import { analyzeGame, findPlayer } from '../game.js';
 import { applyRepair, repairTexts } from '../planRepair.js';
-import { drawGame, targetColors, dullColors } from '../render.js';
+import { drawGame, targetColors, dullColors, fieldAtPoint } from '../render.js';
+import { parseOrder, menuEntries, menuTexts, orderTarget } from '../autopilot.js';
 import { targetStatus, FINISH } from '../targets.js';
 import { getGameSettings, saveGameSettings, getSettings } from '../storage.js';
 import { layerSettings, layerList } from './gameSettings.js';
@@ -78,11 +79,44 @@ function repairBox(game, analysis, client, onDone) {
   return el('div', { className: 'repair' }, hints, button);
 }
 
+// The autopilot's order (manifest: autopilot): its line under the checkpoints.
+function orderLine(order, onOrder) {
+  if (!order || !onOrder) return null;
+  if (order.error) return el('p', { className: 'order order-error' }, `Der D.E.P.P. versteht die Notiz nicht: ${order.error}`);
+  return el(
+    'p',
+    { className: 'order' },
+    `${menuTexts.left(order.count)} `,
+    el('button', { type: 'button', className: 'order-button', onclick: () => onOrder(0) }, menuTexts.takeBack),
+  );
+}
+
+// The menu at a click on the map; closes on a click elsewhere or Esc.
+function orderMenu(entries, left, top, onOrder, close) {
+  const menu = el(
+    'ul',
+    { className: 'order-menu', role: 'menu', style: { left: `${left}px`, top: `${top}px` } },
+    entries.map((entry) =>
+      el(
+        'li',
+        { role: 'menuitem', className: entry.disabled ? 'disabled' : null, 'aria-disabled': entry.disabled ? 'true' : null },
+        entry.disabled
+          ? entry.label
+          : el('button', { type: 'button', onclick: () => { close(); onOrder(entry.count); } }, entry.label),
+      ),
+    ),
+  );
+  menu.addEventListener('click', (event) => event.stopPropagation());
+  return menu;
+}
+
 // game.players may carry the colours shown on the page (bookmarklet);
 // extra: nodes shown under the title (e.g. the bookmarklet's links);
 // client and onRepaired(text): for the plan-repair button; notice: a text
 // shown above the status line (e.g. the result of the last repair).
-export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null }) {
+// onOrder(count): the autopilot's menu on the map gives an order of `count`
+// moves (0 = take it back); without it there is no menu.
+export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder = null }) {
   const map = parseMap(game.map.code);
   const me = findPlayer(game, myId);
   const analysis = analyzeGame(game, myId);
@@ -91,6 +125,28 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
   const area = el('div', { className: 'map-area' }, canvas);
   const plan = analysis ? analysis.plan : [];
   const listSlot = el('div');
+  const order = analysis ? parseOrder(game.notes) : null;
+  const target = order && order.count ? orderTarget(plan, order.count) : null;
+  let geometry = null;
+  let menu = null;
+  const closeMenu = () => {
+    if (menu) menu.remove();
+    menu = null;
+  };
+  if (onOrder && analysis) {
+    canvas.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closeMenu();
+      if (!geometry) return;
+      const { x, y } = fieldAtPoint(geometry, event.offsetX, event.offsetY);
+      const entries = menuEntries(plan, x, y, Boolean(order && order.count));
+      if (entries.length === 0) return;
+      menu = orderMenu(entries, event.offsetX + 4, event.offsetY + 4, onOrder, closeMenu);
+      area.append(menu);
+    });
+    canvas.style.cursor = 'pointer';
+    document.addEventListener('keydown', (event) => event.key === 'Escape' && closeMenu());
+  }
 
   // Saved per game: { [target]: true (dull) | false (shown) }; default dulls passed ones.
   const hiddenTargets = () => (getGameSettings(game.id) || {}).targets || {};
@@ -105,7 +161,7 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
     listSlot.replaceChildren(targetList(targets, toggle));
     const layers = layerSettings(game.id, game.players, myId);
     const byId = Object.fromEntries(game.players.map((p) => [p.id, p]));
-    drawGame(canvas, {
+    geometry = drawGame(canvas, {
       map,
       layers: layers.order.map((id) => ({ player: byId[id], showFull: layers.full[id] })),
       plan,
@@ -115,6 +171,7 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
       cellSize: tileSize(),
       pixelRatio: window.devicePixelRatio || 1,
       simpleMap: getSettings().simpleMap,
+      orderTarget: target,
     });
   };
 
@@ -127,8 +184,10 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
     statusLine(result),
     repairBox(game, analysis, client, onRepaired),
     listSlot,
+    orderLine(order, onOrder),
     layerList({ gameId: game.id, players: game.players, myId, onChange: () => draw() }),
     area,
   );
+  view.addEventListener('click', closeMenu);
   return { view, draw };
 }

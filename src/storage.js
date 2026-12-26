@@ -76,3 +76,12 @@ export function cacheSet(name, data, now = Date.now()) {
 
 export const clearCache = () => removeWhere((name) => name.startsWith('cache.'));
 export const clearAll = () => removeWhere(() => true);
+
+// Autopilot (manifest: autopilot): per game { since, moved }, and the run's log.
+export const getPilot = (gameId) => read(`pilot.${gameId}`);
+export const setPilot = (gameId, value) => write(`pilot.${gameId}`, value);
+export const clearPilot = (gameId) => removeWhere((name) => name === `pilot.${gameId}`);
+export const getPilotLog = () => read('pilot.log') || [];
+export function addPilotLog(entry, keep = 10) {
+  write('pilot.log', [entry, ...getPilotLog()].slice(0, keep));
+}

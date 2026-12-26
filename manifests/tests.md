@@ -39,15 +39,18 @@ into `planCheck.test.mjs`.
 | `targets.test.mjs` | targets in order with rows / columns; touched by the line, not by relocations; only the last target of a move counts; finish only after all checkpoints; passed = `checkedCps` and finish = ranked players in all fixture games; dull by default when passed, saved choice wins |
 | `planRepair.test.mjs` | eaten / at-risk detection and repair on `152393-a/b/c`, `151588-a/b`, no repair for `151045-b`, hand-made two-lane maps, crash number N, note tags added / removed, writes only on click and only when nothing changed meanwhile (mock transport) |
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
+| `autopilot.test.mjs` | autopilot logic on the 152454 fixtures: tags, menu entries, Bordfunk check, decision move / crash / stop (manifest: autopilot) |
+| `pilot.test.mjs` | whole autopilot orders on a simulated 152454 (`scripts/lib/simGame.mjs`), note writes, Bordfunk texts |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
 | `gameList.test.mjs` | sorting of the `Dran` column |
 | `bookmarklet.test.mjs` | page colours (`rgb(…)` → API format), game id from the path, player colours from the `Farben` cells, Karopapier's map colours per letter and cell edge, normal and pinned bookmark |
 
 ## Manual scripts (never run automatically)
 
+- `DEPP_KEY=… node scripts/move-test.mjs <gameId>`: in a test game where Ben is alone, chooses a start field, moves (first move with a Bordfunk), drives into a wall and lets the server crash (`showmap.php` or Ben in the browser); `f` sends a refused move. Waits for Enter before every write. Game states to `test/fixtures/live/<id>-NN-*.json`, HTML replies to `samples/move-test/`. Results: [autopilot](autopilot.md).
 - `npm run fetch-fixture -- <gameId>`: with `DEPP_KEY`, stores one game as a new fixture (see above).
 - `npm run check-samples`: runs crash and move checks over everything in `samples/` and `test/fixtures/games/` and prints a summary. Offline. Last run: 508 games, 16,453 crashes, 310,027 moves, 0 mismatches.
-- `node scripts/mock-server.mjs`: serves `dist/depp.html` on port 8053 and answers `/api/*` from the fixtures. Any key except `falsch` logs in. For trying the UI without the real server. Also serves the saved game page at `/spiele/{id}` and `dist/pages/` at `/pages/` for trying the bookmarklet (see [bookmarklet](bookmarklet.md)).
+- `node scripts/mock-server.mjs`: serves `dist/depp.html` on port 8053 and answers `/api/*` from the fixtures. Any key except `falsch` logs in. For trying the UI without the real server. Also serves the saved game page at `/spiele/{id}` and `dist/pages/` at `/pages/` for trying the bookmarklet (see [bookmarklet](bookmarklet.md)). For the [autopilot](autopilot.md): the saved list pages at `/spiele/` and `/dran/`, `/move.php` and `/showmap.php` on the in-memory game (`scripts/lib/simGame.mjs`), `/api/notes`, and `GET /mock/live/{name}?plan=…` to load a live fixture with a plan.
 - `npm run check-live`: with `DEPP_KEY`, loads all own games from the server (one request at a time) and runs the same checks plus plan-check. Started by hand only.
 
 ## Results so far (prototype, 2026-12-06, 503 games)

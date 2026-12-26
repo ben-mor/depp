@@ -1,0 +1,159 @@
+// Dramatisch Energischer Planungs Pilot: orders and one round of the run
+// (manifest: autopilot). Talks to the server through the client; the
+// decisions are in autopilot.js, the button in ui/pilotButton.js.
+
+import { ApiError } from './api/client.js';
+import { loadGame } from './data.js';
+import { findPlayer } from './game.js';
+import * as storage from './storage.js';
+import {
+  parseOrder, setOrder, removeOrder, lastTime, decide, arrived, crashedAsPlanned, stopTexts, message,
+} from './autopilot.js';
+
+// The menu on the map: an order of `count` moves, or 0 to take it back.
+// Reads the note fresh, so an edit made meanwhile is kept.
+export async function giveOrder(client, gameId, count) {
+  const fresh = await client.getGame(gameId, false);
+  const note = fresh.notes || '';
+  if (count > 0) {
+    await client.saveNote(gameId, setOrder(note, count));
+    storage.setPilot(gameId, { since: lastTime(fresh), moved: false });
+  } else {
+    await client.saveNote(gameId, removeOrder(note));
+    storage.clearPilot(gameId);
+  }
+}
+
+async function stopOrder(client, gameId, replacement = '') {
+  const fresh = await client.getGame(gameId, false);
+  await client.saveNote(gameId, removeOrder(fresh.notes || '', replacement));
+  storage.clearPilot(gameId);
+}
+
+// { gameId: text } from GET /api/notes, whatever shape it has; null if unknown.
+function notesById(list) {
+  if (Array.isArray(list)) {
+    return Object.fromEntries(list.map((n) => [n.id ?? n.gameId ?? n.gid, n.text ?? '']).filter(([id]) => id != null));
+  }
+  if (list && typeof list === 'object') return Object.fromEntries(Object.entries(list).map(([id, n]) => [id, typeof n === 'string' ? n : n.text || '']));
+  return null;
+}
+
+export const runTexts = {
+  sulk: 'Du hast den D.E.P.P. nirgendwo ans Steuer gelassen und jetzt geht er schmollen.',
+  idle: 'Der D.E.P.P. hat grad nix zu tun und steht pfeifend in der Ecke.',
+  otherTab: 'Der D.E.P.P. fährt schon in einem anderen Tab.',
+  moved: (entry, left) => `Zug nach ${entry.x},${entry.y}${left > 0 ? ` (noch ${left})` : ''}.`,
+  started: (entry, left) => `Startfeld ${entry.x},${entry.y}${left > 0 ? ` (noch ${left})` : ''}.`,
+  crashed: (entry) => `Crash wie geplant, weiter bei ${entry.x},${entry.y}.`,
+  stopped: (reason) => `Beendet: ${reason}`,
+  failed: (error) => `Fehler: ${error.message}`,
+};
+
+// After an action: where in the saved plan the car is now, and my move count,
+// so a plan that repeats driven moves stays clear (autopilot.planPositions).
+function remember(gameId, pilot, before, after, myId, at, moved) {
+  const moves = (findPlayer(after, myId).moves || []).length;
+  const old = pilot || { since: lastTime(before), moved: false };
+  storage.setPilot(gameId, { ...old, moved: old.moved || moved, ...at, moves });
+}
+
+const myTurn = (game, myId) => Boolean(game.next && game.next.id === myId);
+
+// One game: one action, and another as long as the reload after it says I am
+// next again (last in one turn, first in the next; Ben, 2026-12-26). Every
+// action is checked from scratch (decide). `budget` counts the moves the order
+// still allows as the pilot saw it, so a note read back stale cannot make it
+// drive more than ordered. Returns the log texts.
+async function driveGame(client, me, gameId) {
+  const texts = [];
+  let budget = null;
+  for (;;) {
+    const step = await driveOnce(client, me, gameId, budget);
+    if (step.text) texts.push(step.text);
+    if (!step.again) return texts;
+    budget = step.left;
+  }
+}
+
+// One action in one game, fresh from the server.
+// Returns { text, again, left }: `again` when the action went as planned, the
+// order goes on and I am next again; `left` the moves the order still allows.
+async function driveOnce(client, me, gameId, budget) {
+  const game = await loadGame(client, gameId);
+  const pilot = storage.getPilot(gameId);
+  const d = decide(game, me.id, me.login, pilot);
+  if (d.action === 'skip') return { text: parseOrder(game.notes) ? d.reason : null };
+  if (d.action === 'stop') {
+    await stopOrder(client, gameId, d.note);
+    return { text: runTexts.stopped(d.reason) };
+  }
+  if (budget != null && budget <= 0) return {};
+  if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy) {
+    d.last = true;
+    d.message = message(pilot, true, me.login);
+  }
+  if (d.action === 'crash') {
+    await client.crash(gameId);
+    const after = await loadGame(client, gameId);
+    if (!crashedAsPlanned(after, me.id, d.entry)) {
+      await stopOrder(client, gameId);
+      return { text: runTexts.stopped(stopTexts.crashElsewhere) };
+    }
+    remember(gameId, pilot, game, after, me.id, d.at, false);
+    return { text: runTexts.crashed(d.entry), again: myTurn(after, me.id), left: budget };
+  }
+  // start or move
+  const before = (findPlayer(game, me.id).moves || []).length;
+  try {
+    if (d.action === 'start') await client.chooseStart(gameId, d.entry, d.message);
+    else await client.move(gameId, d.entry, d.message);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status === 0) throw error;
+    await stopOrder(client, gameId);
+    return { text: runTexts.stopped(stopTexts.refused(error.status)) };
+  }
+  const after = await loadGame(client, gameId);
+  remember(gameId, pilot, game, after, me.id, d.at, true);
+  if (!arrived(after, me.id, d.entry, before)) {
+    await stopOrder(client, gameId);
+    return { text: runTexts.stopped(stopTexts.notArrived) };
+  }
+  const order = parseOrder(after.notes);
+  const count = Math.min(order && order.count ? order.count : 0, budget ?? Infinity);
+  const left = count - 1;
+  const text = (d.action === 'start' ? runTexts.started : runTexts.moved)(d.entry, d.last ? 0 : left);
+  if (left <= 0 || d.last) {
+    await stopOrder(client, gameId);
+    const why = d.lousy ? stopTexts.lousy : left <= 0 ? stopTexts.done : stopTexts.planEnd;
+    return { text: `${text} ${runTexts.stopped(why)}` };
+  }
+  await client.saveNote(gameId, setOrder(after.notes || '', left));
+  return { text, again: myTurn(after, me.id), left };
+}
+
+// One round. Returns { state: 'sulk' | 'idle' | 'worked', log: [{ gameId, name, text }] }.
+export async function runRound(client, me) {
+  let notes = null;
+  try {
+    notes = notesById(await client.listNotes());
+  } catch {
+    notes = null; // unknown: only the games where I am next are looked at
+  }
+  const ordered = notes ? Object.keys(notes).filter((id) => parseOrder(notes[id])).map(Number) : null;
+  if (ordered && ordered.length === 0) return { state: 'sulk', log: [] };
+  const games = await client.listGames(500);
+  const due = games.filter((g) => g.next && g.next.id === me.id && !g.finished && (!ordered || ordered.includes(g.id)));
+  const log = [];
+  for (const game of due) {
+    let texts;
+    try {
+      texts = await driveGame(client, me, game.id);
+    } catch (error) {
+      texts = [runTexts.failed(error)];
+    }
+    for (const text of texts) log.push({ gameId: game.id, name: game.name, text });
+  }
+  if (log.length === 0) return { state: 'idle', log };
+  return { state: 'worked', log };
+}

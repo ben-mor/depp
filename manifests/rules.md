@@ -64,3 +64,16 @@ What happens then is in [crash](crash.md).
 - Wall test as defined above (Ben, 2026-12-06).
 - `crashallowed: "forbidden"` changes nothing. A planned crash in such a game is not D.E.P.P.'s problem (yet).
 - `startdirection` (`classic` / `free`) is not checked. Plans start mid-game; at game start only "step 1 on a start field" is checked ([plan-check](plan-check.md)).
+
+## Seen on the server, not modelled yet
+
+- **Onto the finish from the start (checkpoints off):** not offered by the
+  server (152503, KaroWiki "Ziel"). With checkpoints on it is allowed
+  (152454, `startdirection: classic`, 13,1 → 12,2). Issue #3.
+- **Over the finish backwards, too fast:** in 152503 (map 1, checkpoints off,
+  `startdirection: classic`), turning around and driving back over the finish
+  line too fast ends in a crash (Ben, 2026-12-26). Still open: the speed from
+  which it crashes, whether only crossing or also landing on the finish counts,
+  and whether checkpoints or the start direction change it. Until then the
+  D.E.P.P. treats such a move as legal; the autopilot finds out from the
+  server's `possibles` (a crash is due, no `possibles`) and stops.

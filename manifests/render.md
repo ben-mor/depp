@@ -15,6 +15,10 @@ Used by the standalone UI and the bookmarklet's game view.
    The first invalid step is drawn in red with its number. (Red is the one fixed signal colour.)
    After a wrong crash restart, a red ring marks the correct reentry point.
    Entries put back by [plan-repair](plan-repair.md): dotted line, no numbers.
+   [Autopilot](autopilot.md): an orange ring (`#ff6601`, Ben) around
+   the field of the last move the D.E.P.P. may drive (`#depp-fuer-N-zuege`:
+   plan move N). Same size as the red ring; drawn after it. `drawGame` returns
+   `{ margin, cellSize }`; `fieldAtPoint(geometry, x, y)` turns a click into a field.
 5. **Current positions**: a filled circle per player in their colour.
 6. **Numbers**: tiny numbers (0.3 tile high, white outline) next to every drawn
    node, only readable when zoomed in. Moves above right, in the player's

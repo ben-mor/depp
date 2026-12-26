@@ -11,12 +11,14 @@
    - sets: `User-Agent: D.E.P.P.`
    - drops: cookies and all other request headers
    - returns status and body unchanged
-3. Anything else → `404`.
+3. `GET /move.php` and `GET /showmap.php` (with their query) → forwarded the same
+   way, for the [autopilot](autopilot.md). Karopapier takes the key there too.
+4. Anything else → `404`.
 
 ## Limits
 
 - Listens on `127.0.0.1` only, port `8052` (env `DEPP_PORT`).
-- Forwards only to `www.karopapier.de`, only paths starting with `/api/`.
+- Forwards only to `www.karopapier.de`, only paths starting with `/api/`, plus `/move.php` and `/showmap.php`.
 - No logging of keys. Logs method, path, status.
 
 ## Run

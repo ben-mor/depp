@@ -13,6 +13,9 @@ export function gameIdFromPath(pathname) {
   return match ? Number(match[1]) : null;
 }
 
+// The autopilot's list pages: /spiele/ (with any query) and /dran/.
+export const isListPage = (pathname) => /^\/(spiele|dran)\/?$/.test(pathname);
+
 // { name: 'rrggbb' } from the "Farben" cells of the page's player table.
 export function pageColors(doc) {
   const colors = {};

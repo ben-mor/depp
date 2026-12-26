@@ -24,7 +24,17 @@ Browsers do not allow setting `User-Agent` from page code, hence the header in p
 | `savePlan(id, entries)` | `PUT /api/planned-moves/{id}`, body `[{x, y, xv, yv}, …]` (values as strings, as in the docs) | [plan-repair](plan-repair.md), only on the user's click |
 | `saveNote(id, text)` | `PUT /api/notes/{id}`, body `{ "text": "…" }` | [plan-repair](plan-repair.md) note tags, only on the user's click |
 
-No other endpoints. No writes except `deleteKey` and the two plan-repair writes.
+For the [autopilot](autopilot.md), both transports (phase 1 through the proxy with the key; replies are HTML; only the status counts, not 2xx → `ApiError`):
+
+| Function | Request | Used for |
+|---|---|---|
+| `move(id, {x, y, xv, yv}, msg)` | `GET /move.php?GID=…&xpos=…&ypos=…&xvec=…&yvec=…[&movemessage=…]` | hand in one move |
+| `chooseStart(id, {x, y}, msg)` | `GET /move.php?GID=…&startx=…&starty=…[&movemessage=…]` | hand in the start field |
+| `crash(id)` | `GET /showmap.php?GID=…` | let the server do a planned crash |
+| `listNotes()` | `GET /api/notes` | all my notes `[{ id, text }]` (shape as in KaroAPI4J), to find games with an order |
+| `saveNote(id, text)` | as above | give an order, count down, stop |
+
+No other endpoints. No writes except `deleteKey`, the two plan-repair writes and the autopilot's.
 Writes send `Content-Type: application/json`.
 
 Phase 2 (bookmarklet) uses only `getGame` (through the 24 h map cache, like

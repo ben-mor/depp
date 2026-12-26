@@ -156,7 +156,7 @@ Its status line in `#statusinfo` moves into the bookmarklet script.
 - The source is public on GitHub; the loaded file is not minified, so anyone
   can read what runs.
 - The script talks to nothing but `/api/*` on karopapier.de (ground rule in the
-  [README](README.md)).
+  [README](README.md)); and the autopilot's `/move.php` and `/showmap.php` ([autopilot](autopilot.md)).
 - Whoever controls the GitHub page controls what runs in the user's session.
   For people who want to rule that out, the install page also offers a **pinned**
   bookmark: it loads a versioned file (`depp-<version>.js`) with
@@ -198,9 +198,17 @@ Plan repair: `http://localhost:8053/mock/plan/152393-b` loads that fixture plan
 and note in memory and logs them, so the button can be tried without the
 server.
 
-## Not here
+## The autopilot
 
-The autopilot comes later as its own part: **"Dramatisch Energischer Planungs
-Pilot"** (also D.E.P.P.). It loads with the same bookmark as the planner and
-runs on the game list (Spieleliste), not on a game page. Its manifest is
-stashed (`autopilot manifests`).
+**"Dramatisch Energischer Planungs Pilot"** (also D.E.P.P.), see
+[autopilot](autopilot.md). Same bookmark, same script. Where the script runs:
+
+| Page | What it adds |
+|---|---|
+| `/spiele/{id}` | the switch and view above; in the view the map menu `Lass den D.E.P.P. … ans Steuer!`, the orange ring and the order line under the checkpoints |
+| `/spiele/`, `/spiele/?…`, `/dran/` | the button `Lass den D.E.P.P. ans Steuer` next to the heading, and the run |
+| any other page | the short note as today |
+
+The note for other pages then reads `Öffne ein Spiel oder die Spieleliste, dann
+hilft dir der D.E.P.P.` The mock server also serves `references/spiele/_` at
+`/spiele/` and `references/dran` at `/dran/`.

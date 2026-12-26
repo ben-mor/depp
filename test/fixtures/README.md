@@ -111,3 +111,8 @@ plan-repair). `152453-before.json`: the game before (with map). Per scenario
 `a`–`f`: `152453-<x>-sent.json` (the plan written through the API) and
 `152453-<x>-saved.json` (the game after Ben opened and saved it in the app).
 Never refreshed.
+
+Test game 152454 (map 1, ZZZ 10, Ben alone), used to find out how `move.php`
+and a crash behave (manifest: autopilot). `152454-NN-<what>.json`: the game
+after each step of `scripts/move-test.mjs` (start field, moves, a refused
+move, the crash through `showmap.php`). Never refreshed.

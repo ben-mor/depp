@@ -25,7 +25,27 @@ export function createClient({ transport, getKey = () => null }) {
     return parse(response);
   }
 
+  // The autopilot's page calls (manifest: autopilot): HTML replies, only the status counts.
+  async function page(path) {
+    let response;
+    try {
+      response = await transport(path, { method: 'GET', key: getKey() });
+    } catch {
+      throw new ApiError(0, 'Server nicht erreichbar.');
+    }
+    if (!response.ok) throw new ApiError(response.status, `${path.split('?')[0]}: Status ${response.status}`);
+    return response.status;
+  }
+  const query = (values) => new URLSearchParams(Object.entries(values).filter(([, v]) => v != null)).toString();
+
   return {
+    // Hand in one move / the start field, optionally with a Bordfunk text.
+    move: (id, e, msg) => page(`/move.php?${query({ GID: id, xpos: e.x, ypos: e.y, xvec: e.xv, yvec: e.yv, movemessage: msg })}`),
+    chooseStart: (id, e, msg) => page(`/move.php?${query({ GID: id, startx: e.x, starty: e.y, movemessage: msg })}`),
+    // Lets the server do a due crash (as KaroRAUPE does).
+    crash: (id) => page(`/showmap.php?${query({ GID: id })}`),
+    // All my notes: [{ id: gameId, text }].
+    listNotes: () => request('/api/notes'),
     checkUser: () => request('/api/user/check'),
     listGames: (limit) => request(`/api/games?mine=1&limit=${limit}`),
     getGame: (id, withMap) => request(`/api/games/${id}?players=1&moves=1${withMap ? '&mapcode=1' : ''}`),

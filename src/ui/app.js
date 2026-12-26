@@ -7,6 +7,8 @@ import { gameView } from './gameView.js';
 import { settingsScreen } from './settings.js';
 import { logoutDialog } from './logout.js';
 import { loadGame } from '../data.js';
+import { giveOrder } from '../pilot.js';
+import { createPilot, PILOT_CSS } from './pilotButton.js';
 import * as storage from '../storage.js';
 
 export function startApp({ root, client }) {
@@ -20,7 +22,12 @@ export function startApp({ root, client }) {
     el('button', { type: 'button', onclick: () => showSettings() }, 'Einstellungen'),
     el('button', { type: 'button', onclick: () => askLogout() }, 'Abmelden'),
   );
-  root.append(el('header', {}, el('h1', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P.'), nav), main);
+  const header = el('header', {}, el('h1', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P.'), nav);
+  root.append(header, main);
+
+  // The autopilot's button, top right in the header while logged in (manifest: autopilot).
+  document.head.append(el('style', {}, PILOT_CSS));
+  const pilot = createPilot(client);
 
   let redraw = null;
   window.addEventListener('resize', () => redraw && redraw());
@@ -28,6 +35,8 @@ export function startApp({ root, client }) {
   const show = (content, { inGame = false } = {}) => {
     redraw = null;
     nav.hidden = !storage.getKey();
+    if (storage.getKey() && storage.getUser()) pilot.ensure(document, header);
+    else pilot.leave();
     refreshButton.hidden = !inGame;
     clear(main).append(content);
   };
@@ -73,7 +82,12 @@ export function startApp({ root, client }) {
       loading(`Lade Spiel ${gameId} …`);
       const game = await loadGame(client, gameId);
       const myId = storage.getUser().id;
-      const { view, draw } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text) });
+      const onOrder = (count) =>
+        giveOrder(client, gameId, count).then(
+          () => showGame(gameId, count > 0 ? `Auftrag für ${count} ${count === 1 ? 'Zug' : 'Züge'} in der Notiz.` : 'Auftrag aus der Notiz gelöscht.'),
+          (error) => showGame(gameId, `Speichern fehlgeschlagen (PUT /api/notes/${gameId}, Status ${error?.status ?? 0}).`),
+        );
+      const { view, draw } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text), onOrder });
       show(view, { inGame: true });
       redraw = draw;
       refreshButton.onclick = () => showGame(gameId);
@@ -86,6 +100,7 @@ export function startApp({ root, client }) {
   }
 
   function logout(message) {
+    pilot.leave();
     storage.clearAll();
     showLogin(message);
   }

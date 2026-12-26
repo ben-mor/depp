@@ -1,4 +1,5 @@
-// Phase 1 only: serves dist/depp.html and forwards /api/* to Karopapier
+// Phase 1 only: serves dist/depp.html and forwards /api/* (and the autopilot's
+// /move.php and /showmap.php) to Karopapier
 // (manifest: proxy). No dependencies.
 
 import { createServer } from 'node:http';
@@ -9,8 +10,10 @@ const HOST = '127.0.0.1';
 const API = 'https://www.karopapier.de';
 const PAGE = new URL('../dist/depp.html', import.meta.url);
 const FORWARDED_METHODS = new Set(['GET', 'DELETE']);
-// PUT only for the two writes of plan-repair.
+// PUT only for the two writes of plan-repair (and the autopilot's note).
 const WRITABLE = /^\/api\/(planned-moves|notes)\/\d+$/;
+// The autopilot's two page calls (manifest: autopilot), GET only.
+const PILOT_PAGES = new Set(['/move.php', '/showmap.php']);
 const MAX_BODY = 100_000;
 
 function log(request, status) {
@@ -75,6 +78,7 @@ const server = createServer((request, response) => {
   if (request.method === 'GET' && (path === '/' || path === '/index.html')) return servePage(request, response);
   if (path.startsWith('/api/') && FORWARDED_METHODS.has(request.method)) return forward(request, response);
   if (request.method === 'PUT' && WRITABLE.test(path)) return forward(request, response);
+  if (request.method === 'GET' && PILOT_PAGES.has(path)) return forward(request, response);
   return notFound(request, response);
 });
 

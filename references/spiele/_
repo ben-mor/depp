@@ -1,0 +1,1222 @@
+<html><head>
+        <meta charset="UTF-8">
+        <meta name="theme-color" content="#333399">
+        <title>Karopapier - Autofahren wie in der Vorlesung</title>
+        <style>
+            .mobile-nav{background-color:#fff;border-top:1px solid #339;bottom:0;display:flex;flex-direction:column;height:50px;position:fixed;transition-duration:.5s;transition-property:height;width:100vw;z-index:2147483647}.mobile-nav-quicklinks{display:flex;flex-direction:row;height:75px}.mobile-nav-toggle{display:flex;width:50px}.mobile-nav-toggle img{margin:auto}.mobile-nav-item{display:flex;flex:1}.mobile-nav-item a{margin:auto}.mobile-menu{background-image:url(/images/background.jpg);border:0;min-height:0;overflow:auto;width:100vw}.mobile-menu-shown{height:90vh}
+        </style>
+        <link rel="stylesheet" href="">
+        <link rel="stylesheet" href="/app/appcss.5ded2c.css">
+        <link rel="stylesheet" type="text/css" href="/css/karo.css?v=20251212">
+        <link rel="stylesheet" href="/css/theme.css">
+        <link rel="stylesheet" href="/css/quicktip/quicktip.css?v=1511511124346">
+        <link rel="manifest" href="/manifest.json">
+                    <link rel="stylesheet" type="text/css" media="screen" href="/themes/black/css/theme.css">
+                        
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+                
+        <style type="text/css">
+            .unread {
+                animation: wobble 2s infinite;
+            }
+        </style>
+
+        <script async="" src="//stats.kenorland.de/matomo.js"></script><script>
+            var _paq = window._paq = window._paq || [];
+        </script>
+                    <!-- Matomo -->
+            <script>
+                /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+                _paq.push(['trackPageView']);
+                _paq.push(['enableLinkTracking']);
+                _paq.push(['requireCookieConsent']);
+                (function() {
+                    var u = "//stats.kenorland.de/";
+                    _paq.push(['setTrackerUrl', u + 'matomo.php']);
+                    _paq.push(['setSiteId', '1']);
+                    var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
+                    g.async = true;
+                    g.src = u + 'matomo.js';
+                    s.parentNode.insertBefore(g, s);
+                })();
+            </script>
+            <!-- End Matomo Code -->
+            <link rel="preload" as="style" href="/app/220.62d918.css"><style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style><link id="favicon" type="image/x-icon" rel="shortcut icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABc0lEQVQ4T62TsUsCYRjGf59acYuDcFskpKBLS0McjYcI19SSi0pDmzc1exwEUkuhhkdFZOB/0KKkQwUtQdTQ5tTSFtjaqVxknJVccVDP9PJ+z/fj4f3eT3CHwx8kXMCGteH2ONFPxvVXeXm+AXRdx7KsXwGTnv9LUGqWPk4AY8UY1z/1XfkGqKpKZDGCHJIZOAN6wx7Hz8f+ALFYDEVRSO2ksC9sQiLEcHVIa6vlDSgWiwghcBwHcS9IziTRHjRujm44a54RGARQlhS2T7e9AYZhfFwWAu5AC2tkXjLUn+qUU2UWpAUSWoLaZs0b4JVACkjMT89Tni1zdXuFuW5iXVvegMkZvCsajaKsKexd7tHROyR3k1S0ij9AOBwmn8+TPc/SNbos7y9jqia5x5w/QDqdRpbl0VO2223i8Ti2Y9N3+p8Ary1zNTc1h3qo0jhoIEkStm3TD/XB9PkXqrNVCnIBMRQEg8FR79V5HS2UrwSuvDxvYgDOGZaWwCAAAAAQZGVCR0NBRTBEOTJGNUVDOUU2NjVDzhMqAAAAAElFTkSuQmCC"></head>
+    <body class="menu-visible">
+        <div class="menu-container desktop-only" style="width: 250px; min-width: 250px;"><div class="menu karoborder-always"><span class="karoage">Karopapier ist seit 5.2.2002 schon 24.8569606 Jahre für Euch da!</span><br>
+
+<div style="display: flex; justify-content: space-between">
+    <b>Hallo Ben Mor</b>
+    <a href="/abmelden" style="font-size: 12px">Logout</a>
+</div>
+
+
+<ul class="menulinks">
+    <li style="display:flex; justify-content: space-between; position: relative">
+        <a href="/">Home</a>
+        <a href="/suche" class="js-applink"><img src="/images/search.png" style="position: absolute; right: 0;top:0; width: 40px"></a>
+    </li>
+    <div class="adventskarolender"><div><span><b>AdventsKarolender</b></span><div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+1
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Action-Adventskarolender</h2>
+        Karo läuft schon viel zu lange einfach so wie es läuft zu rund. Zu wenige unerwartet neue Fehler, zu wenige Änderungen, über die man sich aufregen kann, zu wenige Neuerungen, die niemand haben will und zu wenige neue Bugs... Es ist Zeit für einen Action-Adventskarolender... So wie früher, mit wilden Dingen, die erst nicht funktionieren und dann am nächsten Tag gefixt werden...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+2
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Bald kommts...</h2>
+        Heute hat Didi die letzten von ultimate vorgeschlagenen Änderungen am großen Zug-Umbau eingebaut. Könnten wir morgen vielleicht dann ausrollen, was?
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+3
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>PermaChat</h2>
+        Wer nichts verpassen will kann sich jetzt jede Chat Nachricht als Push schicken lassen. <a href="/benachrichtigungen">Hier einstellen</a>
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+4
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Youtube Shorts</h2>
+        Der Chat macht jetzt auch Previews für Links auf youtube shorts
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+5
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Smilies willkommheißen dich</h2>
+        Die alten smilies, die von RealMurphys "smilies.welcomes-you.com" kamen, hat er mir freundlicherweise zur Verfügung gestellt - und jetzt werden sie im Browser umgebogen und wieder dargestellt. Aktuell passiert das lediglich in deinem HTML-fähigen Anzeige-Dings
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+6
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Großes Update für Entwickler</h2>
+        Euch wumpe - für mich schön und ein weiterer Schritt für ein zukünftiges karopapier... Die Entwicklung wird jetzt lokal für mich oder auch mal nen ultimate einfacher
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+7
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Bild-Hochlade-Chat-Plus</h2>
+        Bilder können ja schon seit einiger Zeit im Chat einfach rein-eingefügt werden, mit [Strg]+v und so... Jetzt gibts dazu auch ein ordentliches + zum hinzufügen. Das geht dann auch auf dem Handtelefon
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+8
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Karopapier als PDF</h2>
+        Mit großem Entsetzen habe ich festgestellt, dass die Dateien zum Ausdrucken unter https://www.karopapier.de/zeuch nicht mehr verfügbar waren. Es war ein großer Türchen-Aufwand, dies wiederherzustellen!!!!11!!!
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+9
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Karo Chatbot kann Wiki</h2>
+        Der Chatbot kann jetzt mehr oder weniger erfolgreich auf das wiki zugreifen und Artikel suchen - und das manchmal sinnvoll zusammenfassen...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+10
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>API Doku</h2>
+        Ein paar mehr URLs sind aufgeführt...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+11
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Türchen auf, Türchen zu</h2>
+        Ganz wichtig!! Wenn du ein neues Türchen aufmachst, geht ein gerade offenes Türchen zu. Dann liegen die nicht mehr übereinander...
+    </div>
+</div>
+
+
+</div><div class="tuerchen open"><div class="js-tor tuerchen-inner">
+    <span>
+12
+    </span>
+</div>
+
+<div class="tuerchen-text js-content">
+    <div class="tuerchen-close">❌</div>
+    <div style="margin: auto">
+        <h2>Smilies per API</h2>
+        Die RealMurphy'schen Smilies gibts jetzt auch als Liste per API - ich fürchte, ich ahne, was ulli vor hat...
+    </div>
+</div>
+
+
+</div><div class="tuerchen late"><div class="js-tor tuerchen-inner">
+    <span>
+13
+    </span>
+</div>
+
+
+</div><div class="tuerchen late"><div class="js-tor tuerchen-inner">
+    <span>
+14
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+15
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+16
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+17
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+18
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+19
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+20
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+21
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+22
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+23
+    </span>
+</div>
+
+
+</div><div class="tuerchen"><div class="js-tor tuerchen-inner">
+    <span>
+24
+    </span>
+</div>
+
+
+</div></div></div></div>
+    <li><a href="/forum.php?forumid=4">Neues</a></li>
+    <li><a href="//block.karopapier.de/">Ganz Neues</a></li>
+    
+
+    <li><a href="/suche" class="js-applink">Suche</a></li>
+    <li><a href="/susi.php">Susi von Karo</a></li>
+    
+    <li>
+        <div class="submenu">
+            <span>Das Spiel</span>
+            <ul>
+                <li><a href="/regeln">Spielregeln</a></li>
+                <li><a href="//wiki.karopapier.de/FAQs">FAQs</a></li>
+                
+                <li><a href="/wunschzettel">Wunschzettel</a></li>
+                
+            </ul>
+        </div>
+    </li>
+
+    
+    <li>
+        <div class="submenu submenu-expanded">
+            <span>Laufende Spiele</span>
+            <ul>
+                <li><a href="/spiele/?mine=0">Alle</a></li>
+                <li><a href="/spiele/">Suche (Nur meine)</a></li>
+                <li><a href="/dran" class="js-applink">Ich bin dran</a></li>
+            </ul>
+        </div>
+    </li>
+
+<!--    <li>-->
+<!--        <div class="submenu">-->
+<!--            <span>Neue Spiele</span>-->
+<!--            <ul>-->
+                <li style="padding: 5px 0 10px"><a href="/erstellen" class="js-applink"><b>Spiel erstellen</b></a></li>
+<!--                <li><a href="/newgame.php">... oder so wie 2002</a></li>-->
+<!--                <li><a href="/creategame.php">... oder so wie 2007</a></li>-->
+<!--            </ul>-->
+<!--        </div>-->
+<!--    </li>-->
+
+    <li>
+        <div class="submenu">
+            <span>Karten</span>
+            <ul>
+                <li><a href="/kartenbewertung">Kartenbewertung</a></li>
+                <li><a href="/kartendesign.php">Kartendesign</a></li>
+                <li><a href="/editor" class="js-applink">KaMEL - Karteneditor</a></li>
+                <li><a href="/usermap">Eigene Karten der Spieler</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Community</span>
+            <ul>
+                <li><a href="/users.php">Wer spielt mit?</a></li>
+                <li><a href="/wer-wohnt-wo">Wer wohnt wo?</a></li>
+                <li><a href="/wer-wen-wie" class="js-applink">Wer-Wen-Wie</a></li>
+                <li><a href="/signup.php">Neue(n) einladen</a></li>
+                <li><a href="/addicts">Karo-Addicts</a></li>
+                <li><a href="/toploader.php">Aktivste Einlader</a></li>
+                <li><a href="/mailer.php">Mail an Mitspieler</a></li>
+                <li><a href="/zettel" class="js-applink">Zettel an Mitspieler</a></li>
+                <li><a href="/birthdays.php">Geburztaxkinder</a></li>
+                <li><a href="/stats.php">Statistiken</a></li>
+                <li><a href="/polls.php">Umfragen</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Einstellungen</span>
+            <ul>
+                <li><a class="submenulink" href="/einstellungen">Daten/Einstellungen</a></li>
+                <li><a href="/benachrichtigungen" class="js-applink">Benachrichtigungen</a></li>
+                <li><a class="submenulink" href="/geomapenter.php">Mein Wohnort</a></li>
+                <li><a class="submenulink" href="/passwort">Passwort</a></li>
+                <li><a class="submenulink" href="/karte.php">Kartendarstellung</a></li>
+                <li><a class="submenulink" href="/faulpelz.php">FAUL:PELZ</a></li>
+                <li><a class="submenulink" href="/altpapiertonne">Abmelden/Löschen</a></li>
+            </ul>
+        </div>
+    </li>
+
+    <li>
+        <div class="submenu">
+            <span>Foren</span>
+            <ul>
+                <li><a href="/forum.php?forumid=1">Allgemeines Forum</a></li>
+                <li><a href="/forum.php?forumid=3">Bugfinder</a></li>
+                <li><a href="/forum.php?forumid=4">Didis Newsforum</a></li>
+                <li><a href="/forum.php?forumid=6">International Board</a></li>
+                <li><a href="/forum.php?forumid=5">KaroWiki</a></li>
+                <li><a href="/forum.php?forumid=8">Meisterschaften und Ranglisten</a></li>
+                <li><a href="/forum.php?forumid=7">Umgefallener Reissack</a></li>
+                <li><a href="/forum.php?forumid=2">Wunschzettel</a></li>
+            </ul>
+        </div>
+    </li>
+
+    
+
+    <li>
+        <div class="submenu">
+            <span>Rund um Karopapier</span>
+            <ul>
+                <li><a href="/zufi">ZUFI</a></li>
+                <li><a href="//wiki.karopapier.de" target="_blank">KaroWiki</a></li>
+                <li><a href="/zeuch">KaroZeuch</a></li>
+            </ul>
+        </div>
+    </li>
+    
+    <li><a href="/chat" class="js-applink">Chat</a></li>
+    <li><a href="/karolenderblatt">Karolenderblatt</a></li>
+    <li onclick="dranfenster()" class="clickable">Popup</li>
+    
+    <li>&nbsp;</li>
+    <li><a href="https://www.nichtdran.de/" target="_blank">Nicht dran?</a></li>
+    <li><a href="/blocker">Blockerliste</a></li>
+    <li><a href="/support.php">Support karopapier</a></li>
+    <li><a href="/rechtliches">Rechtliches</a></li>
+    <li><a href="/links">Schamlose Eigenwerbung</a></li>
+    <li><a href="javascript:fluch()">Verwirre mich!</a></li>
+</ul>
+<script>
+    function dranfenster() {
+        window.open("/dran.php?dranbin=1", "Karo", "width=20,height=20");
+    }
+
+    function fluch() {
+        if (typeof Fluchstaben === 'undefined') {
+            const s = document.createElement('script');
+            s.src = '/js/Fluchstaben.js?v=' + Math.round(Math.random() * 1000000);
+            s.onload = () => {
+                doFluch();
+            }
+            document.body.appendChild(s);
+        } else {
+            doFluch();
+        }
+    }
+
+    function doFluch() {
+        new Fluchstaben(document.body, .7);
+    }
+</script>
+
+<p style="text-align: center">
+    Zugzähler: <br><b><span class="moveCount">41351380</span></b><br>seit dem Relaunch am 18.06.03
+</p>
+<div class="js-version"><div>Version vom 01.12.2026:<br>
+<a href="/version">Action-Adventskarolender</a>
+
+</div></div>
+</div></div>
+        <div class="container">
+            <div class="broadcast-wrapper"></div>
+            <div class="game-notifications-wrapper"></div>
+            <header>
+                <ul class="top-nav medium-above-only"><li><img class="menu-toggle" src="/images/karoicons/menu-toggle.jpg"></li>
+
+<li><a href="/dran" class="js-applink">
+    Dran
+    
+    (2)
+    
+</a></li>
+<li><a href="/chat" class="js-applink">Chat</a></li>
+<li><a href="/erstellen" class="js-applink">Neues Spiel</a></li>
+<li><a href="/susi.php">Susi</a></li>
+<li><a href="/zettel" class="js-applink">Zettel</a></li>
+
+</ul>
+                                    <div class="header-dran-preview"></div>
+                    <div class="header-user-infobar medium-above-only"></div>
+                            </header>
+            <section class="content transition-fade" id="swup">
+                
+                
+                    <div class="karoborder">
+        <h1>Spiele</h1>
+        <p class="mod-info">Wo ist die alte Ansicht? - Wegen Sicherheitsbedenken geschlossen. Was fehlt hier?</p>
+
+                <form name="game_filter" method="post">
+        <table id="game_filter"><tbody><tr>
+        <td><label for="game_filter_name">Spielname</label></td>
+        <td><input type="text" id="game_filter_name" name="game_filter[name]"></td>
+    </tr><tr>
+        <td><label for="game_filter_nameStart">Nur am Namensanfang suchen</label></td>
+        <td><input type="checkbox" id="game_filter_nameStart" name="game_filter[nameStart]" value="1" checked="checked"></td>
+    </tr><tr>
+        <td><label class="required">Beendet?</label></td>
+        <td><div id="game_filter_finished"><input type="radio" id="game_filter_finished_0" name="game_filter[finished]" required="required" value="0"><label for="game_filter_finished_0">Egal</label><input type="radio" id="game_filter_finished_1" name="game_filter[finished]" required="required" value="1"><label for="game_filter_finished_1">Ja</label><input type="radio" id="game_filter_finished_2" name="game_filter[finished]" required="required" value="2" checked="checked"><label for="game_filter_finished_2">Nein</label></div></td>
+    </tr><tr>
+        <td><label for="game_filter_favourites">Nur Favoriten?</label></td>
+        <td><input type="checkbox" id="game_filter_favourites" name="game_filter[favourites]" value="1"></td>
+    </tr><tr>
+        <td><label for="game_filter_mine">Nur meine?</label></td>
+        <td><input type="checkbox" id="game_filter_mine" name="game_filter[mine]" value="1" checked="checked"></td>
+    </tr><tr>
+        <td><label for="game_filter_mapId">Auf Karte</label></td>
+        <td><select id="game_filter_mapId" name="game_filter[mapId]"><option value=""></option><option value="1">1: Die Erste</option><option value="2">2: Die Zweite</option><option value="3">3: Die Dritte</option><option value="4">4: (unbekannt)</option><option value="5">5: (unbekannt)</option><option value="6">6: (unbekannt)</option><option value="7">7: Sachsenring</option><option value="8">8: Eurospeedway</option><option value="9">9: Dragster-Race</option><option value="10">10: Fährt sowieso niemand, taugt auch nicht so viel</option><option value="11">11: Go for Gold</option><option value="12">12: Yaba hatte viel Zeit</option><option value="13">13: (unbekannt)</option><option value="14">14: (unbekannt)</option><option value="15">15: Hindernissrennen</option><option value="16">16: Inkateppich</option><option value="17">17: Nürburgring</option><option value="18">18: Fruitmap</option><option value="19">19: The Cube</option><option value="20">20: Scorpion</option><option value="21">21: Rennstrecke</option><option value="22">22: Das Weeeeee</option><option value="23">23: Bald ist Weihnachten</option><option value="24">24: More Ways</option><option value="26">26: Schnecke</option><option value="27">27: Holperstrecke</option><option value="28">28: Kreuzzug</option><option value="29">29: FHTW Berlin I</option><option value="33">33: Highway To Hell</option><option value="34">34: Flugplatz</option><option value="35">35: Speedway</option><option value="36">36: Regenwaldpiste</option><option value="37">37: Nadelöhr II</option><option value="38">38: Gentlemen's Agreement</option><option value="40">40: CS-Kurve</option><option value="41">41: Karofisch</option><option value="42">42: Karokatze</option><option value="43">43: Karo-F</option><option value="44">44: Tux</option><option value="45">45: Gruß aus Braunschweig</option><option value="46">46: Noch ne Rundstrecke</option><option value="49">49: Vermondy</option><option value="50">50: Planet Apes</option><option value="51">51: You've Got Mail</option><option value="53">53: Flussschleife</option><option value="54">54: Klapperschlange II</option><option value="55">55: Rush Hour</option><option value="56">56: Interlagos</option><option value="57">57: Dubya</option><option value="58">58: Eisbären Berlin</option><option value="61">61: Mushroom Cup - Mario Circuit 1</option><option value="62">62: Mushroom Cup - Donut Plains 1</option><option value="63">63: Mushroom Cup - Ghost Valley 1</option><option value="64">64: Mushroom Cup - Bowser Castle 1</option><option value="65">65: Mushroom Cup - Mario Circuit 2</option><option value="66">66: Flower Cup - Choco Island 1</option><option value="67">67: Flower Cup - Ghost Valley 2</option><option value="68">68: Flower Cup - Donut Plains 2</option><option value="69">69: Flower Cup - Bowser Castle 2</option><option value="70">70: Flower Cup - Mario Circuit 3</option><option value="71">71: Star Cup - Koopa Beach 1</option><option value="72">72: Star Cup - Choco Island 2</option><option value="73">73: Star Cup - Bowser Castle 3</option><option value="74">74: Star Cup - Vanilla Lake 1</option><option value="75">75: Star Cup - Mario Circuit 4</option><option value="76">76: Special Cup - Donut Plains 3</option><option value="77">77: Special Cup - Koopa Beach 2</option><option value="78">78: Special Cup - Ghost Valley 3</option><option value="79">79: Special Cup - Vanilla Lake 2</option><option value="80">80: Special Cup - Rainbow Road</option><option value="82">82: Istanbuler Ehrenrunde</option><option value="83">83: Checkpoint-Strecke</option><option value="84">84: Race the Leaf</option><option value="85">85: Race the other Leaf</option><option value="86">86: Karopapier</option><option value="87">87: Stern</option><option value="88">88: Nicki Lauda</option><option value="89">89: Kaffeepause</option><option value="90">90: Einfach den Pfeilen folgen</option><option value="91">91: Deutschlandtour</option><option value="92">92: Schnitzeljagd</option><option value="93">93: Dove</option><option value="94">94: Taschenrechner</option><option value="95">95: Moebius</option><option value="96">96: Wheel</option><option value="97">97: KS Raceway</option><option value="98">98: Hauskarte des ZoC-Clans</option><option value="99">99: Honeynut Loops</option><option value="101">101: Flora Ring</option><option value="102">102: Flowerpower</option><option value="103">103: KaroHawaii</option><option value="104">104: Chaosmap</option><option value="105">105: XOSOFOX</option><option value="107">107: Binford</option><option value="108">108: Für Annie :wavey:</option><option value="109">109: Das Haus vom Nikolaus</option><option value="110">110: Final Lap</option><option value="111">111: Yin und Yang</option><option value="112">112: Bass-Dezett</option><option value="114">114: Fischi</option><option value="116">116: Silbermond</option><option value="117">117: Lets rock</option><option value="118">118: lol</option><option value="119">119: Monaco</option><option value="120">120: 1vs1vs1vs1</option><option value="121">121: Knubbelbubbeldings</option><option value="122">122: Bahrain</option><option value="123">123: Miez</option><option value="124">124: Bunt</option><option value="125">125: Luis Royo</option><option value="126">126: Audi</option><option value="127">127: Ball</option><option value="128">128: Chaos</option><option value="129">129: KingT</option><option value="130">130: Europa</option><option value="131">131: Vatikan für Thargor</option><option value="132">132: Kuh</option><option value="133">133: Coke</option><option value="134">134: :ZZZsleep:</option><option value="135">135: Schnuller</option><option value="136">136: KaroKaffee</option><option value="137">137: Schneeman</option><option value="138">138: Kreis</option><option value="139">139: Kurven</option><option value="140">140: Klammeräffchen</option><option value="141">141: Klammeraffe</option><option value="142">142: Sanduhr</option><option value="143">143: Jodys kleiner Knoten</option><option value="145">145: Ribba, 24x18cm, 6.50 Euro / Stück</option><option value="146">146: Dodekaeder</option><option value="147">147: Serpentinen</option><option value="148">148: Hypno-Spirale</option><option value="149">149: Gegenverkehr</option><option value="150">150: High Noon</option><option value="151">151: Malefiz</option><option value="152">152: Brno</option><option value="153">153: Formula Karro</option><option value="154">154: Parkanlage</option><option value="155">155: 9er-Ei</option><option value="156">156: Karostreckenbaustelle</option><option value="157">157: Kaninchenbau</option><option value="158">158: Mehr Kurven</option><option value="159">159: Kartbahn Jena</option><option value="160">160: Car</option><option value="161">161: Maus</option><option value="162">162: Keks</option><option value="163">163: Wechselseitig</option><option value="164">164: Notenschlüssel</option><option value="165">165: Minicar</option><option value="166">166: Blume</option><option value="167">167: Rostock</option><option value="168">168: Baustelle</option><option value="169">169: Helix2D</option><option value="170">170: Jodys kleine Fahrschule</option><option value="171">171: Haeh?</option><option value="172">172: Freiheitsstatue</option><option value="173">173: Schneeflocke</option><option value="174">174: Billard</option><option value="175">175: Bananenmann</option><option value="176">176: Blumen 2</option><option value="178">178: Cityrace</option><option value="179">179: F1 Australien</option><option value="180">180: F1 Shanghai</option><option value="181">181: Sandbowl</option><option value="182">182: Mensch ärgere Dich nicht</option><option value="183">183: F1-Brasilien</option><option value="184">184: Karo Speedway</option><option value="185">185: Auge</option><option value="187">187: Yun2</option><option value="188">188: Karo Wave</option><option value="189">189: Honey</option><option value="190">190: Twister</option><option value="191">191: Doppelkringel</option><option value="192">192: WoWeiltWobbel? WeitWeg!</option><option value="193">193: Promille-Tomate</option><option value="194">194: Lutter-Rundkurs</option><option value="195">195: Freundschaftsbaendchen</option><option value="196">196: Karo Slick</option><option value="197">197: Le Mans</option><option value="198">198: Bitriangularis</option><option value="199">199: Labyrinth</option><option value="200">200: Voll auf die Zwolf</option><option value="201">201: Sandbowl</option><option value="202">202: Karo Wave</option><option value="203">203: Karo Colorarena</option><option value="204">204: Karo Circles</option><option value="205">205: Karo Man</option><option value="206">206: LariFari-Safari von Ari</option><option value="207">207: Ari die Meerjungfrau</option><option value="208">208: kili laesst das Licht heraus</option><option value="209">209: KaroField Nose</option><option value="210">210: Hockenheim-Ring</option><option value="211">211: F1 Bahrain</option><option value="212">212: 13,5%</option><option value="213">213: Malaysia</option><option value="214">214: Peace</option><option value="215">215: Dead Parrot</option><option value="216">216: The Door</option><option value="217">217: Adventskarolender</option><option value="218">218: Gingerbread Man</option><option value="219">219: Paket</option><option value="220">220: Weihnachtsbaum</option><option value="221">221: Zierschleife</option><option value="222">222: QRopapier</option><option value="223">223: Paket</option><option value="224">224: KRAKE</option><option value="225">225: Papierboot</option><option value="226">226: RoundRobin</option><option value="227">227: RoundRobin</option><option value="228">228: Fahrrad</option><option value="229">229: Karo Blatt</option><option value="230">230: Karotubbie</option><option value="231">231: Jack Skellington</option><option value="232">232: Super Sonic Race</option><option value="233">233: Slyway</option><option value="234">234: Slyway</option><option value="235">235: Kerope</option><option value="236">236: Kart Buckmore Park</option><option value="237">237: Kart Wackersdorf</option><option value="238">238: Cornered</option><option value="239">239: Biest</option><option value="240">240: Tetrominos</option><option value="241">241: Sym</option><option value="242">242: Kart Zuera</option><option value="243">243: Karocamp2019</option><option value="244">244: Kart Genk</option><option value="1000">1000: Nachtrennen</option><option value="1001">1001: Nachtkurven</option><option value="1002">1002: Kurven in der Nacht</option><option value="1003">1003: Meteoritenfeld</option><option value="1004">1004: The Maze</option><option value="1005">1005: Demo: Kartograph</option><option value="1006">1006: Demo: Irrkartengenerator</option><option value="10000">10000: Handy</option><option value="10001">10001: Sly</option><option value="10002">10002: XOSOFOX</option><option value="10003">10003: bierglas</option><option value="10004">10004: Super Mario Kart - Regenbogen-Boulevard - TEST</option><option value="10005">10005: Teilchenbeschleuniger</option><option value="10006">10006: Simons Cat</option><option value="10007">10007: Sly them All</option><option value="10008">10008: 9-Way</option><option value="10009">10009: HURZ</option><option value="10010">10010: FURZ</option><option value="10011">10011: Brille? Ente!</option><option value="10012">10012: XOSOFOX extended</option><option value="10013">10013: CraZZZy Crash Challenge - Mit dem Fluss</option><option value="10014">10014: CraZZZy Crash Challenge - Wechselseitig</option><option value="10015">10015: Circles</option><option value="10016">10016: Teach.gif</option><option value="10017">10017: Kart Clay Pigeon</option><option value="10018">10018: Kart Whilton Mill</option><option value="10019">10019: Kart Cumbria</option><option value="10020">10020: Kart Genk</option><option value="10021">10021: Kart La Conca</option><option value="10022">10022: Kart Le Mans</option><option value="10023">10023: Kart Naples</option><option value="10024">10024: Kart PFI</option><option value="10025">10025: Kart Shenington</option><option value="10026">10026: Kart South Garda</option><option value="10027">10027: Sharkaronado</option><option value="10028">10028: Rock'n'roll</option><option value="10029">10029: Sly-Hindernisse - Einseitig</option><option value="10032">10032: Doppelquadrat-Rundstrecke</option><option value="10033">10033: Sayris Zauberwuerfel</option><option value="10035">10035: goodysayribaer Karte</option><option value="10036">10036: InvFish</option><option value="10038">10038: SD Card</option><option value="10039">10039: Tempelhof</option><option value="10041">10041: TXL for ever</option><option value="10042">10042: TXL - Departure 26R</option><option value="10043">10043: Karolettenpapier</option><option value="10044">10044: Shit</option><option value="10045">10045: Klo</option><option value="10046">10046: Eisbär</option><option value="10047">10047: KUSEs Minikarocampkarte</option><option value="10048">10048: KaKiWo - Minikarocamp</option><option value="10049">10049: HAKA - Minikarocamp</option><option value="10050">10050: Seeaal</option><option value="10051">10051: Geocache</option><option value="10053">10053: Karocamp 2022</option><option value="10054">10054: Kommt Kili? Konnektivität kaputt. Kili kriegt Krise, kapituliert komplett.</option><option value="10055">10055: Stern (MOD)</option><option value="10056">10056: 1vs1vs1vs1 (MOD)</option><option value="10057">10057: Regenwaldpiste (MOD)</option><option value="10058">10058: Karostreckenbaustelle (MOD)</option><option value="10059">10059: Verkehrsübungsplatz</option><option value="10060">10060: Karo Chaos</option><option value="10061">10061: Karo Spaceinvaders</option><option value="10063">10063: Karo Pingpong</option><option value="10093">10093: Berliner Minikarocamp vom September 2023</option><option value="10355">10355: Karo_Crossway</option><option value="10519">10519: ISO 216</option><option value="10605">10605: SD - Black Bridges Reserve</option><option value="12148">12148: Lari Fari Safari Vari</option><option value="12332">12332: Zitate2</option><option value="12478">12478: Menschen-ärgert-Euch</option><option value="12548">12548: Zitate3</option><option value="12642">12642: Mark&amp;Bein-Autorennen</option><option value="12728">12728: Funkturm</option><option value="13008">13008: 110 Sascha</option><option value="13352">13352: Rund um Berlin</option></select></td>
+    </tr><tr>
+        <td><label for="game_filter_sort" class="required">Sortiert nach</label></td>
+        <td><select id="game_filter_sort" name="game_filter[sort]"><option value="blocktime">Dran (seit)</option><option value="blocktime2" selected="selected">Dran (absteigend)</option><option value="gid">Game Id</option><option value="gid2">Game Id (absteigend)</option><option value="name">Name</option><option value="mapid">Karte</option></select></td>
+    </tr><tr>
+        <td><label for="game_filter_userId">Spiele von bzw. mit (wenn "Nur meine")</label></td>
+        <td><select id="game_filter_userId" name="game_filter[userId]"><option value=""></option><option value="3089">---</option><option value="2582">103</option><option value="3038">123456</option><option value="239">[lunatic]suicide</option><option value="1823">A300</option><option value="3198">Abu San</option><option value="900">Agent-X</option><option value="1168">Akari</option><option value="3357">Altpapieruser1404609</option><option value="3352">Altpapieruser2255223</option><option value="3354">Altpapieruser2525763</option><option value="3355">Altpapieruser2625871</option><option value="3205">Altpapieruser3157496</option><option value="3351">Altpapieruser3584817</option><option value="3358">Altpapieruser4374958</option><option value="3353">Altpapieruser4439250</option><option value="3359">Altpapieruser5222095</option><option value="3364">Altpapieruser7585442</option><option value="3320">Altpapieruser9001561</option><option value="3356">Altpapieruser9502301</option><option value="1578">Anaxaros</option><option value="3349">andre</option><option value="2321">andreu73</option><option value="3030">anidonan</option><option value="617">Anonymaus</option><option value="3182">Anthropophagos</option><option value="1717">anton</option><option value="3251">antonicc</option><option value="2231">aristarch</option><option value="3232">aslifdubzvaosilfdub</option><option value="3337">astrid</option><option value="3029">atax</option><option value="723">Atomy</option><option value="3273">augsteinboson</option><option value="233">Baertman</option><option value="3266">baikaa</option><option value="1912">Balteatus</option><option value="1791">Basileus</option><option value="3026">bduddy</option><option value="1272">becks</option><option value="3348">Ben Mor</option><option value="3339">Bennimo</option><option value="2779">BertiPlusP</option><option value="2975">beta</option><option value="3062">Birchlermuesli</option><option value="1327">blackrog</option><option value="1448">Blindschleiche</option><option value="3104">Blux2002</option><option value="865">Bodmin</option><option value="422">Booo</option><option value="3082">Botkopist</option><option value="773">Botrix</option><option value="3022">breadontoast</option><option value="3237">Brickmaster</option><option value="3218">Brotloch</option><option value="3347">Buebelem</option><option value="1991">buttertasse</option><option value="2566">Bytedragon</option><option value="1175">cachito</option><option value="1543">Calypso</option><option value="3216">Cams</option><option value="3036">carcar</option><option value="3149">Carlocoper</option><option value="2501">CarpeNoctem</option><option value="3299">Cen42</option><option value="3239">chachacha</option><option value="127">chaos</option><option value="3261">Chia</option><option value="3025">chickenhouse</option><option value="2562">Chris601</option><option value="2740">christoph82</option><option value="2768">Cocs125</option><option value="2445">coffee</option><option value="3041">Coline:)</option><option value="3124">coryoso</option><option value="3291">Cosine</option><option value="1532">cosmorockt</option><option value="2635">Coyote</option><option value="2985">Cpxy</option><option value="3087">craftpiwurzel</option><option value="2241">CraZZZy</option><option value="3270">Cronox</option><option value="2464">Dainte</option><option value="3223">Danieltance</option><option value="3289">Daskyleia</option><option value="1953">Dave223</option><option value="410">DeepGray</option><option value="411">DeepPink</option><option value="3231">denis.hatebur</option><option value="3297">DennisFriedrichson</option><option value="2429">Der heilige Geist</option><option value="2235">DerFlieger</option><option value="3184">DevilDen</option><option value="1">Didi</option><option value="1857">dieangie</option><option value="3230">Dingens</option><option value="3350">dmap1514</option><option value="2169">dodo</option><option value="2817">Donald Trump</option><option value="3197">donbaecker</option><option value="3285">Dosenfutter</option><option value="3206">Dr Bladrian</option><option value="222">Dr. Watson</option><option value="88">DrHoliday</option><option value="3090">DTwithMe</option><option value="2648">dxdy</option><option value="3214">Dynamite Boy</option><option value="3224">Ebenespinne</option><option value="326">eisbaer04</option><option value="3259">elessar</option><option value="3271">elge76</option><option value="3210">Emma_frederike</option><option value="3193">enparimatchGap</option><option value="2670">ER</option><option value="3074">er1736635657</option><option value="2937">eris</option><option value="1489">ett</option><option value="3098">Ettoetto</option><option value="3361">ewi93</option><option value="3028">F_rol</option><option value="1519">faber</option><option value="1751">Fahrschule</option><option value="3039">farmerteddd</option><option value="3207">FBoss8</option><option value="3365">ferralc</option><option value="3332">Fets</option><option value="557">fiete</option><option value="2915">FinalD</option><option value="3114">FirstHunter</option><option value="2934">flammhead</option><option value="3042">FlapFlapFlapFlap</option><option value="3301">Flash1892</option><option value="1294">flinkman</option><option value="1911">flow</option><option value="3333">Flysis</option><option value="2717">Fobias</option><option value="1722">Foley</option><option value="1380">FomerMay</option><option value="3018">Frobby</option><option value="3244">Gargleblaster</option><option value="3260">GeorgeX</option><option value="1835">Gerald22</option><option value="519">gerd 1 2 3</option><option value="3303">gerwid.1@gmail.com</option><option value="3243">gibarian</option><option value="3369">Giftknödel</option><option value="2312">girap</option><option value="1644">gitarrenteufel</option><option value="3286">glaudscha</option><option value="3130">gmantoha</option><option value="3033">GMoney</option><option value="3199">Gonso</option><option value="2730">goodygoody</option><option value="740">Gooloo</option><option value="1643">Graf_Zahl</option><option value="2366">greesu</option><option value="60">Grmpf</option><option value="1393">gumboz</option><option value="3344">GutiSoft</option><option value="2899">haebbe2</option><option value="1505">haeckler</option><option value="3052">Hahahatschii</option><option value="3211">handkante</option><option value="3049">Haretuerk</option><option value="2226">hasi</option><option value="3335">Hector</option><option value="3145">Henrike</option><option value="3061">Herr_Bo</option><option value="3068">HerrMetzner</option><option value="1324">Hieronymus</option><option value="1309">Holger404</option><option value="2862">Hoppla</option><option value="2638">Howa</option><option value="3186">hrcasGap</option><option value="751">Hulky</option><option value="67">hulmgulm</option><option value="2894">HX</option><option value="3007">hypnocil</option><option value="3235">Iceman</option><option value="766">Icky</option><option value="3288">IGPSS101</option><option value="814">ilaric</option><option value="3012">iMilchshake</option><option value="1641">ImThinkin</option><option value="2870">Injustice</option><option value="3187">iscasinoGub</option><option value="746">itschy</option><option value="2881">Ivonator</option><option value="3248">JanFangAn</option><option value="2731">Jehova</option><option value="2274">JESUS</option><option value="3302">jio</option><option value="3345">Jlz</option><option value="805">joe</option><option value="3228">Johneff</option><option value="2492">JokerHF</option><option value="3050">Jona Luca </option><option value="3209">JosephGes</option><option value="3125">Jrauch4</option><option value="3212">JulKoPaps</option><option value="2822">KaBotte</option><option value="2900">Kamik</option><option value="3200">kampfmelone</option><option value="2345">Karaser</option><option value="2702">KarasersBIZEPS</option><option value="3241">Karl</option><option value="3242">karl1</option><option value="2718">karobot</option><option value="2248">KaroLigaCupStarter</option><option value="3255">Karopapier</option><option value="3208">Karopapierpro</option><option value="2672">KaroRacer</option><option value="2958">Karowane</option><option value="3040">Kaskader</option><option value="578">katoju</option><option value="2132">kdo</option><option value="358">keit</option><option value="899">Kev</option><option value="210">kili</option><option value="3284">King Steve</option><option value="1014">KingT</option><option value="1969">Kinvarra</option><option value="3264">kjabsd</option><option value="2725">Klecksel</option><option value="3065">Klumpi</option><option value="3265">Kochie</option><option value="3275">krly</option><option value="3367">LA18</option><option value="1281">LarielAsboran</option><option value="3252">lars</option><option value="3249">Leaaaaaaaaaa</option><option value="871">leer ausgehen</option><option value="3229">leo7789</option><option value="1690">Leonard</option><option value="3304">leowa</option><option value="3257">Levin2211</option><option value="3002">lightman</option><option value="3280">Livara</option><option value="927">Lloyd</option><option value="1597">loecksche</option><option value="3037">login23653546</option><option value="2691">lomograf</option><option value="3368">Lorem Epsom</option><option value="3247">Lumpi</option><option value="3274">Lutzifer</option><option value="1925">M5</option><option value="563">Madeleine</option><option value="3362">maestrocroissant</option><option value="2624">magebo</option><option value="3081">Maja</option><option value="2634">maks</option><option value="3238">MaLeFaz</option><option value="453">malo</option><option value="3191">marckay</option><option value="3342">Marlowe</option><option value="2578">master-georg</option><option value="2791">MasterLex515</option><option value="3287">Mathpi</option><option value="3204">matipau</option><option value="3267">MattBauer</option><option value="1401">mAvErICk</option><option value="2940">mbjd</option><option value="2800">McDuck</option><option value="3091">Meisterpopeister</option><option value="3195">Mel</option><option value="3319">Melvin</option><option value="1297">memsga</option><option value="3024">Merce</option><option value="3250">MGDB7</option><option value="2411">Michael</option><option value="3258">michein</option><option value="3305">mickres</option><option value="3196">micksch</option><option value="3293">Mikki</option><option value="1502">Mippi</option><option value="2815">MM</option><option value="3194">MontyPython</option><option value="3019">mopotbo</option><option value="2265">mr-burns123</option><option value="2737">Muletto</option><option value="2939">Mutabimini</option><option value="3202">Mytraya</option><option value="2394">N3bukadnezar</option><option value="3294">Nat</option><option value="678">Nebresh</option><option value="3227">Newman1666</option><option value="3246">nfh9n</option><option value="29">nobody</option><option value="3296">NorbertM58</option><option value="3119">Noth</option><option value="2242">OleOCrasher</option><option value="3060">owl</option><option value="3292">pacmac</option><option value="132">pacman</option><option value="3300">pangu</option><option value="87">paris</option><option value="976">paseno</option><option value="3213">Pensadus</option><option value="3131">Petkuddel</option><option value="3099">Philler</option><option value="2041">Philonous</option><option value="1359">phiurr</option><option value="3189">pinupukuaToxFQ</option><option value="143">pistor</option><option value="2336">plappermeulchen</option><option value="3346">plurar</option><option value="516">quabla</option><option value="2863">QuotenOssi</option><option value="3066">Qwertzl</option><option value="3201">R4yZ0r90</option><option value="3276">Racer</option><option value="3076">RacingChris</option><option value="2695">RacingJoe</option><option value="3097">RamboT</option><option value="3295">Ramona</option><option value="1123">rbrignall</option><option value="266">RealMurphy</option><option value="3086">ReBot</option><option value="1989">recke</option><option value="3236">Regina</option><option value="3366">ReginaKeks</option><option value="1820">rena</option><option value="2415">RexDildo</option><option value="642">rheuma-kay</option><option value="3054">Richtigso87</option><option value="2563">risiko24</option><option value="2869">Robbeld</option><option value="1504">Robert</option><option value="3220">Robertcep</option><option value="3021">Robotman8000</option><option value="2865">Roboturnist</option><option value="3046">roman93</option><option value="3221">Rothundi</option><option value="3322">rsiemon</option><option value="3032">Rubinschwein</option><option value="3282">Rumens</option><option value="3180">RunLax05</option><option value="3044">rupplz</option><option value="2784">Salamo</option><option value="2232">samos</option><option value="1935">Sanjoe</option><option value="68">Santor</option><option value="3058">Sascha</option><option value="2812">sash1501</option><option value="3063">sauer.schule</option><option value="1230">Sayri</option><option value="3331">Schmoggen</option><option value="1646">Schneewittchen</option><option value="398">Seb</option><option value="3056">SimpForDream</option><option value="3135">Sin</option><option value="2834">Sindalf</option><option value="1830">sir tobi</option><option value="1145">skeezix</option><option value="1323">sleepy_lion</option><option value="2541">Sly</option><option value="2738">Slybotone</option><option value="2772">Slybottwo</option><option value="2094">smigel</option><option value="3006">Smonolith</option><option value="3268">snfoo</option><option value="2367">somekindofrob</option><option value="3179">Sommertime</option><option value="1837">Sophie</option><option value="3217">SP3CT3R</option><option value="875">sparrows bruder</option><option value="109">Sparti</option><option value="1547">stay_cool</option><option value="2270">Stickerle</option><option value="3048">STS81</option><option value="1993">stupsnasentigga</option><option value="1867">Superhajo</option><option value="3047">Superturtle</option><option value="3240">Suto</option><option value="3245">Synopso</option><option value="3085">Tamaxchan</option><option value="3234">tazioquattro</option><option value="1413">tepetz</option><option value="3321">test</option><option value="3256">testme</option><option value="1647">Tezexlo</option><option value="992">Thargor</option><option value="3118">TheRayF</option><option value="808">thets</option><option value="1574">TheWhite</option><option value="3219">Tiefflieger</option><option value="3277">Timbo</option><option value="3269">TimmiBubi</option><option value="1687">tobe</option><option value="420">Tobsen</option><option value="674">Tomato</option><option value="3343">Toni</option><option value="3111">tonyrock</option><option value="3336">tortajet</option><option value="3253">ToTo1987</option><option value="2537">Trojan</option><option value="2746">Trotbix</option><option value="2803">Tsirke</option><option value="3094">TURTLE88</option><option value="3059">Tyte</option><option value="3278">Tästuser</option><option value="3279">Tästuser2</option><option value="3188">ukpinupuaGap</option><option value="213">ulli</option><option value="1411">ultimate</option><option value="3222">unbekannternutzer</option><option value="2876">urbanwe</option><option value="3281">Username</option><option value="3329">v.v.</option><option value="3283">vann</option><option value="3233">vera</option><option value="1871">Veria</option><option value="426">volscher</option><option value="201">Vossi</option><option value="1968">VvJ-TJ</option><option value="3156">Warteraum-Starter</option><option value="3215">Wasserlasser69</option><option value="3192">Wayfek</option><option value="3290">Wbrunot.51</option><option value="1045">Weltraumratte</option><option value="3075">wentus</option><option value="2264">WildSingh</option><option value="277">Wobbel</option><option value="3203">Wolf</option><option value="220">wolle</option><option value="3330">Wurstkuchl</option><option value="3183">xbetteleGed</option><option value="709">XOSOFOX</option><option value="518">Yashem</option><option value="1629">yeahpopdoll</option><option value="3363">YellowCherry</option><option value="2600">Yirus</option><option value="3272">yoyo</option><option value="2821">YpsosGeist</option><option value="2868">Zebrahead</option><option value="3178">Zevrael</option><option value="3360">Zigo</option><option value="3141">zombie</option><option value="3053">zreptil</option><option value="725">zucker</option><option value="3334">öjo</option></select></td>
+    </tr><tr>
+        <td><label for="game_filter_dranId">Dran</label></td>
+        <td><select id="game_filter_dranId" name="game_filter[dranId]"><option value=""></option><option value="3089">---</option><option value="2582">103</option><option value="3038">123456</option><option value="239">[lunatic]suicide</option><option value="1823">A300</option><option value="3198">Abu San</option><option value="900">Agent-X</option><option value="1168">Akari</option><option value="3357">Altpapieruser1404609</option><option value="3352">Altpapieruser2255223</option><option value="3354">Altpapieruser2525763</option><option value="3355">Altpapieruser2625871</option><option value="3205">Altpapieruser3157496</option><option value="3351">Altpapieruser3584817</option><option value="3358">Altpapieruser4374958</option><option value="3353">Altpapieruser4439250</option><option value="3359">Altpapieruser5222095</option><option value="3364">Altpapieruser7585442</option><option value="3320">Altpapieruser9001561</option><option value="3356">Altpapieruser9502301</option><option value="1578">Anaxaros</option><option value="3349">andre</option><option value="2321">andreu73</option><option value="3030">anidonan</option><option value="617">Anonymaus</option><option value="3182">Anthropophagos</option><option value="1717">anton</option><option value="3251">antonicc</option><option value="2231">aristarch</option><option value="3232">aslifdubzvaosilfdub</option><option value="3337">astrid</option><option value="3029">atax</option><option value="723">Atomy</option><option value="3273">augsteinboson</option><option value="233">Baertman</option><option value="3266">baikaa</option><option value="1912">Balteatus</option><option value="1791">Basileus</option><option value="3026">bduddy</option><option value="1272">becks</option><option value="3348">Ben Mor</option><option value="3339">Bennimo</option><option value="2779">BertiPlusP</option><option value="2975">beta</option><option value="3062">Birchlermuesli</option><option value="1327">blackrog</option><option value="1448">Blindschleiche</option><option value="3104">Blux2002</option><option value="865">Bodmin</option><option value="422">Booo</option><option value="3082">Botkopist</option><option value="773">Botrix</option><option value="3022">breadontoast</option><option value="3237">Brickmaster</option><option value="3218">Brotloch</option><option value="3347">Buebelem</option><option value="1991">buttertasse</option><option value="2566">Bytedragon</option><option value="1175">cachito</option><option value="1543">Calypso</option><option value="3216">Cams</option><option value="3036">carcar</option><option value="3149">Carlocoper</option><option value="2501">CarpeNoctem</option><option value="3299">Cen42</option><option value="3239">chachacha</option><option value="127">chaos</option><option value="3261">Chia</option><option value="3025">chickenhouse</option><option value="2562">Chris601</option><option value="2740">christoph82</option><option value="2768">Cocs125</option><option value="2445">coffee</option><option value="3041">Coline:)</option><option value="3124">coryoso</option><option value="3291">Cosine</option><option value="1532">cosmorockt</option><option value="2635">Coyote</option><option value="2985">Cpxy</option><option value="3087">craftpiwurzel</option><option value="2241">CraZZZy</option><option value="3270">Cronox</option><option value="2464">Dainte</option><option value="3223">Danieltance</option><option value="3289">Daskyleia</option><option value="1953">Dave223</option><option value="410">DeepGray</option><option value="411">DeepPink</option><option value="3231">denis.hatebur</option><option value="3297">DennisFriedrichson</option><option value="2429">Der heilige Geist</option><option value="2235">DerFlieger</option><option value="3184">DevilDen</option><option value="1">Didi</option><option value="1857">dieangie</option><option value="3230">Dingens</option><option value="3350">dmap1514</option><option value="2169">dodo</option><option value="2817">Donald Trump</option><option value="3197">donbaecker</option><option value="3285">Dosenfutter</option><option value="3206">Dr Bladrian</option><option value="222">Dr. Watson</option><option value="88">DrHoliday</option><option value="3090">DTwithMe</option><option value="2648">dxdy</option><option value="3214">Dynamite Boy</option><option value="3224">Ebenespinne</option><option value="326">eisbaer04</option><option value="3259">elessar</option><option value="3271">elge76</option><option value="3210">Emma_frederike</option><option value="3193">enparimatchGap</option><option value="2670">ER</option><option value="3074">er1736635657</option><option value="2937">eris</option><option value="1489">ett</option><option value="3098">Ettoetto</option><option value="3361">ewi93</option><option value="3028">F_rol</option><option value="1519">faber</option><option value="1751">Fahrschule</option><option value="3039">farmerteddd</option><option value="3207">FBoss8</option><option value="3365">ferralc</option><option value="3332">Fets</option><option value="557">fiete</option><option value="2915">FinalD</option><option value="3114">FirstHunter</option><option value="2934">flammhead</option><option value="3042">FlapFlapFlapFlap</option><option value="3301">Flash1892</option><option value="1294">flinkman</option><option value="1911">flow</option><option value="3333">Flysis</option><option value="2717">Fobias</option><option value="1722">Foley</option><option value="1380">FomerMay</option><option value="3018">Frobby</option><option value="3244">Gargleblaster</option><option value="3260">GeorgeX</option><option value="1835">Gerald22</option><option value="519">gerd 1 2 3</option><option value="3303">gerwid.1@gmail.com</option><option value="3243">gibarian</option><option value="3369">Giftknödel</option><option value="2312">girap</option><option value="1644">gitarrenteufel</option><option value="3286">glaudscha</option><option value="3130">gmantoha</option><option value="3033">GMoney</option><option value="3199">Gonso</option><option value="2730">goodygoody</option><option value="740">Gooloo</option><option value="1643">Graf_Zahl</option><option value="2366">greesu</option><option value="60">Grmpf</option><option value="1393">gumboz</option><option value="3344">GutiSoft</option><option value="2899">haebbe2</option><option value="1505">haeckler</option><option value="3052">Hahahatschii</option><option value="3211">handkante</option><option value="3049">Haretuerk</option><option value="2226">hasi</option><option value="3335">Hector</option><option value="3145">Henrike</option><option value="3061">Herr_Bo</option><option value="3068">HerrMetzner</option><option value="1324">Hieronymus</option><option value="1309">Holger404</option><option value="2862">Hoppla</option><option value="2638">Howa</option><option value="3186">hrcasGap</option><option value="751">Hulky</option><option value="67">hulmgulm</option><option value="2894">HX</option><option value="3007">hypnocil</option><option value="3235">Iceman</option><option value="766">Icky</option><option value="3288">IGPSS101</option><option value="814">ilaric</option><option value="3012">iMilchshake</option><option value="1641">ImThinkin</option><option value="2870">Injustice</option><option value="3187">iscasinoGub</option><option value="746">itschy</option><option value="2881">Ivonator</option><option value="3248">JanFangAn</option><option value="2731">Jehova</option><option value="2274">JESUS</option><option value="3302">jio</option><option value="3345">Jlz</option><option value="805">joe</option><option value="3228">Johneff</option><option value="2492">JokerHF</option><option value="3050">Jona Luca </option><option value="3209">JosephGes</option><option value="3125">Jrauch4</option><option value="3212">JulKoPaps</option><option value="2822">KaBotte</option><option value="2900">Kamik</option><option value="3200">kampfmelone</option><option value="2345">Karaser</option><option value="2702">KarasersBIZEPS</option><option value="3241">Karl</option><option value="3242">karl1</option><option value="2718">karobot</option><option value="2248">KaroLigaCupStarter</option><option value="3255">Karopapier</option><option value="3208">Karopapierpro</option><option value="2672">KaroRacer</option><option value="2958">Karowane</option><option value="3040">Kaskader</option><option value="578">katoju</option><option value="2132">kdo</option><option value="358">keit</option><option value="899">Kev</option><option value="210">kili</option><option value="3284">King Steve</option><option value="1014">KingT</option><option value="1969">Kinvarra</option><option value="3264">kjabsd</option><option value="2725">Klecksel</option><option value="3065">Klumpi</option><option value="3265">Kochie</option><option value="3275">krly</option><option value="3367">LA18</option><option value="1281">LarielAsboran</option><option value="3252">lars</option><option value="3249">Leaaaaaaaaaa</option><option value="871">leer ausgehen</option><option value="3229">leo7789</option><option value="1690">Leonard</option><option value="3304">leowa</option><option value="3257">Levin2211</option><option value="3002">lightman</option><option value="3280">Livara</option><option value="927">Lloyd</option><option value="1597">loecksche</option><option value="3037">login23653546</option><option value="2691">lomograf</option><option value="3368">Lorem Epsom</option><option value="3247">Lumpi</option><option value="3274">Lutzifer</option><option value="1925">M5</option><option value="563">Madeleine</option><option value="3362">maestrocroissant</option><option value="2624">magebo</option><option value="3081">Maja</option><option value="2634">maks</option><option value="3238">MaLeFaz</option><option value="453">malo</option><option value="3191">marckay</option><option value="3342">Marlowe</option><option value="2578">master-georg</option><option value="2791">MasterLex515</option><option value="3287">Mathpi</option><option value="3204">matipau</option><option value="3267">MattBauer</option><option value="1401">mAvErICk</option><option value="2940">mbjd</option><option value="2800">McDuck</option><option value="3091">Meisterpopeister</option><option value="3195">Mel</option><option value="3319">Melvin</option><option value="1297">memsga</option><option value="3024">Merce</option><option value="3250">MGDB7</option><option value="2411">Michael</option><option value="3258">michein</option><option value="3305">mickres</option><option value="3196">micksch</option><option value="3293">Mikki</option><option value="1502">Mippi</option><option value="2815">MM</option><option value="3194">MontyPython</option><option value="3019">mopotbo</option><option value="2265">mr-burns123</option><option value="2737">Muletto</option><option value="2939">Mutabimini</option><option value="3202">Mytraya</option><option value="2394">N3bukadnezar</option><option value="3294">Nat</option><option value="678">Nebresh</option><option value="3227">Newman1666</option><option value="3246">nfh9n</option><option value="29">nobody</option><option value="3296">NorbertM58</option><option value="3119">Noth</option><option value="2242">OleOCrasher</option><option value="3060">owl</option><option value="3292">pacmac</option><option value="132">pacman</option><option value="3300">pangu</option><option value="87">paris</option><option value="976">paseno</option><option value="3213">Pensadus</option><option value="3131">Petkuddel</option><option value="3099">Philler</option><option value="2041">Philonous</option><option value="1359">phiurr</option><option value="3189">pinupukuaToxFQ</option><option value="143">pistor</option><option value="2336">plappermeulchen</option><option value="3346">plurar</option><option value="516">quabla</option><option value="2863">QuotenOssi</option><option value="3066">Qwertzl</option><option value="3201">R4yZ0r90</option><option value="3276">Racer</option><option value="3076">RacingChris</option><option value="2695">RacingJoe</option><option value="3097">RamboT</option><option value="3295">Ramona</option><option value="1123">rbrignall</option><option value="266">RealMurphy</option><option value="3086">ReBot</option><option value="1989">recke</option><option value="3236">Regina</option><option value="3366">ReginaKeks</option><option value="1820">rena</option><option value="2415">RexDildo</option><option value="642">rheuma-kay</option><option value="3054">Richtigso87</option><option value="2563">risiko24</option><option value="2869">Robbeld</option><option value="1504">Robert</option><option value="3220">Robertcep</option><option value="3021">Robotman8000</option><option value="2865">Roboturnist</option><option value="3046">roman93</option><option value="3221">Rothundi</option><option value="3322">rsiemon</option><option value="3032">Rubinschwein</option><option value="3282">Rumens</option><option value="3180">RunLax05</option><option value="3044">rupplz</option><option value="2784">Salamo</option><option value="2232">samos</option><option value="1935">Sanjoe</option><option value="68">Santor</option><option value="3058">Sascha</option><option value="2812">sash1501</option><option value="3063">sauer.schule</option><option value="1230">Sayri</option><option value="3331">Schmoggen</option><option value="1646">Schneewittchen</option><option value="398">Seb</option><option value="3056">SimpForDream</option><option value="3135">Sin</option><option value="2834">Sindalf</option><option value="1830">sir tobi</option><option value="1145">skeezix</option><option value="1323">sleepy_lion</option><option value="2541">Sly</option><option value="2738">Slybotone</option><option value="2772">Slybottwo</option><option value="2094">smigel</option><option value="3006">Smonolith</option><option value="3268">snfoo</option><option value="2367">somekindofrob</option><option value="3179">Sommertime</option><option value="1837">Sophie</option><option value="3217">SP3CT3R</option><option value="875">sparrows bruder</option><option value="109">Sparti</option><option value="1547">stay_cool</option><option value="2270">Stickerle</option><option value="3048">STS81</option><option value="1993">stupsnasentigga</option><option value="1867">Superhajo</option><option value="3047">Superturtle</option><option value="3240">Suto</option><option value="3245">Synopso</option><option value="3085">Tamaxchan</option><option value="3234">tazioquattro</option><option value="1413">tepetz</option><option value="3321">test</option><option value="3256">testme</option><option value="1647">Tezexlo</option><option value="992">Thargor</option><option value="3118">TheRayF</option><option value="808">thets</option><option value="1574">TheWhite</option><option value="3219">Tiefflieger</option><option value="3277">Timbo</option><option value="3269">TimmiBubi</option><option value="1687">tobe</option><option value="420">Tobsen</option><option value="674">Tomato</option><option value="3343">Toni</option><option value="3111">tonyrock</option><option value="3336">tortajet</option><option value="3253">ToTo1987</option><option value="2537">Trojan</option><option value="2746">Trotbix</option><option value="2803">Tsirke</option><option value="3094">TURTLE88</option><option value="3059">Tyte</option><option value="3278">Tästuser</option><option value="3279">Tästuser2</option><option value="3188">ukpinupuaGap</option><option value="213">ulli</option><option value="1411">ultimate</option><option value="3222">unbekannternutzer</option><option value="2876">urbanwe</option><option value="3281">Username</option><option value="3329">v.v.</option><option value="3283">vann</option><option value="3233">vera</option><option value="1871">Veria</option><option value="426">volscher</option><option value="201">Vossi</option><option value="1968">VvJ-TJ</option><option value="3156">Warteraum-Starter</option><option value="3215">Wasserlasser69</option><option value="3192">Wayfek</option><option value="3290">Wbrunot.51</option><option value="1045">Weltraumratte</option><option value="3075">wentus</option><option value="2264">WildSingh</option><option value="277">Wobbel</option><option value="3203">Wolf</option><option value="220">wolle</option><option value="3330">Wurstkuchl</option><option value="3183">xbetteleGed</option><option value="709">XOSOFOX</option><option value="518">Yashem</option><option value="1629">yeahpopdoll</option><option value="3363">YellowCherry</option><option value="2600">Yirus</option><option value="3272">yoyo</option><option value="2821">YpsosGeist</option><option value="2868">Zebrahead</option><option value="3178">Zevrael</option><option value="3360">Zigo</option><option value="3141">zombie</option><option value="3053">zreptil</option><option value="725">zucker</option><option value="3334">öjo</option></select></td>
+    </tr><tr>
+        <td><label for="game_filter_limit">Spiele pro Seite?</label></td>
+        <td><input type="number" id="game_filter_limit" name="game_filter[limit]" min="1" max="2000" value="25"></td>
+    </tr><tr>
+        <td><label for="game_filter_offset">ab</label></td>
+        <td><input type="number" id="game_filter_offset" name="game_filter[offset]" min="0" value="0"></td>
+    </tr><tr style="display: none">
+        <td colspan="2"><input type="hidden" id="game_filter__token" name="game_filter[_token]" value="entfernt"></td>
+    </tr></tbody></table>
+        <button>Such!</button>
+        </form>
+
+                            0-24 von 83
+                <table>
+            <tbody>
+            <tr>
+                <th>Karte</th>
+                <th>Name des Spiels</th>
+                <th>Dran</th>
+                <th>Seit</th>
+                <th>Tags</th>
+                                    <th></th>
+                            </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151574" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151574.png" data-gid="151574" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151574" class="js-applink">
+                            ZickZack Irrfahrt 19 von 30
+                        </a>
+                    </td>
+                    <td>
+                                                    Sly
+                                            </td>
+                    <td>
+                        9
+                    </td>
+                    <td>Warteraum</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151574">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/152338" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/152338.png" data-gid="152338" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/152338" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 10.1.1 - u7 Map 217 | 6er Challenge | ZZZ=8
+                        </a>
+                    </td>
+                    <td>
+                                                    Karaser
+                                            </td>
+                    <td>
+                        8
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="152338">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151575" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151575.png" data-gid="151575" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151575" class="js-applink">
+                            u⁷ - Zufall 2x2 20 von 30
+                        </a>
+                    </td>
+                    <td>
+                                                    Sly
+                                            </td>
+                    <td>
+                        6
+                    </td>
+                    <td>Warteraum</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151575">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151821" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151821.png" data-gid="151821" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151821" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 9.3.4 - ZickZack Variante 1 | 4er Challenge | ZZZ=13
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        5
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151821">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151605" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151605.png" data-gid="151605" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151605" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 6.6.2 - u7 Map 10024 | 5er Challenge | ZZZ=25
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        5
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151605">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/152348" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/152348.png" data-gid="152348" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/152348" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 10.3.3 - u7 Map 217 | 6er Challenge | ZZZ=8
+                        </a>
+                    </td>
+                    <td>
+                                                    Karaser
+                                            </td>
+                    <td>
+                        5
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="152348">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151074" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151074.png" data-gid="151074" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151074" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 1.4.2 - Kindergarten Variante 1 | 5er Challenge | ZZZ=20
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        5
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151074">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151520" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151520.png" data-gid="151520" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151520" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 5.1.2 - u7 Map 13352 | 5er Challenge | ZZZ=10
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        5
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151520">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151379" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151379.png" data-gid="151379" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151379" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 3.3.2 - Bagger Variante 1 | 5er Challenge | ZZZ=1
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        5
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151379">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151051" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151051.png" data-gid="151051" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151051" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 1.4.2 - Kindergarten Variante 1 | 5er Challenge | ZZZ=20
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151051">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151063" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151063.png" data-gid="151063" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151063" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 1.2.1 - Kindergarten Variante 1 | 5er Challenge | ZZZ=13
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151063">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151040" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151040.png" data-gid="151040" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151040" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 1.2.1 - Kindergarten Variante 1 | 5er Challenge | ZZZ=13
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151040">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151806" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151806.png" data-gid="151806" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151806" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 9.1.1 - ZickZack Variante 1 | 4er Challenge | ZZZ=12
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151806">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151388" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151388.png" data-gid="151388" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151388" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 3.5.1 - Bagger Variante 1 | 5er Challenge | ZZZ=2
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151388">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151643" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151643.png" data-gid="151643" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151643" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 7.1.1 - Couscous Variante 1 | 5er Challenge | ZZZ=12
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151643">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151542" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151542.png" data-gid="151542" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151542" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 5.5.4 - u7 Map 13352 | 5er Challenge | ZZZ=13
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        4
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151542">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151652" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151652.png" data-gid="151652" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151652" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 7.2.5 - Couscous Variante 1 | 5er Challenge | ZZZ=10
+                        </a>
+                    </td>
+                    <td>
+                                                    augsteinboson
+                                            </td>
+                    <td>
+                        3
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151652">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151525" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151525.png" data-gid="151525" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151525" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 5.2.2 - u7 Map 13352 | 5er Challenge | ZZZ=8
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        3
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151525">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/150428" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/150428.png" data-gid="150428" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/150428" class="js-applink">
+                            Die Wahrheit ist auch eine Antwort.
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        3
+                    </td>
+                    <td></td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="150428">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/150522" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/150522.png" data-gid="150522" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/150522" class="js-applink">
+                            Coke mit Checkpoints 5 von 5
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        3
+                    </td>
+                    <td>Warteraum, !KaroIQ!</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="150522">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151732" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151732.png" data-gid="151732" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151732" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 8.6.2 - Irrkarten Variante 1 | 5er Challenge | ZZZ=30
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        3
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151732">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/150420" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/150420.png" data-gid="150420" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/150420" class="js-applink">
+                            Heimatkunde
+                        </a>
+                    </td>
+                    <td>
+                                                    goodygoody
+                                            </td>
+                    <td>
+                        2
+                    </td>
+                    <td></td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="150420">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151213" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151213.png" data-gid="151213" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151213" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 2.1.4 - u7 Map 176 | 5er Challenge | ZZZ=25
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        2
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151213">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151461" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151461.png" data-gid="151461" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151461" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 4.6.2 - Geradeaus Variante 1 | 5er Challenge | ZZZ=1
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        2
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151461">Aussteigen
+                        </button></td>
+                                    </tr>
+                            <tr>
+                    <td>
+                        <a href="/spiele/151385" class="js-applink">
+                            <img src="https://eimer.karopapier.de/images/previews/151385.png" data-gid="151385" class="js-preview" width="60" border="0">
+                        </a>
+                    </td>
+                    <td>
+                        <a href="/spiele/151385" class="js-applink">
+                            CraZZZy Crash Challenge 7 - Challenge 3.4.3 - Bagger Variante 1 | 5er Challenge | ZZZ=0
+                        </a>
+                    </td>
+                    <td>
+                                                    Sayri
+                                            </td>
+                    <td>
+                        1
+                    </td>
+                    <td>CCC</td>
+                                            <td>
+                            <button onclick="leaveGame(this)" data-gid="151385">Aussteigen
+                        </button></td>
+                                    </tr>
+                        </tbody>
+        </table>
+                                                    <a href="https://www.karopapier.de/spiele/?name=&amp;nameStart=1&amp;finished=0&amp;favourites=0&amp;mine=1&amp;userId=0&amp;dranId=0&amp;mapId=0&amp;sort=blocktime2&amp;offset=0&amp;limit=25">1</a>&nbsp;
+                                            <a href="https://www.karopapier.de/spiele/?name=&amp;nameStart=1&amp;finished=0&amp;favourites=0&amp;mine=1&amp;userId=0&amp;dranId=0&amp;mapId=0&amp;sort=blocktime2&amp;offset=25&amp;limit=25">26</a>&nbsp;
+                                            <a href="https://www.karopapier.de/spiele/?name=&amp;nameStart=1&amp;finished=0&amp;favourites=0&amp;mine=1&amp;userId=0&amp;dranId=0&amp;mapId=0&amp;sort=blocktime2&amp;offset=50&amp;limit=25">51</a>&nbsp;
+                                            <a href="https://www.karopapier.de/spiele/?name=&amp;nameStart=1&amp;finished=0&amp;favourites=0&amp;mine=1&amp;userId=0&amp;dranId=0&amp;mapId=0&amp;sort=blocktime2&amp;offset=75&amp;limit=25">76</a>&nbsp;
+                            <script>
+            function leaveGame(el) {
+                if (!confirm('Willst Du wirklich aussteigen?')) return;
+                const gid = parseInt(el.getAttribute('data-gid'));
+                console.log(gid);
+                el.style.display = 'none';
+                fetch('/api/games/' + gid, {method: 'delete'}).then((res) => {
+                    if (res.status === 200) {
+                        // remove tr
+                        el.parentNode.parentNode.remove();
+                    } else {
+                        el.style.display = 'block';
+                        el.classList.add('mod-error');
+                    }
+                });
+            }
+
+            const load2 = (preview) => {
+                const originalSrc = preview.src;
+                preview.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                const gid = preview.getAttribute('data-gid');
+                fetch('/api/preview/' + gid, {method: 'post'}).then(() => {
+                    preview.src = originalSrc;
+                });
+            }
+
+            const previews = document.getElementsByClassName('js-preview');
+            for (let i = 0; i < previews.length; i++) {
+                const preview = previews[i];
+                preview.addEventListener('error', load2.bind(this, preview), {
+                    once: true,
+                });
+            }
+        </script>
+    </div>
+            </section>
+            <div class="modal-container hidden"></div>
+                        
+<link rel="stylesheet" href="/assets/styles/app-b57de04be473265b7cde2520c7aef9f4.css">
+<link rel="stylesheet" href="/assets/@symfony/ux-live-component/live.min-59166e3b7b54eff97026293556d2242a.css">
+<script type="importmap">
+{
+    "imports": {
+        "app": "/assets/app-8e03e6dbe2f283051f848709251e9c4e.js",
+        "/assets/bootstrap.js": "/assets/bootstrap-c423b8bbc1f9cae218c105ca8ca9f767.js",
+        "/assets/styles/app.css": "data:application/javascript,",
+        "@symfony/stimulus-bundle": "/assets/@symfony/stimulus-bundle/loader-20ecc10cbbb74d097d458e14577bcd99.js",
+        "@hotwired/stimulus": "/assets/vendor/@hotwired/stimulus/stimulus.index-4b8ccd71e6b1c4ddba22853d5a50a26c.js",
+        "/assets/@symfony/stimulus-bundle/controllers.js": "/assets/@symfony/stimulus-bundle/controllers-dd8e3cf45e6ffc9982f6a1c9e85366aa.js",
+        "/assets/@symfony/ux-live-component/live_controller.js": "/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js",
+        "/assets/@symfony/ux-live-component/live.min.css": "data:application/javascript,",
+        "/assets/controllers/geo_controller.js": "/assets/controllers/geo_controller-f25f52751e3777183885a6f193613910.js",
+        "/assets/controllers/hello_controller.js": "/assets/controllers/hello_controller-55882fcad241d2bea50276ea485583bc.js",
+        "/assets/controllers/dirty_form_controller.js": "/assets/controllers/dirty_form_controller-01503add558b9c50975c42975a77b06c.js",
+        "/assets/@symfony/ux-leaflet-map/map_controller.js": "/assets/@symfony/ux-leaflet-map/map_controller-b32728b32b17055f0d97be45885ca135.js",
+        "leaflet": "/assets/vendor/leaflet/leaflet.index-63df962efa2291c98faecac6c65e0647.js",
+        "leaflet/dist/leaflet.min.css": "data:application/javascript,document.head.appendChild%28Object.assign%28document.createElement%28%22link%22%29%2C%7Brel%3A%22stylesheet%22%2Chref%3A%22%2Fassets%2Fvendor%2Fleaflet%2Fdist%2Fleaflet.min-eca67356f10ad8812f66fd3ac8e63d08.css%22%7D%29%29",
+        "@symfony/ux-leaflet-map": "/assets/@symfony/ux-leaflet-map/map_controller-b32728b32b17055f0d97be45885ca135.js",
+        "@symfony/ux-live-component": "/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js"
+    }
+}
+</script>
+<!-- ES Module Shims: Import maps polyfill for modules browsers without import maps support -->
+<script async="" src="https://ga.jspm.io/npm:es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<link rel="modulepreload" href="/assets/app-8e03e6dbe2f283051f848709251e9c4e.js">
+<link rel="modulepreload" href="/assets/bootstrap-c423b8bbc1f9cae218c105ca8ca9f767.js">
+<link rel="modulepreload" href="/assets/@symfony/stimulus-bundle/loader-20ecc10cbbb74d097d458e14577bcd99.js">
+<link rel="modulepreload" href="/assets/vendor/@hotwired/stimulus/stimulus.index-4b8ccd71e6b1c4ddba22853d5a50a26c.js">
+<link rel="modulepreload" href="/assets/@symfony/stimulus-bundle/controllers-dd8e3cf45e6ffc9982f6a1c9e85366aa.js">
+<link rel="modulepreload" href="/assets/@symfony/ux-live-component/live_controller-2f5d9c3dd3f14da5075a68a299183393.js">
+<link rel="modulepreload" href="/assets/controllers/geo_controller-f25f52751e3777183885a6f193613910.js">
+<link rel="modulepreload" href="/assets/controllers/hello_controller-55882fcad241d2bea50276ea485583bc.js">
+<link rel="modulepreload" href="/assets/controllers/dirty_form_controller-01503add558b9c50975c42975a77b06c.js">
+<script type="module">import 'app';</script>            <footer class="desktop-only"></footer>
+        </div>
+        <div class="mobile-nav mobile-only"><div class="mobile-nav-quicklinks">
+    <div class="mobile-nav-toggle js-toggle">
+        <img src="/images/karoicons/menu-toggle.jpg">
+    </div>
+    
+    <div class="mobile-nav-item"><a href="/dran" class="js-applink">Dran&nbsp;(2)</a></div>
+    <div class="mobile-nav-item"><a href="/chat" class="js-applink">Chat</a></div>
+    <div class="mobile-nav-item"><a href="/erstellen" class="js-applink">Spiel</a></div>
+    <div class="mobile-nav-item"><a href="/susi.php">Susi</a></div>
+    <div class="mobile-nav-item"><a href="/zettel" class="js-applink">Zettel</a>
+    </div>
+    
+</div>
+<div class="mobile-menu"></div>
+</div>
+
+                    <script src="/app/nav.js?v=18f975"></script>
+                <script>
+            const d = new Date();
+            // Besoffen am 1.1.
+            if (d.getDate() === 1 && d.getMonth() === 0) {
+                document.getElementsByTagName('html')[0].classList.add('prost-neujahr');
+            }
+        </script>
+    
+
+
+<link href="/app/220.62d918.css" rel="stylesheet" type="text/css"></body></html>
