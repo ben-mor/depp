@@ -5,9 +5,14 @@ erlaubte Vektoren, Wände und vor allem den Wiedereinstiegspunkt nach einem
 Crash, so wie der Server ihn wirklich berechnet (siehe
 [docs/zzz_bei_crash.html](docs/zzz_bei_crash.html)).
 
-Der D.E.P.P. zieht nicht und plant nicht. Nur wenn ein Fehler der App eine
-Planung kaputt gemacht hat, bietet er eine Reparatur an; Planung und Notiz
-ändert er erst, wenn man auf seinen Knopf klickt.
+Der D.E.P.P. plant nicht. Nur wenn ein Fehler der App eine Planung kaputt
+gemacht hat, bietet er eine Reparatur an; Planung und Notiz ändert er erst,
+wenn man auf seinen Knopf klickt.
+
+Er zieht nicht von sich aus. Seit 0.3.0 fährt er die Planung nur, wenn man ihn
+auf der Karte ans Steuer lässt (`#depp-fuer-N-zuege` in der Notiz) und auf der
+Spieleliste den Knopf *Lass den D.E.P.P. ans Steuer* drückt, höchstens die
+erlaubten Züge. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück.
 Jede Anfrage ist als `D.E.P.P.` gekennzeichnet.
 
 ## Installationsanleitung

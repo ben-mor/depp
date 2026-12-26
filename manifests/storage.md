@@ -14,6 +14,7 @@ prefixed with `depp.`. Phase 1 on its own origin (localhost), the bookmarklet on
 | `depp.game.{id}` | game view settings: visible lines, layer order, dull / bright checkpoints ([targets](targets.md)) | until logout |
 | `depp.pilot.{gameId}` | [autopilot](autopilot.md): `{ since, moved, plan, reached, moves }`: time of the last move in the game at the menu click (Bordfunk check), whether the order made a move (first Bordfunk text), and after each action the saved plan, the entry reached and my move count | until the order stops |
 | `depp.pilot.log` | the last 10 log entries of the run `{ t, gameId, name, text }` | until `Vergiss den D.E.P.P.` |
+| `depp.push` | `off`: the [autopilot](autopilot.md) opens no push connection (turted) and only polls; set by hand, e.g. for the mock run | until `Vergiss den D.E.P.P.` |
 | `depp.cache.map.{gameId}` | `{ savedAt, data: { night, code } }` map code of a day map | 24 h |
 
 Username and password are never stored. In phase 1 the user enters only the key.

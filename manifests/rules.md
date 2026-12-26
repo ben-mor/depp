@@ -98,8 +98,9 @@ What happens then is in [crash](crash.md).
   the players keep, not a technical one (Ben).
 - **Over the finish backwards, too fast:** in 152503 (map 1, checkpoints off,
   `startdirection: classic`), turning around and driving back over the finish
-  line too fast ends in a crash (Ben, 2026-12-26). Still open: the speed from
-  which it crashes, whether only crossing or also landing on the finish counts,
-  and whether checkpoints or the start direction change it. Until then the
+  line too fast ends in a crash (Ben, 2026-12-26). Probably the rule above
+  (finish after a start field in the same move): driving back, the line
+  touches the start column before the finish column, and when every move left
+  does that, a crash is due. Not checked separately. Until then the
   D.E.P.P. treats such a move as legal; the autopilot finds out from the
   server's `possibles` (a crash is due, no `possibles`) and stops.

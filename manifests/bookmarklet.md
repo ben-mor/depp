@@ -72,7 +72,7 @@ elements shown again, disabled controls enabled again).
 
 Everything else stays: status line, Bordfunk, player table, notes.
 
-The footer line `Präsentiert von: …` gets ` und einem D.E.P.P. v0.2.2` appended
+The footer line `Präsentiert von: …` gets ` und einem D.E.P.P. v0.3.0` appended
 (the version of the script running now, from `package.json` at build time;
 Ben, 2026-12-14), on every page where the bookmark was clicked, switch on or
 off.
@@ -156,7 +156,9 @@ Its status line in `#statusinfo` moves into the bookmarklet script.
 - The source is public on GitHub; the loaded file is not minified, so anyone
   can read what runs.
 - The script talks to nothing but `/api/*` on karopapier.de (ground rule in the
-  [README](README.md)); and the autopilot's `/move.php` and `/showmap.php` ([autopilot](autopilot.md)).
+  [README](README.md)); and the autopilot's `/move.php` and `/showmap.php` and,
+  to hear when it is my turn, Karopapier's own push service
+  `wss://papa.karopapier.de/socket.io/` (read only, [autopilot](autopilot.md)).
 - Whoever controls the GitHub page controls what runs in the user's session.
   For people who want to rule that out, the install page also offers a **pinned**
   bookmark: it loads a versioned file (`depp-<version>.js`) with
@@ -169,6 +171,7 @@ Its status line in `#statusinfo` moves into the bookmarklet script.
 
 - what the D.E.P.P. checks and what it never does (the later wiki page links here),
 - the bookmark as a link to drag into the bookmarks bar (normal and pinned),
+  each also as a copyable address block for adding the bookmark by hand,
 - no mobile instructions: the D.E.P.P. is not meant for phones (Ben),
 - what to do when nothing happens: script blockers (NoScript, uBlock Origin,
   Privacy Badger) must allow `ben-mor.github.io` (NoScript, Ben, 2026-12-14),

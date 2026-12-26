@@ -1,8 +1,9 @@
 # plan-repair
 
 `src/planRepair.js` – detects and repairs one known bug of the Karopapier
-planner: **the respawn point gets eaten**. Specified 2026-12-11, part of
-version 0.2.1, before the autopilot. Bug report filed by Ben; the fix is expected in the app around
+planner: **the app eats plan moves that repeat moves already driven**, first
+seen as an eaten respawn point (specified 2026-12-11, version 0.2.1), then in
+general without a crash (issue #1, 2026-12-26). Bug report filed by Ben; the fix is expected in the app around
 April 2027. Until then the D.E.P.P. handles it; this whole manifest can go when
 the app is fixed.
 
@@ -11,8 +12,9 @@ the app is fixed.
 When the app saves a plan, it drops the moves played since the last save (see
 "Numbering" in [plan-check](plan-check.md)). Whether that is intended even at
 the start of the plan is unknown. It does this not only at the start of the
-plan but at **every** entry with vector `(0, 0)`, so also at every planned
-crash restart.
+plan but at **every** plan entry on a field already driven, so also at every
+planned crash restart. The full rule as known now is in "The app's save"
+below; this section tells the first case.
 
 The two kinds of `(0, 0)` entries are not the same thing. The Karopapier wiki
 ("Was zählt als Zug?"): placing the car on a start field is a move; a crash (the
@@ -20,8 +22,8 @@ automatic reset) is not. So the first `(0, 0)` entry of a game is a real move
 and belongs in the plan; a restart entry only marks where the crash puts the
 car. What the app does at a restart entry:
 
-1. take the latest history entry at the position of the restart `R`,
-2. drop every following plan entry that equals the next history entry
+1. take a history entry at the position of the restart `R` (any visit),
+2. drop every following plan entry that was driven from the field before it
    (position and vector),
 3. keep the last dropped one as the new segment start, with vector `(0, 0)`.
 
@@ -39,8 +41,9 @@ kept (f). The app saves the plan it has in memory: a plan written by the
 D.E.P.P. while the game is open in the app is overwritten by the next save
 there, unless the app reloads the game first.
 
-It only happens when the plan, after a crash, drives exactly along the player's
-own earlier route (same positions and vectors). It happens at the next save
+It only happens when the plan drives along the player's own earlier route
+(same steps from field to field), after a crash restart or after any plan
+entry on a field already driven (151226, 152508). It happens at the next save
 in the app, also when the user only opens and saves without editing there.
 
 | Fixture | Before the save | After the save |
@@ -138,8 +141,10 @@ exactly one route `h[i+1] … h[i+m]` with:
   `h[i+1] … h[i+m]` all exist (the route the app ate),
 - the plan entry after `E` is **not** `h[i+m+1]` (the app would have eaten it too).
 
-If there is more than one such `m`, or none, it is not this bug: plain
-crash error as before. Also not when the route `h[i+1] … h[i+m]` holds a crash
+If there is none, it is not this bug: plain crash error as before. If there
+is more than one, it probably is, but the D.E.P.P. can't tell which route was
+meant: the plain error plus the unclear hint, unless the tag in the note
+carries the fields (see "Note tag"). Also not when the route `h[i+1] … h[i+m]` holds a crash
 entry, or when `h[i+1]` cannot be driven from standstill (vector beyond ±1):
 the plan cannot have re-driven it from the restart (`151045-b`, found
 2026-12-14).
@@ -307,7 +312,8 @@ strings.
 
 ## Open questions
 
-- The app logic is inferred from 3 games and confirmed by 6 live scenarios;
-  untested: a plan that ends with a lone restart entry `R (0,0)`.
+- The app logic is inferred from 151226, 152393, 151588 and confirmed by the
+  live scenarios 152453 a–f and 152508 a→b, c→d; untested: a plan that ends
+  with a lone restart entry `R (0,0)`.
 - Should the "eaten, last entry" case get the tag too, so it is repaired once
   moves are added after it? (Now: no tag, per Ben.)

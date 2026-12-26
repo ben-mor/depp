@@ -112,9 +112,9 @@ On a click:
 ### A round
 
 While the button is pressed: one round at once, then the next one 2 minutes
-after the last round ended, whatever started it (Ben, 2026-12-26). Later a push
-from Karopapier may start rounds earlier (see "Push (turted)"); the 2-minute
-poll stays anyway.
+after the last round ended, whatever started it (Ben, 2026-12-26). A push from
+Karopapier starts rounds earlier (see "Push (turted)"); the 2-minute poll
+stays anyway.
 
 1. Load the game list again. Games with a `#depp-fuer-…` tag where I am `next`.
    None: the status under the button says
@@ -378,11 +378,12 @@ frames can be tried without the real server.
 
 ## Open questions
 
-- Push: see "Push (turted)" below (a game where I am alone not tried yet).
+- Game list: mark games with an active `#depp-fuer-N-zuege` order (an idea
+  from the first draft, 2026-12-09; not built).
 
 `move.php` and the crash were tried on 152454 (2026-12-15), see above.
 
-## Push (turted): planned
+## Push (turted)
 
 Goal (Ben, 2026-12-26): when Karopapier says it is my turn in a game, start a
 round at once instead of waiting for the next poll. The 2-minute poll after the
