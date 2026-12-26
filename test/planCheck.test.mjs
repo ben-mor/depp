@@ -213,3 +213,10 @@ test('no plan', () => {
   const result = checkPlan({ map: corridor, zzz: 2, history, plan: [] });
   assert.equal(result.message, 'Der D.E.P.P. kann den Plan nicht finden.');
 });
+
+test('151457 (ZZZ 0): moves played after crashes the plan leaves out are dropped too', () => {
+  const game = loadGameForPlan('151457-a');
+  const plan = loadPlan('151457-a').map((e) => ({ x: +e.x, y: +e.y, xv: +e.xv, yv: +e.yv }));
+  const stored = dropPlayed(game.players.find((p) => p.id === BEN).moves, plan);
+  assert.deepEqual(stored[0], { x: 375, y: 3, xv: 2, yv: 0 });
+});

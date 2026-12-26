@@ -129,7 +129,10 @@ stays anyway.
    entry (where I stand) with vector (0, 0) (152502-b, 151806-b); its vector
    comes from the history, as in the plan check, so only the field counts
    there. The first version of the pilot compared that vector too and stopped
-   on 152502 wrongly (Ben, 2026-12-26). Otherwise stop: the game went
+   on 152502 wrongly (Ben, 2026-12-26). Crash entries in the history that the
+   plan leaves out (ZZZ 0) are skipped when matching, as in the plan check;
+   without that the pilot said "Das Auto steht nicht da, wo der Plan
+   weitergeht." on 151457 (Ben, 2026-12-26). Otherwise stop: the game went
    elsewhere (I moved by hand, a crash I did not plan, the plan was changed to
    something else). The next move is the plan entry after the anchor.
 5. **Stop** if the plan has no next move (plan end).

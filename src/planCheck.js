@@ -2,7 +2,7 @@
 
 import { fieldAt } from './map.js';
 import { crashState, isReachable, testMove } from './rules.js';
-import { resetPoint } from './crash.js';
+import { resetPoint, isCrashEntry } from './crash.js';
 import { messages } from './messages.js';
 
 const vectorOf = (entry) => ({ x: entry.xv, y: entry.yv });
@@ -36,15 +36,27 @@ export function dropPlayed(history, plan) {
     }
   }
   if (start < 0) return plan;
+  return plan.slice(playedAlong(history, start, plan).played);
+}
+
+// How far the plan follows the history from history[start] (on plan[0]'s
+// field): { played, end } = plan entries played after plan[0], last history
+// index used. A crash entry in the history that the plan leaves out is
+// skipped: with ZZZ 0 the plan goes on from the crash point without a (0, 0)
+// entry (151457: 372,3 (4,-2), crash, 372,2 (0,-1), crash, 373,3).
+export function playedAlong(history, start, plan) {
   let played = 0;
-  while (
-    played + 1 < plan.length &&
-    start + played + 1 < history.length &&
-    sameMove(plan[played + 1], history[start + played + 1])
-  ) {
+  let at = start;
+  for (;;) {
+    let next = at + 1;
+    const wanted = plan[played + 1];
+    if (!wanted) break;
+    while (next < history.length && isCrashEntry(history[next]) && !sameMove(wanted, history[next])) next++;
+    if (next >= history.length || !sameMove(wanted, history[next])) break;
     played++;
+    at = next;
   }
-  return plan.slice(played);
+  return { played, end: at };
 }
 
 // Finds where step 1 sits in the real history. Returns the history up to there, or null.

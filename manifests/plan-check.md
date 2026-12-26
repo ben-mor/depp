@@ -27,7 +27,10 @@ Karopapier keeps moves that were played after the plan was saved at the start
 of the plan, until it is saved again. So first the played part is dropped: from
 the latest history entry at the plan's first position, every following plan
 entry that equals the next history entry (position and vector, crash entries
-included) is removed, keeping the last one as the new first entry. Then step 1
+included) is removed, keeping the last one as the new first entry. A crash
+entry in the history that the plan leaves out is skipped: with ZZZ 0 the plan
+goes on from the crash point without a `(0, 0)` entry (`151457-a`: 372,3, crash,
+372,2, crash, 373,3; `playedAlong`). Then step 1
 is the first remaining entry, step N the Nth (move numbers: see above). The map draws the same trimmed
 plan. Seen in fixture `151603-a`: saved 7 moves ago, counts like `151603-b`.
 

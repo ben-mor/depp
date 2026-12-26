@@ -17,6 +17,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 44773 | | Karo-F, ZZZ 2, finished | first crash checks |
 | 145114 | | map 12138, checkpoints in straight lines | checkpoint colours |
 | 151045 | yes | CCC 7, ZZZ 17, Ben | crash chain (Ben, move 112 → 103,85), `possibles` |
+| 151457 | yes | CCC 7 (map 13912), ZZZ 0, Ben, 84 moves | ZZZ 0 crash entries in the history that the plan leaves out (autopilot position, `dropPlayed`) |
 | 151104 | | map 13733, full of `T` walls, `night: 0` | "looks dark but is not a night map" |
 | 150844 | yes | night map 13629, ZZZ 14 | night lighting, dark squares, plans 150844-a/b/c/d (game file updated 2026-12-06 evening) |
 | 151317 | yes | night map 13828 | night lighting, crash light before 2026-11-12 |
@@ -81,6 +82,7 @@ checked against `games/<game>.json`.
 | `152393-c.json` | like b, ends at 26,4 | same as b |
 | `151226-a.json` | 259 entries, as saved in the app: the restart at crash 15 (96,5, second of three visits) and the moves after 95,14 (96,16 · 96,17) are gone | valid only as repaired (both places put back) |
 | `151226-b.json` | 263 entries, the plan as meant, recreated by Ben (after entry 145 one move of his own differs) | valid (at risk at both places) |
+| `151457-a.json` | 32 entries from 326,7; history and plan agree, but the history has two ZZZ 0 crash entries (372,3 and 372,2 `(0,0)`) the plan leaves out; the car is at plan entry 14 (375,3) | valid, from 375,3 |
 | `152508-a.json` | 37 entries, map 3: `12,4 (1,1)` (another vector than driven), then 15 moves as driven after the first visit of 12,4 | valid (at risk: moves after 12,4) |
 | `152508-b.json` | a saved in the app, plus 45,5 added: the 14 entries after 12,4 gone, 37,5 `(0,0)` | valid only as repaired |
 | `152508-c.json` | 34 entries: `10,4 (2,1)`, then as driven in the second lap up to 28,3 `(3,0)` (the end of the history), then as in the first lap to 37,5 | valid (at risk: moves after 10,4) |

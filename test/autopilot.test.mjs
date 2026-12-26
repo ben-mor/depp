@@ -209,3 +209,14 @@ test('texts of another player\'s D.E.P.P. never stop mine, the lousy-plan text i
   for (const text of [bordfunk.first('Didi'), bordfunk.last('Didi'), bordfunk.only(), stopTexts.lousy]) assert.equal(isDeppText(text), true);
   assert.equal(isDeppText('Na, wer fährt da?'), false);
 });
+
+test('151457 (ZZZ 0): crash entries the plan leaves out are skipped, the car stands on the plan', () => {
+  const read = (path) => JSON.parse(readFileSync(new URL(`./fixtures/${path}`, import.meta.url), 'utf8'));
+  const game = withPlan(read('snapshots/151457-a.json'), read('plans/151457-a.json'), '#depp-fuer-3-zuege');
+  const d = decide(game, ME, LOGIN);
+  assert.equal(d.action, 'move');
+  assert.deepEqual([d.entry.x, d.entry.y, d.entry.xv, d.entry.yv], [378, 4, 3, 1]);
+  assert.equal(d.at.reached, 15);
+  // No order in the note as fetched: nothing to do.
+  assert.equal(decide({ ...game, notes: read('snapshots/151457-a.json').notes }, ME, LOGIN).action, 'skip');
+});

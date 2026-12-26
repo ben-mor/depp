@@ -3,6 +3,7 @@
 // decision for one game.
 
 import { analyzeGame, findPlayer } from './game.js';
+import { playedAlong } from './planCheck.js';
 import { resetPoint, isCrashEntry } from './crash.js';
 
 const ORDER_PATTERN = /#depp-fuer-(\d+)-zuege(?![\w-])/g;
@@ -155,9 +156,9 @@ export function planPositions(history, saved) {
   if (plan.length === 0) return [];
   for (let i = 0; i < history.length; i++) {
     if (history[i].x !== plan[0].x || history[i].y !== plan[0].y) continue;
-    let played = 0;
-    while (i + played + 1 < history.length && played + 1 < plan.length && same(plan[played + 1], history[i + played + 1])) played++;
-    if (i + played === history.length - 1) found.add(played);
+    const { played, end } = playedAlong(history, i, plan);
+    // Crash entries after the last move played (ZZZ 0) don't move the car on.
+    if (history.slice(end + 1).every(isCrashEntry)) found.add(played);
   }
   return [...found].sort((a, b) => a - b);
 }
