@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   parseOrder, setOrder, removeOrder, menuEntries, menuTexts, orderTarget,
-  isDeppText, foreignBordfunk, decide, bordfunk, stopTexts, arrived, crashedAsPlanned,
+  isDeppText, foreignBordfunk, decide, bordfunk, stopTexts, arrived, crashedAsPlanned, deppAtWheel,
 } from '../src/autopilot.js';
 
 // Test game 152454 (map 1, ZZZ 10, Ben alone), see test/fixtures/README.md.
@@ -71,6 +71,13 @@ test('no order or an unclear one: skip', () => {
   assert.equal(decide(withPlan(game, [], '#depp-fuer-0-zuege'), ME, LOGIN).action, 'skip');
 });
 
+// The game as if my D.E.P.P. took the wheel at my first move.
+function atWheel(game) {
+  const copy = JSON.parse(JSON.stringify(game));
+  copy.players[0].moves[1].msg = bordfunk.first(LOGIN); // was 'darf auch mal …'
+  return copy;
+}
+
 test('after the crash: the next planned move, first move with Bordfunk', () => {
   const game = withPlan(live('16-stand'), [entry(13, 1, 0, 0), entry(12, 2, -1, 1), entry(10, 4, -2, 2)]);
   const d = decide(game, ME, LOGIN);
@@ -78,7 +85,7 @@ test('after the crash: the next planned move, first move with Bordfunk', () => {
   assert.deepEqual(d.entry, { ...entry(12, 2, -1, 1), number: 1, putBack: false });
   assert.equal(d.message, bordfunk.first(LOGIN));
   assert.equal(d.last, false);
-  const later = decide(game, ME, LOGIN, { moved: true });
+  const later = decide(atWheel(game), ME, LOGIN);
   assert.equal(later.message, null);
 });
 
@@ -87,7 +94,7 @@ test('the last move and an order of one move', () => {
   const one = decide(withPlan(live('16-stand'), plan, '#depp-fuer-1-zuege'), ME, LOGIN);
   assert.equal(one.message, bordfunk.only());
   assert.equal(one.last, true);
-  const end = decide(withPlan(live('16-stand'), plan.slice(0, 2)), ME, LOGIN, { moved: true });
+  const end = decide(atWheel(withPlan(live('16-stand'), plan.slice(0, 2))), ME, LOGIN);
   assert.equal(end.message, bordfunk.last(LOGIN));
   assert.equal(end.last, true);
 });
@@ -181,4 +188,24 @@ test('152502-b: the app saved the start entry with vector 0,0; the pilot drives 
   const d = decide(game, ME, LOGIN);
   assert.equal(d.action, 'move');
   assert.deepEqual([d.entry.x, d.entry.y, d.entry.xv, d.entry.yv], [16, 1, 2, 0]);
+});
+
+test('who holds the wheel: the latest of my own Bordfunk decides', () => {
+  const m = (msg) => ({ x: 1, y: 1, xv: 0, yv: 0, msg });
+  assert.equal(deppAtWheel([]), false);
+  assert.equal(deppAtWheel([m(bordfunk.first(LOGIN)), m(null), m('-:KIch werde 2 Züge zurückgesetztK:-')]), true);
+  assert.equal(deppAtWheel([m(bordfunk.first(LOGIN)), m(bordfunk.last(LOGIN))]), false);
+  assert.equal(deppAtWheel([m(bordfunk.first(LOGIN)), m(stopTexts.lousy)]), false);
+  assert.equal(deppAtWheel([m(bordfunk.only())]), false);
+  assert.equal(deppAtWheel([m(bordfunk.first(LOGIN)), m('Jetzt fahr ich wieder selbst.')]), false);
+});
+
+test('a new order while the D.E.P.P. still holds the wheel: no second start Bordfunk', () => {
+  const game = atWheel(withPlan(live('16-stand'), [entry(13, 1, 0, 0), entry(12, 2, -1, 1), entry(10, 4, -2, 2)]));
+  assert.equal(decide(game, ME, LOGIN, null).message, null);
+});
+
+test('texts of another player\'s D.E.P.P. never stop mine, the lousy-plan text included', () => {
+  for (const text of [bordfunk.first('Didi'), bordfunk.last('Didi'), bordfunk.only(), stopTexts.lousy]) assert.equal(isDeppText(text), true);
+  assert.equal(isDeppText('Na, wer fährt da?'), false);
 });

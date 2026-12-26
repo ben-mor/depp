@@ -91,7 +91,7 @@ async function driveOnce(client, me, gameId, budget) {
   if (budget != null && budget <= 0) return {};
   if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy) {
     d.last = true;
-    d.message = message(pilot, true, me.login);
+    d.message = message(findPlayer(game, me.id).moves || [], true, me.login);
   }
   if (d.action === 'crash') {
     await client.crash(gameId);

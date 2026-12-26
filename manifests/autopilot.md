@@ -211,7 +211,9 @@ The automatic moves stop when a Bordfunk appears that is not from a D.E.P.P.
 Looked at: every `msg` of another player on a move made after the order was
 given (the move count saved in `depp.pilot.{gameId}` at the menu click; if
 missing, e.g. the order was given in another browser: after my last move).
-Ignored: my own messages, the D.E.P.P. texts below with any login in them, and
+Ignored: my own messages, the D.E.P.P. texts below with any login in them
+(all four, the lousy-plan text included: another player's D.E.P.P. starting,
+stopping or giving up never stops mine), and
 the server's crash messages (`-:K…K:-`, e.g. `-:KIch werde 4 Züge zurückgesetztK:-`).
 
 On such a message: stop; the log names the player.
@@ -311,13 +313,19 @@ texts and nothing else, never a chat or a direct message:
 
 | When | Text |
 |---|---|
-| first move of an order | `{login} hat den D.E.P.P. ans Steuer gelassen.` |
+| first move while the wheel is not with the D.E.P.P. | `{login} hat den D.E.P.P. ans Steuer gelassen.` |
 | last move of an order (countdown to 0, or the plan's last move) | `Der D.E.P.P. hat {login} das Steuer zurückgegeben.` |
-| an order of one move (first and last at once) | `Der D.E.P.P. darf auch mal einen Zug machen.` (Ben) |
+| first and last at once (e.g. an order of one move) | `Der D.E.P.P. darf auch mal einen Zug machen.` (Ben) |
+| the last move a wrong plan still allows | `Der D.E.P.P. wollte tun was der Plan ihm gesagt hat, aber der Plan war lausig. Darum bleibt der D.E.P.P. hier stehen.` |
 
-"First" = the countdown in the note equals the one written at the menu click
-(kept in `depp.pilot.{gameId}`); if that is missing, the first move this tab
-makes in the game.
+**"First" comes from the Bordfunk, not from memory** (Ben, 2026-12-26): the
+wheel is with the D.E.P.P. when the latest of my own messages in the game is
+`… hat den D.E.P.P. ans Steuer gelassen.`; it is back with me after one of the
+three texts that give it back, after anything I wrote myself, or when there is
+none (the server's `-:K…K:-` does not count). So a new order while it still
+holds the wheel, or after a stop without a move, sends no second start text,
+and karopapier.de and the local UI agree. (The first version took it from
+`depp.pilot.{gameId}.moved`, reset by every order.)
 
 A stop without a move sends no Bordfunk (there is no move to carry it).
 
@@ -367,4 +375,12 @@ frames can be tried without the real server.
 
 ## Open questions
 
-None. `move.php` and the crash were tried on 152454 (2026-12-15), see above.
+- **Push instead of polling?** The Karopapier pages show in-page game
+  notifications (`.game-notifications-wrapper`) for moves in my games. They
+  come from Karopapier's push service "turted" (`appOptions.turtedHost` =
+  `https://papa.karopapier.de/` in the saved pages). Ben assumes the bots wait
+  on it for their turn. Listening there (in the karopapier.de tab) could
+  replace the 2-minute rounds. Not looked into: the protocol (`/app/app.js`
+  would show it), whether it works from the local UI, what the bots do.
+
+`move.php` and the crash were tried on 152454 (2026-12-15), see above.

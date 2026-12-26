@@ -78,13 +78,29 @@ export const bordfunk = {
   only: () => 'Der D.E.P.P. darf auch mal einen Zug machen.',
 };
 
-const DEPP_TEXTS = [
-  / hat den D\.E\.P\.P\. ans Steuer gelassen\.$/,
+const TAKES = / hat den D\.E\.P\.P\. ans Steuer gelassen\.$/;
+const GIVES_BACK = [
   /^Der D\.E\.P\.P\. hat .+ das Steuer zurückgegeben\.$/,
   /^Der D\.E\.P\.P\. darf auch mal einen Zug machen\.$/,
-  /^-:K.*K:-$/, // the server's own crash messages
+  /^Der D\.E\.P\.P\. wollte tun was der Plan ihm gesagt hat, aber der Plan war lausig\./,
 ];
-export const isDeppText = (msg) => DEPP_TEXTS.some((pattern) => pattern.test(msg.trim()));
+const SERVER = /^-:K.*K:-$/; // the server's own crash messages
+// Texts of any player's D.E.P.P. (and the server): no reason to stop.
+export const isDeppText = (msg) => [TAKES, ...GIVES_BACK, SERVER].some((pattern) => pattern.test(msg.trim()));
+
+// Does my D.E.P.P. hold the wheel, as the Bordfunk says? The latest of my own
+// messages decides: "… ans Steuer gelassen." yes; a text that gives the wheel
+// back, or anything I wrote myself, no; none at all, no. So the first-move
+// Bordfunk comes once per stint, not with every new order or after a stop
+// without a move, and the same in every tab and frame (Ben, 2026-12-26).
+export function deppAtWheel(moves) {
+  for (let i = (moves || []).length - 1; i >= 0; i--) {
+    const msg = (moves[i].msg || '').trim();
+    if (!msg || SERVER.test(msg)) continue;
+    return TAKES.test(msg);
+  }
+  return false;
+}
 
 // Server time 'YYYY-MM-DD HH:MM:SS' compares as text.
 export const lastTime = (game) =>
@@ -201,7 +217,7 @@ function decideOn(game, myId, login, pilot, order, me, history) {
   const finish = (action, entry, offset, nextStep) => {
     const lousy = failsAt === nextStep && !(order.count === 1);
     const last = lousy || order.count === 1 || !plan.slice(nextStep - 1).some((e) => e.number != null);
-    return { action, entry, last, lousy, message: lousy ? stopTexts.lousy : message(pilot, last, login), offset };
+    return { action, entry, last, lousy, message: lousy ? stopTexts.lousy : message(history, last, login), offset };
   };
 
   // Before the first move: plan entry 1 is the start field (move 1).
@@ -248,8 +264,8 @@ function refused(game, myId, entry) {
   return { action: 'stop', reason: text, note: text };
 }
 
-export function message(pilot, last, login) {
-  const first = !(pilot && pilot.moved);
+export function message(history, last, login) {
+  const first = !deppAtWheel(history);
   if (first && last) return bordfunk.only();
   if (first) return bordfunk.first(login);
   if (last) return bordfunk.last(login);
