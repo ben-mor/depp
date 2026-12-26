@@ -5,8 +5,12 @@
 import { el } from './dom.js';
 import { runRound, runTexts } from '../pilot.js';
 import { getPilotLog, addPilotLog } from '../storage.js';
+import { listenForTurns } from '../push.js';
 
 const ROUND_MS = 2 * 60 * 1000;
+// After Karopapier's push says "your turn": a round this much later, so a
+// burst of events is one round (manifest: autopilot, "Push (turted)").
+const PUSH_DELAY_MS = 2000;
 const LABEL = 'Lass den D.E.P.P. ans Steuer';
 
 export const PILOT_CSS = `
@@ -18,9 +22,21 @@ export const PILOT_CSS = `
 header > .depp-pilot { float: none; margin: 0 0 0 auto; }
 `;
 
+// localStorage 'depp.push' = 'off': no push, polling only (the mock run in
+// tests, so nothing connects to Karopapier from there).
+const pushOff = () => {
+  try {
+    return localStorage.getItem('depp.push') === 'off';
+  } catch {
+    return false;
+  }
+};
+
 const time = (ms) => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
-export function createPilot(client) {
+// listen: starts the push listener ({ login, myId, onTurn }) → { close };
+// replaceable for tests, null for none.
+export function createPilot(client, { listen = listenForTurns } = {}) {
   let active = false;
   let busy = false;
   let timer = null;
@@ -28,6 +44,9 @@ export function createPilot(client) {
   let status = '';
   let me = null;
   let box = null;
+  let push = null;
+  let pushTimer = null;
+  let again = false;
 
   function render() {
     if (!box) return;
@@ -42,11 +61,31 @@ export function createPilot(client) {
     );
   }
 
+  // The next poll: always ROUND_MS after the last round, whatever started it.
+  function schedule() {
+    clearTimeout(timer);
+    timer = active ? setTimeout(round, ROUND_MS) : null;
+  }
+
+  // Karopapier says it is my turn somewhere: a round soon, or right after the
+  // running one. The round finds out itself which games to drive.
+  function pushed() {
+    if (!active) return;
+    if (busy) {
+      again = true;
+      return;
+    }
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(round, PUSH_DELAY_MS);
+  }
+
   async function round() {
     if (busy || !active) return;
+    clearTimeout(pushTimer);
     busy = true;
     try {
       me = me || (await client.checkUser());
+      if (!push && listen && !pushOff()) push = listen({ login: me.login, myId: me.id, onTurn: pushed });
       const result = await runRound(client, me);
       for (const entry of result.log) addPilotLog({ t: Date.now(), ...entry });
       if (result.state === 'sulk') {
@@ -58,7 +97,12 @@ export function createPilot(client) {
       status = error.status === 401 ? 'Melde dich bei Karopapier an, dann klick nochmal.' : runTexts.failed(error);
     } finally {
       busy = false;
+      schedule();
       render();
+      if (again) {
+        again = false;
+        pushed();
+      }
     }
   }
 
@@ -66,7 +110,6 @@ export function createPilot(client) {
     active = true;
     status = 'Der D.E.P.P. schaut nach …';
     render();
-    timer = setInterval(round, ROUND_MS);
     round();
   }
 
@@ -85,8 +128,12 @@ export function createPilot(client) {
 
   function stop(text = '') {
     active = false;
-    clearInterval(timer);
+    clearTimeout(timer);
+    clearTimeout(pushTimer);
     timer = null;
+    again = false;
+    if (push) push.close();
+    push = null;
     if (release) release();
     release = null;
     status = text;

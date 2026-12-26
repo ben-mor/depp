@@ -111,7 +111,10 @@ On a click:
 
 ### A round
 
-Every 2 minutes while the button is pressed:
+While the button is pressed: one round at once, then the next one 2 minutes
+after the last round ended, whatever started it (Ben, 2026-12-26). Later a push
+from Karopapier may start rounds earlier (see "Push (turted)"); the 2-minute
+poll stays anyway.
 
 1. Load the game list again. Games with a `#depp-fuer-…` tag where I am `next`.
    None: the status under the button says
@@ -375,12 +378,87 @@ frames can be tried without the real server.
 
 ## Open questions
 
-- **Push instead of polling?** The Karopapier pages show in-page game
-  notifications (`.game-notifications-wrapper`) for moves in my games. They
-  come from Karopapier's push service "turted" (`appOptions.turtedHost` =
-  `https://papa.karopapier.de/` in the saved pages). Ben assumes the bots wait
-  on it for their turn. Listening there (in the karopapier.de tab) could
-  replace the 2-minute rounds. Not looked into: the protocol (`/app/app.js`
-  would show it), whether it works from the local UI, what the bots do.
+- Push: see "Push (turted)" below (a game where I am alone not tried yet).
 
 `move.php` and the crash were tried on 152454 (2026-12-15), see above.
+
+## Push (turted): planned
+
+Goal (Ben, 2026-12-26): when Karopapier says it is my turn in a game, start a
+round at once instead of waiting for the next poll. The 2-minute poll after the
+last round stays regardless. Listen to the push itself, never to the page's UI
+(`.game-notifications-wrapper` was tried and dropped: a UI feature, not the
+source).
+
+### What the page does (read from its code)
+
+Saved by Ben in `samples/page/` (not in git): `app/Karo.js` (the connection and
+the events), `app/305.js` (the TURTED wrapper, webpack module 8977, and
+socket.io-client), `app/GameApp.js` and `Karo.js` (what the payload is used
+for), `spiele/152503` (`appOptions`).
+
+- **Transport:** socket.io client, 2.x generation (parser protocol 4, so
+  Engine.IO 3), to `appOptions.turtedHost` = `https://papa.karopapier.de/`,
+  path `/socket.io`. Transports `polling` then `websocket`; once a WebSocket
+  worked, `sessionStorage.WS = "ok"` and later only `websocket`.
+- **Identification:** `emit("IDENT", { username: <login> })`, sent again after
+  every reconnect. **No token, no key, no cookie check visible**: the login
+  name is all. Then `emit("JOIN", { channel: "karochat" })` and
+  `{ channel: "livelog" }`.
+- **Incoming:** `emit("EVENT", { event, payload })`. Events:
+  - `otherMoved`: a move in a game of the identified user. The app marks it
+    `related`; `payload.nextId === my id` → "user:dran" (my turn),
+    `payload.movedId === my id` → "user:moved".
+  - `anyOtherMoved`: a move in any game (channel `livelog`), not related.
+  - `CHAT:MESSAGE`, `msg`: chat and messages.
+- **Payload of a move** (fields the app reads): `gid`, `name` (game name),
+  `movedId`, `nextId`, `nextLogin`, `moveX`, `moveY`, `cps` (checkpoints passed).
+- The page also refetches its "dran" list every 120 s, push or not: the same
+  safety net as our poll.
+- The old 2016 client (KaroBackbone, SockJS to `ape.karopapier.de`, `ident`
+  with `{id, username, token}`) is outdated.
+
+### Confirmed by the probe (Ben, 2026-12-26)
+
+`scripts/turted-probe.mjs "Ben Mor" 10`, frames in
+`test/fixtures/turted/152503-probe.jsonl` (game 152503, three bots):
+- A plain WebSocket from Node (no `Origin`, no cookie) to
+  `wss://papa.karopapier.de/socket.io/?EIO=3&transport=websocket` works without
+  polling first. Engine.IO 3: open frame `0{sid, upgrades: [], pingInterval:
+  25000, pingTimeout: 5000}`, then `40`; the client pings `2`, the server
+  answers `3`.
+- `IDENT {username}` and `JOIN {channel}` are answered with
+  `42["OK", <the same data>]`. The login name is all it takes; the server
+  checks nothing else. Not a secret (Ben, 2026-12-26): the moves are public
+anyway, polling all games gives the same. The one event that may be personal
+is `msg`: the app only counts it as an unread message (`uc + 1`) and ignores
+its payload; whether that payload holds sender or text is unknown (not seen).
+- Events seen: `otherMoved` `{gid, name, movedId, movedLogin, moveX, moveY,
+  nextId, nextLogin}` for every move in my game, my own included; `yourTurn`
+  `{gid, name}` right before the `otherMoved` that names me as next;
+  `youMoved` `{gid, name}` after my own move.
+- Not seen yet: a game where I am alone (152454 was finished).
+
+### How the D.E.P.P. uses it (0.3.0)
+
+- `src/push.js`: `listenForTurns({ login, myId, onTurn })`, a plain WebSocket
+  with the Engine.IO 3 frames above, no socket.io library. Sends only
+  `IDENT {username: login}`, joins no channel (never `livelog` or `karochat`).
+  "My turn" = `yourTurn`, or `otherMoved` with `nextId` = my id (both come; one
+  round covers them). Reconnects after 1 s, 5 s, 15 s, then every 60 s; an
+  `OK` resets that.
+- `src/ui/pilotButton.js`: the listener starts with the first round (when the
+  login is known) and closes when the run stops. A "my turn" → a round 2 s
+  later; during a round, right after it. The round checks everything from the
+  server's data as before; the push only decides *when*.
+- The poll 2 minutes after the last round stays; the push failing changes
+  nothing but the speed. It also covers what sends no push: an order given
+  without a move, e.g. a `#depp-fuer-…` tag typed into a note by hand (Ben).
+- Seen working by Ben in the local UI (localhost:8052) on 152502, in real
+  time (2026-12-26): the server takes a browser on `localhost` too.
+- Both frames (bookmarklet and local UI) use it.
+- `localStorage['depp.push'] = 'off'`: no push, polling only. Used for the mock
+  run, so nothing connects to Karopapier from there.
+- Tests: `test/push.test.mjs` replays the probe frames through a fake
+  WebSocket (IDENT only, four "my turn" for the two turns, ping, reconnect,
+  garbage).

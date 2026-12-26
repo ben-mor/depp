@@ -1,0 +1,22 @@
+{"t": "2026-12-26T19:17:57.797Z", "dir": "in", "frame": "0{\"sid\":\"entfernt\",\"upgrades\":[],\"pingInterval\":25000,\"pingTimeout\":5000}"}
+{"t": "2026-12-26T19:17:57.798Z", "dir": "in", "frame": "40"}
+{"t": "2026-12-26T19:17:57.798Z", "dir": "out", "frame": "42[\"IDENT\",{\"username\":\"Ben Mor\"}]"}
+{"t": "2026-12-26T19:17:57.799Z", "dir": "out", "frame": "42[\"JOIN\",{\"channel\":\"karochat\"}]"}
+{"t": "2026-12-26T19:17:57.814Z", "dir": "in", "frame": "42[\"OK\",{\"username\":\"Ben Mor\"}]"}
+{"t": "2026-12-26T19:17:57.815Z", "dir": "in", "frame": "42[\"OK\",{\"channel\":\"karochat\"}]"}
+{"t": "2026-12-26T19:18:22.815Z", "dir": "out", "frame": "2"}
+{"t": "2026-12-26T19:18:22.832Z", "dir": "in", "frame": "3"}
+{"t": "2026-12-26T19:18:29.537Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"otherMoved\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\",\"movedId\":773,\"movedLogin\":\"Botrix\",\"moveX\":8,\"moveY\":5,\"nextId\":410,\"nextLogin\":\"DeepGray\"}}]"}
+{"t": "2026-12-26T19:18:31.897Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"otherMoved\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\",\"movedId\":410,\"movedLogin\":\"DeepGray\",\"moveX\":10,\"moveY\":3,\"nextId\":773,\"nextLogin\":\"Botrix\"}}]"}
+{"t": "2026-12-26T19:18:41.579Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"yourTurn\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\"}}]"}
+{"t": "2026-12-26T19:18:41.595Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"otherMoved\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\",\"movedId\":773,\"movedLogin\":\"Botrix\",\"moveX\":10,\"moveY\":4,\"nextId\":3348,\"nextLogin\":\"Ben Mor\"}}]"}
+{"t": "2026-12-26T19:18:47.820Z", "dir": "out", "frame": "2"}
+{"t": "2026-12-26T19:18:47.835Z", "dir": "in", "frame": "3"}
+{"t": "2026-12-26T19:18:57.799Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"youMoved\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\"}}]"}
+{"t": "2026-12-26T19:18:57.822Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"otherMoved\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\",\"movedId\":3348,\"movedLogin\":\"Ben Mor\",\"moveX\":36,\"moveY\":9,\"nextId\":410,\"nextLogin\":\"DeepGray\"}}]"}
+{"t": "2026-12-26T19:19:01.092Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"yourTurn\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\"}}]"}
+{"t": "2026-12-26T19:19:01.104Z", "dir": "in", "frame": "42[\"EVENT\",{\"event\":\"otherMoved\",\"payload\":{\"gid\":152503,\"name\":\"D.E.P.P. Test ohne CP\",\"movedId\":410,\"movedLogin\":\"DeepGray\",\"moveX\":12,\"moveY\":1,\"nextId\":3348,\"nextLogin\":\"Ben Mor\"}}]"}
+{"t": "2026-12-26T19:19:12.824Z", "dir": "out", "frame": "2"}
+{"t": "2026-12-26T19:19:12.841Z", "dir": "in", "frame": "3"}
+{"t": "2026-12-26T19:19:37.849Z", "dir": "out", "frame": "2"}
+{"t": "2026-12-26T19:19:37.868Z", "dir": "in", "frame": "3"}

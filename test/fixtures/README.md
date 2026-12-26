@@ -116,3 +116,11 @@ Test game 152454 (map 1, ZZZ 10, Ben alone), used to find out how `move.php`
 and a crash behave (manifest: autopilot). `152454-NN-<what>.json`: the game
 after each step of `scripts/move-test.mjs` (start field, moves, a refused
 move, the crash through `showmap.php`). Never refreshed.
+
+## turted/
+
+`152503-probe.jsonl`: the frames of `scripts/turted-probe.mjs` (Ben, 2026-12-26,
+game 152503 with three bots): handshake, IDENT, JOIN, OK, ping/pong,
+`otherMoved`, `yourTurn`, `youMoved`. One JSON object per line:
+`{ t, dir: "in" | "out", frame }`. The Engine.IO session id is replaced by
+`entfernt`.
