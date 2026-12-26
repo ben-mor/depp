@@ -68,9 +68,30 @@ changes it.
 
 ```
 #app-plan-respawn-point-eaten-N-X-Y
+#app-plan-moves-eaten-X-Y
 ```
 
-e.g. `#app-plan-respawn-point-eaten-3-20-3`. One tag per affected crash, so the
+e.g. `#app-plan-respawn-point-eaten-3-20-3`. The second form is for the bug
+without a crash; `X,Y` is the anchor `A` (e.g. `#app-plan-moves-eaten-95-14`);
+it is stale when no eaten or risky spot has that anchor.
+
+**With the route (Ben, 2026-12-26).** While the plan is still whole (at risk),
+the tag gets the fields of the stretch the app will eat, but **only when the
+history alone would not give it back** (two driven routes, or another one than
+planned); otherwise it is too noisy:
+
+```
+#app-plan-moves-eaten-10-4: 11,4 12,4 13,3 14,3 16,3 19,3 22,3 25,3 28,3 31,3 34,3 36,3 37,4 37,5
+```
+
+Fields only, from the first eaten entry to the field that is left as `(0,0)`;
+the vectors follow from the fields. The crash tag takes the same form
+(`#app-plan-respawn-point-eaten-N-X-Y: …`, starting from standstill at `X,Y`).
+When the app has eaten the stretch, the repair uses these fields instead of
+searching the history, if they can be driven and end on the eaten field;
+otherwise they are ignored. A tag whose fields are missing or no longer match
+is replaced. A stretch that runs to the plan end gets no fields (the app drops
+it, nothing to repair). One tag per affected crash, so the
 note may hold several. The tags live in the game note (`notes`,
 `PUT /api/notes/{id}`), the rest of the note is never touched.
 
@@ -79,11 +100,39 @@ note may hold several. The tags live in the game note (`notes`,
 Run on the stored plan after `dropPlayed`, crash by crash, with the same
 crash prediction as [plan-check](plan-check.md).
 
+### The app's save, as far as known (issue #1, 2026-12-26)
+
+Found on 152453 (a–f, live) and 151226 (Ben's plan as saved, `-a`, and as
+meant, `-b`). The app treats any part of the plan that repeats moves already
+driven as "played" and cuts it out:
+
+- An **anchor** is a plan entry (index ≥ 1) whose **field** (vector ignored) is
+  at some history visit `h[i]`, any visit, not only the latest.
+- If the next plan entry equals `h[i+1]` (field and vector), a stretch starts.
+  It goes on as long as each step from one plan entry's field to the next
+  entry was driven, at **any** visit of that field, whatever the vector there
+  (the step's own vector follows from the two fields). The app drops the
+  stretch and keeps its last entry as a restart `(0, 0)`. Across visits:
+  152508-c rode the second lap up to `28,3`, the end of the history, then on
+  as in the first lap; the app ate all 14 entries at once (152508-d). Ben: the
+  row-4 route (steps of `(2,0)`) would have been eaten the same way.
+- A restart anchor `(0, 0)` is dropped too (the known case); an ordinary
+  anchor stays (151226, entry 144: `95,14 (1,3)` kept, `96,16` and `96,17`
+  dropped, `95,18 (0,0)`: a restart without a crash).
+- A stretch that runs to the plan end is dropped altogether (152453-e).
+
+`appSave()` in `scripts/lib/appSave.mjs` is this model; it reproduces all six
+152453 saves, both places in 151226, and 152508 a→b and c→d (the rest of Ben's recreated `-b`
+differs by one extra move, his own).
+
 ### Eaten (the bug already happened)
 
 At a planned crash with reset point `R`, the next plan entry `E` has vector
-`(0, 0)` but `E ≠ R`. Take the latest history entry at `R`, `h[i]`. It is the
-bug when there is an `m ≥ 1` with:
+`(0, 0)` but `E ≠ R`. Take **every** history entry at `R`, `h[i]` (151226: the
+second of three visits). The route is followed through the driven steps as in
+the save model, across visits; drivable (each vector within one of the one
+before, from standstill at the restart), no state twice. It is the bug when there is
+exactly one route `h[i+1] … h[i+m]` with:
 
 - `h[i+m]` at the position of `E`, and the history entries
   `h[i+1] … h[i+m]` all exist (the route the app ate),
@@ -95,11 +144,31 @@ entry, or when `h[i+1]` cannot be driven from standstill (vector beyond ±1):
 the plan cannot have re-driven it from the restart (`151045-b`, found
 2026-12-14).
 
+**Without a crash** (151226, entry 144): the check fails with a vector or
+jump error at a `(0, 0)` entry `E` right after an ordinary move `A`, and at
+least one plan entry follows `E`. It is the bug when exactly one route
+of driven steps (across visits, drivable from `A`'s vector, no state twice)
+from `A`'s field ends on `E`'s field, holds
+no crash, is not followed by the plan entry after `E`, and its first move can
+be reached from `A`'s vector. Repair: replace `E` with that route (real
+vectors). Two or more such routes: the D.E.P.P. can't tell which one was
+meant, so no repair and no tag: the plain error plus the hint that moves were
+eaten and which fields they ran between. 152508-d is such a case: from 10,4 to
+37,5 Ben drove the row-3 route (`(3,0)` steps) and the row-4 route (`(2,0)`
+steps), and either would have been eaten.
+
 ### At risk (the bug will happen at the next save)
 
-At a planned crash, the plan has the correct restart `R (0,0)` and the entry
-after it equals `h[i+1]`, the history entry after the latest one at `R`.
-The plan itself is valid; the next save will break it.
+Every anchor of the save model above (`riskSpots`): a plan entry whose field is
+at a history visit `h[i]` and that is followed by `h[i+1]`. At a planned crash
+restart it is that crash's risk (as before, now at any visit); anywhere else it
+is a risk of the new kind. The plan itself is valid; the next save will break it.
+
+Confirmed on 152508 (map 3, Ben, 2026-12-26): the plan entry `12,4 (1,1)`
+(history `12,4 (0,-1)` and `12,4 (1,0)`) followed by 15 moves as driven after
+the first visit: the app kept `12,4 (1,1)`, dropped 14 entries and kept
+`37,5` as `(0,0)`, exactly as the model says. So an ordinary anchor with
+another vector is enough, and 152454-a's risk at 14,2 is right.
 
 ZZZ 0 restarts without a `(0, 0)` entry (see plan-check) are not at risk:
 there is no segment start for the app to trim.
@@ -111,7 +180,7 @@ clicks** (Ben, 2026-12-14). Without the click nothing changes on the server.
 
 | Case | Check result | Button writes | Plan | Note |
 |---|---|---|---|---|
-| At risk | as before (usually valid) + hint | `Notiz ergänzen` | unchanged | add tag |
+| At risk (at a crash, or moves) | as before (usually valid) + hint | `Notiz ergänzen` | unchanged | add tag |
 | Eaten, at least one plan entry after `E` | the plan is checked **as repaired** + hint | `Plan reparieren` | repaired | add tag |
 | Eaten, `E` is the last plan entry | the crash error as before + hint | – (no button) | unchanged | no tag |
 
@@ -198,6 +267,11 @@ Shown under the check result, in normal text colour, the button after them.
 | Eaten, repaired | `Die App hat den Wiedereinstieg bei Crash N (X,Y) verschluckt. Der D.E.P.P. prüft den Plan so, wie du ihn gemeint hast.` |
 | Eaten, last entry | `Die App hat vermutlich den Wiedereinstieg bei Crash N (X,Y) verschluckt.` |
 | Stale tag | `In der Notiz steht #app-plan-respawn-point-eaten-N-X-Y, aber dazu gibt es keinen Crash mehr.` |
+| Moves eaten (repaired) | `Die App hat nach Zug N (X,Y) Züge verschluckt, die schon gefahrene wiederholen. Der D.E.P.P. prüft den Plan so, wie du ihn gemeint hast.` |
+| Moves at risk | `Achtung: Die App wird beim nächsten Speichern Züge nach Zug N (X,Y) verschlucken, weil sie dort schon gefahrene Züge wiederholen.` |
+| Stale moves tag | `In der Notiz steht #app-plan-moves-eaten-X-Y, aber an der Stelle verschluckt die App nichts mehr.` |
+| Unclear (moves) | `Die App hat nach Zug N (X,Y) vermutlich Züge verschluckt, die schon gefahrene wiederholen. Welche, weiß der D.E.P.P. nicht: Du bist mehr als einen Weg von X,Y nach U,V gefahren. Trag sie in der App wieder ein.` |
+| Unclear (crash) | `Die App hat vermutlich den Wiedereinstieg bei Crash N (X,Y) verschluckt. Welche Züge danach, weiß der D.E.P.P. nicht: Du bist mehr als einen Weg von X,Y nach U,V gefahren.` |
 | After writing | `Der D.E.P.P. hat Plan und Notiz angepasst. Ist das Spiel in der App offen, lade es dort neu, bevor du speicherst.` / `Der D.E.P.P. hat die Notiz angepasst.` |
 | Changed meanwhile | `Plan oder Notiz haben sich inzwischen geändert. Der D.E.P.P. hat nichts geschrieben und neu geprüft.` |
 | Write failed | `Speichern fehlgeschlagen (PUT /api/notes/{id}, Status N).` – names the failing request |
@@ -217,6 +291,10 @@ the repaired plan, the put-back entries as a dotted line (see
 | `152393-c` | eaten, 1 entry after `E`: repaired, valid, same tag |
 | `151588-b` | at risk: `#app-plan-respawn-point-eaten-3-140-53` (1 played, planned crashes at steps 9 and 30) |
 | `151588-a` | eaten, repaired, valid, same tag; replaces the start-field rule in plan-check |
+| `151226-a` | eaten at crash 15 (second visit of 96,5) and moves eaten after 95,14: both repaired, back to `-b`, two tags |
+| `152508-a` / `-b` | as meant (risk at 12,4) / saved in the app (moves eaten, repaired back to `-a`) |
+| `152508-c` / `-d` | as meant, across both laps (risk at 10,4, the tag with the fields) / saved in the app (14 entries eaten; without the fields two driven routes, so hint only; with them repaired back to `-c`) |
+| `151226-b` | as meant: two risks (crash 15, moves after 95,14); with both tags nothing to do |
 
 Hand-made maps: eaten with `E` as the last entry (error, no tag, no repair);
 two eaten crashes in one plan (two tags); a stale tag (removed); a crash

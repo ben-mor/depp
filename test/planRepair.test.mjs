@@ -6,6 +6,7 @@ import { dropPlayed } from '../src/planCheck.js';
 import { analyzePlan, moveNumbers, addTag, removeTag, parseTags, applyRepair, samePlan, repairTexts } from '../src/planRepair.js';
 import { createClient } from '../src/api/client.js';
 import { loadGameForPlan, loadPlan, BEN } from './helpers.mjs';
+import { appSave } from '../scripts/lib/appSave.mjs';
 
 function analyzeFixture(name, note = '') {
   const game = loadGameForPlan(name);
@@ -223,28 +224,16 @@ test('samePlan compares numbers and strings alike', () => {
 const live = (name) => JSON.parse(readFileSync(new URL(`./fixtures/live/${name}.json`, import.meta.url), 'utf8'));
 
 // The app's save as the D.E.P.P. understands it (manifest: plan-repair, "The bug").
-function appSave(history, plan) {
-  const out = [];
-  for (let index = 0; index < plan.length; index++) {
-    const entry = plan[index];
-    if (index > 0 && entry.xv === 0 && entry.yv === 0) {
-      let i = -1;
-      for (let k = history.length - 1; k >= 0; k--) if (history[k].x === entry.x && history[k].y === entry.y) { i = k; break; }
-      let m = 0;
-      const same = (a, b) => a.x === b.x && a.y === b.y && a.xv === b.xv && a.yv === b.yv;
-      while (i >= 0 && plan[index + m + 1] && history[i + m + 1] && same(plan[index + m + 1], history[i + m + 1])) m++;
-      if (m > 0) {
-        // Nothing after the eaten stretch: the app drops the restart altogether (scenario e).
-        if (index + m === plan.length - 1) break;
-        out.push({ ...plan[index + m], xv: 0, yv: 0 });
-        index += m;
-        continue;
-      }
-    }
-    out.push(entry);
-  }
-  return out;
-}
+test('151226: the app save model turns the plan as meant (-b) into the saved one (-a) at both places', () => {
+  const game = JSON.parse(readFileSync(new URL('./fixtures/snapshots/151226-b.json', import.meta.url), 'utf8'));
+  const history = game.players.find((player) => player.id === BEN).moves;
+  const meant = JSON.parse(readFileSync(new URL('./fixtures/plans/151226-b.json', import.meta.url), 'utf8'));
+  const saved = JSON.parse(readFileSync(new URL('./fixtures/plans/151226-a.json', import.meta.url), 'utf8'));
+  const model = appSave(history, meant);
+  assert.equal(meant.length - model.length, 3, '263 → 260 entries: 251 → 247 moves');
+  // Ben's recreation differs from the original route after entry 145 (one move more).
+  assert.deepEqual(plain(model.slice(0, 146)), plain(saved.slice(0, 146)));
+});
 
 test('live 152453: the app saves as predicted, the D.E.P.P. repairs to what was sent', () => {
   const before = live('152453-before');
@@ -274,4 +263,133 @@ test('live 152453: the sent plans are at risk, except the control f', () => {
     const risky = analysis.hints.filter((hint) => hint.kind === 'risk').length;
     assert.equal(risky, { a: 1, b: 1, c: 2, d: 1, e: 1, f: 0 }[id], id);
   }
+});
+
+function game151226(letter, note = '') {
+  const game = JSON.parse(readFileSync(new URL(`./fixtures/snapshots/151226-${letter}.json`, import.meta.url), 'utf8'));
+  const plan = JSON.parse(readFileSync(new URL(`./fixtures/plans/151226-${letter}.json`, import.meta.url), 'utf8'));
+  const history = game.players.find((player) => player.id === BEN).moves;
+  return { history, plan, analysis: analyzePlan({ map: parseMap(game.map.code), zzz: game.zzz, history, plan, note }) };
+}
+
+test('151226-a (damaged): both eaten places repaired, back to the plan as meant', () => {
+  const { analysis } = game151226('a');
+  assert.equal(analysis.result.kind, 'valid');
+  assert.deepEqual(analysis.hints.map((hint) => hint.kind), ['eaten', 'eaten']);
+  assert.equal(analysis.label, 'Plan reparieren');
+  const meant = JSON.parse(readFileSync(new URL('./fixtures/plans/151226-b.json', import.meta.url), 'utf8'));
+  // Ben's recreation differs from the original route after entry 145.
+  assert.deepEqual(plain(analysis.write.plan.slice(0, 146)), plain(meant.slice(0, 146)));
+  assert.match(analysis.write.note, /#app-plan-respawn-point-eaten-15-96-5/);
+  assert.match(analysis.write.note, /#app-plan-moves-eaten-95-14/);
+});
+
+test('151226-b (as meant): two risks, the crash restart and the moves after 95,14', () => {
+  const { history, plan, analysis } = game151226('b');
+  assert.equal(analysis.result.kind, 'valid');
+  assert.deepEqual(analysis.hints.map((hint) => hint.kind), ['risk', 'risk']);
+  assert.equal(analysis.label, 'Notiz ergänzen');
+  assert.equal(analysis.write.plan, null);
+  // The model of the app's save and the D.E.P.P.'s risk spots agree.
+  assert.notDeepEqual(plain(appSave(history, plan)), plain(plan));
+});
+
+test('151226-b with both tags in the note: nothing to do', () => {
+  const { analysis } = game151226('b', 'Plan\n#app-plan-respawn-point-eaten-15-96-5\n#app-plan-moves-eaten-95-14');
+  assert.equal(analysis.label, null);
+  assert.equal(analysis.write.note, null);
+});
+
+test('a moves tag where nothing is eaten any more is stale', () => {
+  const { analysis } = game151226('b', '#app-plan-respawn-point-eaten-15-96-5\n#app-plan-moves-eaten-95-14\n#app-plan-moves-eaten-1-1');
+  assert.equal(analysis.label, 'Notiz aufräumen');
+  assert.doesNotMatch(analysis.write.note, /moves-eaten-1-1/);
+});
+
+function game152508(letter, note = '') {
+  const game = JSON.parse(readFileSync(new URL(`./fixtures/snapshots/152508-${letter}.json`, import.meta.url), 'utf8'));
+  const plan = JSON.parse(readFileSync(new URL(`./fixtures/plans/152508-${letter}.json`, import.meta.url), 'utf8'));
+  const history = game.players.find((player) => player.id === BEN).moves;
+  return { game, history, plan, analysis: analyzePlan({ map: parseMap(game.map.code), zzz: game.zzz, history, plan, note }) };
+}
+
+test('152508: an ordinary anchor with another vector (12,4) makes the app eat 15 driven moves, as the model says', () => {
+  const a = game152508('a');
+  const b = game152508('b');
+  // -b is -a saved in the app, with one move (45,5) added by Ben.
+  assert.deepEqual(plain(appSave(plain(a.history), plain(a.plan))), plain(b.plan.slice(0, -1)));
+  assert.deepEqual(a.analysis.hints.map((hint) => hint.kind), ['risk']);
+  assert.equal(a.analysis.label, 'Notiz ergänzen');
+});
+
+test('152508-b (damaged): repaired back to -a (plus the added move)', () => {
+  const { analysis } = game152508('b');
+  const meant = game152508('a').plan;
+  assert.equal(analysis.result.kind, 'valid');
+  assert.deepEqual(analysis.hints.map((hint) => hint.kind), ['eaten']);
+  assert.deepEqual(plain(analysis.write.plan.slice(0, -1)), plain(meant));
+  assert.equal(analysis.write.note, '#app-plan-moves-eaten-12-4');
+});
+
+test('152508-c → -d: the app follows driven moves across laps (28,3 (3,0) twice) and eats 14 entries at once', () => {
+  const c = game152508('c');
+  const d = game152508('d');
+  // -d is -c saved in the app, with one move (45,5) added by Ben.
+  assert.deepEqual(plain(appSave(plain(c.history), plain(c.plan))), plain(d.plan.slice(0, -1)));
+  assert.deepEqual(c.analysis.hints.map((hint) => hint.kind), ['risk']);
+});
+
+test('152508-d (damaged): eaten, but the row-3 and the row-4 route both lead from 10,4 to 37,5: no repair (Ben)', () => {
+  const { analysis } = game152508('d');
+  assert.equal(analysis.result.kind, 'jump');
+  assert.deepEqual(analysis.hints.map((hint) => hint.kind), ['unclear']);
+  assert.match(analysis.hints[0].text, /mehr als einen Weg von 10,4 nach 37,5/);
+  assert.equal(analysis.write.plan, null);
+  assert.equal(analysis.label, null);
+});
+
+test('two driven routes to the eaten field: no repair, the D.E.P.P. cannot tell which was meant', () => {
+  // From 1,1 to 4,2 driven twice: once via 3,2, once via 3,1.
+  const e = (x, y, xv, yv) => ({ x, y, xv, yv });
+  const history = [e(1, 1, 0, 0), e(2, 1, 1, 0), e(3, 2, 1, 1), e(4, 2, 1, 0), e(3, 1, -1, -1), e(1, 1, -2, 0),
+    e(2, 1, 1, 0), e(3, 1, 1, 0), e(4, 2, 1, 1), e(3, 3, -1, 1)];
+  const map = parseMap(['OOOOOO', 'OSOOOO', 'OOOOOO', 'OOOOOO', 'OOOOOF'].join('\n'));
+  const plan = [e(3, 3, -1, 1), e(2, 3, -1, 0), e(1, 2, -1, -1), e(1, 1, 0, -1), e(4, 2, 0, 0), e(5, 3, 1, 1), e(5, 4, 0, 1)];
+  const analysis = analyzePlan({ map, zzz: 2, history, plan, note: '' });
+  assert.notEqual(analysis.result.kind, 'valid');
+  assert.equal(analysis.write.plan, null);
+  assert.ok(analysis.hints.some((hint) => hint.kind === 'unclear'));
+  // With only the second way driven, the same plan is repaired.
+  const once = [...history.slice(0, 1), ...history.slice(5)];
+  const repaired = analyzePlan({ map, zzz: 2, history: once, plan, note: '' });
+  assert.deepEqual(plain(repaired.write.plan.slice(3, 7)), [e(1, 1, 0, -1), e(2, 1, 1, 0), e(3, 1, 1, 0), e(4, 2, 1, 1)]);
+});
+
+const ROUTE_152508 = '#app-plan-moves-eaten-10-4: 11,4 12,4 13,3 14,3 16,3 19,3 22,3 25,3 28,3 31,3 34,3 36,3 37,4 37,5';
+
+test('152508-c: two driven routes, so the tag carries the fields of the stretch (Ben: only then)', () => {
+  assert.equal(game152508('c').analysis.write.note, ROUTE_152508);
+  // Unambiguous: the tag alone.
+  assert.equal(game152508('a').analysis.write.note, '#app-plan-moves-eaten-12-4');
+  assert.equal(game152508('c', ROUTE_152508).analysis.label, null);
+});
+
+test('152508-d with the fields in the note: repaired back to -c, note unchanged', () => {
+  const { analysis } = game152508('d', `Plan\n${ROUTE_152508}`);
+  assert.equal(analysis.result.kind, 'valid');
+  assert.deepEqual(analysis.hints.map((hint) => hint.kind), ['eaten']);
+  assert.deepEqual(plain(analysis.write.plan.slice(0, -1)), plain(game152508('c').plan));
+  assert.equal(analysis.write.note, null);
+});
+
+test('stored fields that cannot be driven are ignored', () => {
+  const { analysis } = game152508('d', '#app-plan-moves-eaten-10-4: 20,4 37,5');
+  assert.equal(analysis.result.kind, 'jump');
+  assert.equal(analysis.write.plan, null);
+});
+
+test('a tag without fields where fields are needed is replaced', () => {
+  const { analysis } = game152508('c', 'x #app-plan-moves-eaten-10-4');
+  assert.equal(analysis.label, 'Notiz ergänzen');
+  assert.equal(analysis.write.note, `x\n${ROUTE_152508}`);
 });

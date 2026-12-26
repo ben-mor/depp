@@ -79,6 +79,12 @@ checked against `games/<game>.json`.
 | `152393-a.json` | crash at step 16, restart 20,3, then 21,3 … 25,3 `(1,0)` exactly like history 8–12, then 26,4 28,5 31,5 | valid (at risk: the next save eats the restart) |
 | `152393-b.json` | a after the next save: restart and stretch gone, step 17 is 25,3 `(0,0)`, then 26,4 28,5 | step 17: crash at step 16, reset point 20,3 (repaired later: valid) |
 | `152393-c.json` | like b, ends at 26,4 | same as b |
+| `151226-a.json` | 259 entries, as saved in the app: the restart at crash 15 (96,5, second of three visits) and the moves after 95,14 (96,16 · 96,17) are gone | valid only as repaired (both places put back) |
+| `151226-b.json` | 263 entries, the plan as meant, recreated by Ben (after entry 145 one move of his own differs) | valid (at risk at both places) |
+| `152508-a.json` | 37 entries, map 3: `12,4 (1,1)` (another vector than driven), then 15 moves as driven after the first visit of 12,4 | valid (at risk: moves after 12,4) |
+| `152508-b.json` | a saved in the app, plus 45,5 added: the 14 entries after 12,4 gone, 37,5 `(0,0)` | valid only as repaired |
+| `152508-c.json` | 34 entries: `10,4 (2,1)`, then as driven in the second lap up to 28,3 `(3,0)` (the end of the history), then as in the first lap to 37,5 | valid (at risk: moves after 10,4) |
+| `152508-d.json` | c saved in the app, plus 45,5 added: all 14 entries after 10,4 gone, 37,5 `(0,0)` | step 17: jump; not repairable (row 3 and row 4 both lead from 10,4 to 37,5) |
 
 ## User data (`user/`)
 
