@@ -256,8 +256,8 @@ the tag tells him (and the D.E.P.P.) that this is the known bug.
 
 ### The public promise
 
-The wiki page (updated by Ben, 2026-12-14) says: *Er zieht nicht. Er plant
-nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann
+The wiki page (updated by Ben, 2026-12-14; since 0.3.0 without "Er zieht
+nicht", see the [README](README.md)) says: *Er plant nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann
 repariert der D.E.P.P. den Plan, so gut er eben kann.)* The install page and
 the README say the same, plus that nothing changes before the click.
 Draft of the wiki page: `docs/wiki/D.E.P.P..wiki`.

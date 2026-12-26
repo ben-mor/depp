@@ -18,13 +18,13 @@ D.E.P.P. never plans. Its only writes: repairing a plan broken by the app's
 bug and the matching note tags ([plan-repair](plan-repair.md)), only when the
 user clicks its button; and the [autopilot](autopilot.md): it hands
 in planned moves up to the move the user chose, only while its button on a
-list page is pressed, and keeps its `#depp-…` note tags (0.3.0). Wiki wording (Ben, 2026-12-14):
-"Er zieht nicht. Er plant nicht. (Abgesehen von einem Bug in der App, der
-Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)"
-That wording predates the autopilot; the install page says since 0.3.0: "Er zieht
-nicht von sich aus", only with an order on the map and the list page button,
-at most the ordered moves, and a Bordfunk of someone else gives the wheel back.
-The wiki needs the same update with the release.
+list page is pressed, and keeps its `#depp-…` note tags (0.3.0). The wiki page (updated by Ben with 0.3.0, 2026-12-26; draft
+`docs/wiki/D.E.P.P..wiki`) introduces the autopilot as "der andere D.E.P.P."
+and says how to put him at the wheel: only with an order on the map and the
+list page button, at most the ordered moves; an impossible move, used-up moves
+or a Bordfunk of someone else give the wheel back. Its "Was er nie tut" keeps:
+"Er plant nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt
+macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)"
 
 ## Why the proxy / bookmarklet
 
