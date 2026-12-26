@@ -21,6 +21,10 @@ in planned moves up to the move the user chose, only while its button on a
 list page is pressed, and keeps its `#depp-…` note tags (0.3.0). Wiki wording (Ben, 2026-12-14):
 "Er zieht nicht. Er plant nicht. (Abgesehen von einem Bug in der App, der
 Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)"
+That wording predates the autopilot; the install page says since 0.3.0: "Er zieht
+nicht von sich aus", only with an order on the map and the list page button,
+at most the ordered moves, and a Bordfunk of someone else gives the wheel back.
+The wiki needs the same update with the release.
 
 ## Why the proxy / bookmarklet
 

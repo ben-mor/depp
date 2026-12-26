@@ -79,10 +79,10 @@ pre.link { white-space: pre-wrap; word-break: break-all; padding: 0.5rem 0.7rem;
 <h1>D.E.P.P. – Dein Ergebener Planungs Prüfer</h1>
 <p>Der D.E.P.P. prüft deine Planung auf <a href="https://www.karopapier.de">Karopapier</a>:
 Vektoren, Wände, Crashs mit ZZZ, Checkpoints und Ziel. Er zeigt das Spiel mit deiner Planung
-auf einer eigenen Karte.</p>
+auf einer eigenen Karte. Wenn du willst, fährt er deine Planung auch selbst.</p>
 <h2>Was er nie tut</h2>
 <ul>
-<li>Er zieht nicht.</li>
+<li>Er zieht nicht von sich aus. Nur wenn du ihn auf der Karte ans Steuer lässt und auf der Spieleliste den Knopf <i>Lass den D.E.P.P. ans Steuer</i> drückst, fährt er deine Planung, höchstens so viele Züge, wie du ihm erlaubt hast. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück.</li>
 <li>Er plant nicht. Nur wenn ein Fehler der App deine Planung kaputt gemacht hat, bietet er eine Reparatur an; geändert wird erst, wenn du auf den Knopf klickst.</li>
 <li>Er redet mit niemandem außer mit Karopapier selbst, mit deiner normalen Anmeldung. Kein Key, kein Passwort, kein fremder Server.</li>
 <li>Er läuft nur, wenn du das Lesezeichen anklickst, und nur in diesem Tab.</li>
