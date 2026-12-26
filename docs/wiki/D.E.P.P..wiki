@@ -2,7 +2,9 @@
 
 '''D.E.P.P.''' steht für '''D'''ein '''E'''rgebener '''P'''lanungs '''P'''rüfer und ist ein von {{Benutzer|Ben Mor}} in Auftrag gegebenes und von seinem Klugen Ingenieur entwickeltes [[:Kategorie:Tools|Tool]], das deine gespeicherte Planung prüft. Er sagt dir, ob deine Planung so funktioniert, wie du sie dir gedacht hast, und wenn nicht, ab welchem Zug sie schiefgeht und warum.
 
-Der D.E.P.P. läuft direkt auf der Spielseite von Karopapier. Du brauchst kein Add-on, keinen Server, kein Passwort und keinen Key, nur ein Lesezeichen.
+Ein D.E.P.P. ist nicht gern allein, und darum hat er seinen besten Freund mitgebracht: den anderen D.E.P.P. ('''D'''ramatisch '''E'''nergischer '''P'''lanungs '''P'''ilot). Der fährt deine Planung, wenn du ihn lässt.
+
+Die D.E.P.P.en laufen direkt auf den Seiten von Karopapier. Du brauchst kein Add-on, keinen Server, kein Passwort und keinen Key, nur ein Lesezeichen.
 
 = Hintergrund =
 
@@ -38,9 +40,17 @@ Die Meldung steht außerdem immer unter der Statuszeile des Spiels, auch wenn da
 
 Solange das Kästchen an ist, sind Testmodus, ''Zieh so!'' und die Einstellungen der Kartenanzeige ausgeblendet. Ziehen kannst du also nur mit ausgeschaltetem D.E.P.P.
 
+= Wie bekommt man den D.E.P.P. ans Steuer? =
+
+# '''Auftrag geben:''' Auf der Karte des D.E.P.P. (Kästchen an) auf einen Punkt deiner Planung klicken und ''Lass den D.E.P.P. bis hier ans Steuer!'' wählen. Er schreibt dann <code>#depp-fuer-N-zuege</code> in die Notiz des Spiels.
+# '''Ans Steuer lassen:''' Auf der Spieleliste das Lesezeichen anklicken und den Knopf ''Lass den D.E.P.P. ans Steuer'' drücken. Dann zuschauen: Solange der Knopf gedrückt und der Tab offen ist, fährt er in jedem Spiel mit Auftrag, sobald du dran bist.
+
+Der D.E.P.P. fährt nur '''deine''' Planung. Alle Probleme, die daraus entstehen, sind '''deine'''! Er lässt das Steuer erst los, wenn der nächste Zug nicht möglich ist oder seine Züge aufgebraucht sind. Und wenn jemand anderes im Bordfunk schreibt, gibt er das Steuer zurück.
+
+Der D.E.P.P. zählt die Züge in der Notiz herunter. Ziehst du zwischendurch selbst, merkt er das nicht und fährt einfach weiter, als du wolltest.
+
 = Was er nie tut =
 
-* Er zieht nicht. (Das macht der andere D.E.P.P. sobald Ben ihn lässt)
 * Er plant nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)
 * Er redet mit niemandem außer mit Karopapier, mit deiner normalen Anmeldung. Kein Passwort, kein Key, kein fremder Server.
 * Er läuft nur, wenn du das Lesezeichen anklickst, und nur in diesem Tab. Nach dem Neuladen der Seite ist er weg, bis du wieder klickst.
