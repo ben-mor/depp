@@ -95,3 +95,40 @@ test('passed targets are dull by default, a saved choice wins', () => {
   assert.equal(chosen['9'].hidden, false);
   assert.equal(chosen['1'].hidden, true);
 });
+
+test('checkpoints off (152503, 152504): only the finish is a target, its fields are floor', async () => {
+  const { ownMap } = await import('../src/data.js');
+  const { parseMap, fieldAt } = await import('../src/map.js');
+  const { targetStatus } = await import('../src/targets.js');
+  const { readFileSync } = await import('node:fs');
+  const raw = JSON.parse(readFileSync(new URL('./fixtures/snapshots/152503-a.json', import.meta.url), 'utf8'));
+  assert.equal(raw.cps, false);
+  const game = ownMap(raw);
+  assert.doesNotMatch(game.map.code, /[1-9]/);
+  const map = parseMap(game.map.code);
+  const status = targetStatus(map, [], []);
+  assert.deepEqual(status.map((t) => t.id), ['F']);
+  // With checkpoints on, nothing changes.
+  const on = ownMap({ ...raw, cps: true });
+  assert.equal(on.map.code, raw.map.code);
+  assert.equal(fieldAt(parseMap(raw.map.code), ...firstDigit(raw.map.code)), 'checkpoint');
+});
+
+function firstDigit(code) {
+  const rows = code.split('\n');
+  for (let y = 0; y < rows.length; y++) {
+    const x = rows[y].search(/[1-9]/);
+    if (x >= 0) return [x, y];
+  }
+  return [0, 0];
+}
+
+test('checkpoints off (152506, map 49): touching the finish ends the race at once', async () => {
+  // classic, start 69,16, then 70,16 and onto the finish 71,15: finished, rank 1, no checkpoint.
+  const { ownMap } = await import('../src/data.js');
+  const { readFileSync } = await import('node:fs');
+  const game = ownMap(JSON.parse(readFileSync(new URL('./fixtures/snapshots/152506-b.json', import.meta.url), 'utf8')));
+  const me = game.players[0];
+  assert.equal(me.rank, 1);
+  assert.deepEqual(targetStatus(parseMap(game.map.code), me.moves, []).map((t) => [t.id, t.passed]), [['F', true]]);
+});

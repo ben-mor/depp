@@ -19,6 +19,17 @@ Moves are walked in order (real moves first, then the plan).
   finished by the reset, every one finished with the next move, 6 of them
   with a move off the finish.
 
+**Games with checkpoints off** (`cps: false`, issue #2, Ben 2026-12-26): the
+map keeps its checkpoint fields, but they don't count and the app draws them as
+plain floor. `data.loadGame` turns them into floor (`map.withoutCheckpoints`)
+before anything looks at the map, so the target list and the border show only
+the finish, and the finish counts as soon as it is touched. Seen on 152506
+(map 49 "Vermondy", `classic`): start 69,16, then 70,16, then onto the finish
+71,15: finished, rank 1, no checkpoint, even in the direction `classic` calls
+wrong (right after the start towards the finish). Map 1 can't show it: no lap
+avoids its checkpoint fields. `scripts/find-finish-map.mjs` finds such maps.
+(The server still reports `checkedCps` in such a game: 152504-c, all seven.)
+
 Checked against all saved games (Ben's rules, 2026-12-07): checkpoints match
 the server's `checkedCps` for every player (before the "last one counts" rule,
 2 players from 2010 differed); the finish is reached exactly by the players

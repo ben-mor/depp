@@ -40,6 +40,13 @@ export function isDark(map, x, y) {
   return fieldAt(map, x, y) === 'dark';
 }
 
+// A game created with checkpoints off (`cps: false`): the map keeps its
+// checkpoint fields, but they don't count and the app draws them as plain
+// floor (Ben, 2026-12-26, issue #2). So they become floor here.
+export function withoutCheckpoints(code) {
+  return code.replace(/[1-9]/g, FLOOR);
+}
+
 export function checkpointOf(map, x, y) {
   return fieldAt(map, x, y) === 'checkpoint' ? charAt(map, x, y) : null;
 }
