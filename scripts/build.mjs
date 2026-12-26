@@ -72,6 +72,7 @@ function installPage(normal, pinned) {
 body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
 a.bookmark { display: inline-block; padding: 0.4rem 0.9rem; border: 2px solid; border-radius: 6px; font-weight: bold; text-decoration: none; }
 code { word-break: break-all; }
+pre.link { white-space: pre-wrap; word-break: break-all; padding: 0.5rem 0.7rem; border: 1px solid; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -89,6 +90,8 @@ auf einer eigenen Karte.</p>
 <h2>So bekommst du ihn</h2>
 <p>Zieh diesen Knopf in deine Lesezeichenleiste:</p>
 <p><a class="bookmark" href="${escapeHtml(normal)}">D.E.P.P.</a></p>
+<p>Oder leg selbst ein Lesezeichen an und kopiere das hier als Adresse hinein:</p>
+<pre class="link"><code>${escapeHtml(normal)}</code></pre>
 <p>Dann: ein Spiel auf Karopapier öffnen, auf das Lesezeichen klicken. Neben <i>NA:WIEDAD?</i>
 erscheint ein Kästchen <b>D.E.P.P.</b>; ist es an, ersetzt der D.E.P.P. die Karte.
 Nach jedem Neuladen der Seite einmal klicken.</p>
@@ -99,6 +102,8 @@ Skripte von fremden Seiten, dort <code>ben-mor.github.io</code> erlauben.</p>
 Wer nur genau diese Version ${version} will: dieses Lesezeichen prüft den Inhalt per Prüfsumme,
 der Browser lädt nichts anderes. Für ein Update brauchst du dann ein neues Lesezeichen.</p>
 <p><a class="bookmark" href="${escapeHtml(pinned)}">D.E.P.P. ${version}</a></p>
+<p>Oder als Adresse zum Kopieren:</p>
+<pre class="link"><code>${escapeHtml(pinned)}</code></pre>
 <p>Mehr dazu im <a href="https://wiki.karopapier.de/D.E.P.P.">Karopapier-Wiki</a>.</p>
 <h2>Vergessen</h2>
 <p>Im D.E.P.P. gibt es den Link <i>Vergiss den D.E.P.P.</i>: er löscht alles, was der D.E.P.P.
