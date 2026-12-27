@@ -32,6 +32,8 @@ header sorts, click again reverses.
 
 Default sort: `Dran`. Click on a row opens the game.
 
+After the name, the D.E.P.P.'s order mark for games with a `#depp-fuer-N-zuege` tag (see [autopilot](autopilot.md), "Marks in the game list"). The notes are loaded after the list is shown and again after every round of the run; the sorting stays.
+
 Header (0.3.0, [autopilot](autopilot.md)): while logged in, the button `Lass den D.E.P.P. ans Steuer` and its log at the right end.
 
 ### Game view (`gameView.js`)

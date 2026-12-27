@@ -14,6 +14,7 @@ import { CHECK_COLOR } from './colors.js';
 import { gameIdFromPath, isListPage, pageColors, withColors, creditLine } from './pageData.js';
 import { giveOrder } from './pilot.js';
 import { createPilot, PILOT_CSS } from './ui/pilotButton.js';
+import { createOrderMarks, MARKS_CSS } from './ui/orderMarks.js';
 import viewCss from './view.css';
 
 // Set by the build (package.json); 'dev' when run unbundled.
@@ -25,7 +26,8 @@ const PAGE_CSS = `
 .depp-disabled { opacity: 0.4 !important; pointer-events: none !important; }
 .depp-note { position: fixed; right: 1rem; bottom: 1rem; z-index: 2147483647; padding: 0.6rem 0.9rem;
   background: #fff; color: #000; border: 1px solid #339; border-radius: 4px; box-shadow: 1px 2px rgba(0,0,0,.4); }
-${PILOT_CSS}`;
+${PILOT_CSS}
+${MARKS_CSS}`;
 const SHADOW_CSS = `${viewCss}
 :host { display: block; margin: 0.5rem 0; }
 h2 { margin: 0.2rem 0; font-size: 1.1rem; }
@@ -53,7 +55,8 @@ function start() {
   let shadow = null;
   let shownKey = null; // what the view shows now, to rebuild only on change
   let redraw = null;
-  const pilot = createPilot(client);
+  const marks = createOrderMarks(client);
+  const pilot = createPilot(client, { onRound: () => isListPage(location.pathname) && marks.refresh(document) });
 
   document.head.append(el('style', { id: 'depp-page-style' }, PAGE_CSS));
 
@@ -245,6 +248,7 @@ function start() {
       ensureCredit();
       if (isListPage(location.pathname)) {
         pilot.ensure(document);
+        marks.ensure(document, location.href);
         return;
       }
       pilot.leave();

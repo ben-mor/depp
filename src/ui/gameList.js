@@ -2,6 +2,7 @@
 
 import { el, clear } from './dom.js';
 import { toRows, sortRows, dranText } from './sortGames.js';
+import { markTexts } from './orderMarks.js';
 
 const COLUMNS = [
   { key: 'id', title: 'Nummer' },
@@ -9,10 +10,19 @@ const COLUMNS = [
   { key: 'dran', title: 'Dran' },
 ];
 
-export function gameListScreen({ games, myId, onOpen }) {
+// marks: Map gameId → text of the games with a D.E.P.P. order (orderMarks.js);
+// the returned section's setMarks(marks) shows new ones, keeping the sorting.
+export function gameListScreen({ games, myId, onOpen, marks = new Map() }) {
   const rows = toRows(games, myId);
   const state = { column: 'dran', reversed: false };
   const body = el('tbody');
+
+  let shown = marks;
+  const mark = (id) => {
+    const text = shown.get(id);
+    if (!text) return null;
+    return el('span', { className: `depp-order-mark${text === markTexts.error ? ' depp-order-error' : ''}` }, text);
+  };
 
   const fill = () => {
     clear(body);
@@ -22,7 +32,7 @@ export function gameListScreen({ games, myId, onOpen }) {
           'tr',
           { tabindex: 0, onclick: () => onOpen(row.id), onkeydown: (e) => e.key === 'Enter' && onOpen(row.id) },
           el('td', { className: 'number' }, row.id),
-          el('td', {}, row.name),
+          el('td', {}, row.name, mark(String(row.id))),
           el('td', { className: 'number' }, dranText(row)),
         ),
       );
@@ -39,11 +49,16 @@ export function gameListScreen({ games, myId, onOpen }) {
   };
 
   fill();
-  return el(
+  const section = el(
     'section',
     {},
     el('h2', {}, 'Spieleliste'),
     el('p', { className: 'hint' }, `${rows.length} Spiele. "Dran" zeigt, seit wie vielen Tagen du dran bist.`),
     el('table', { className: 'games' }, el('thead', {}, el('tr', {}, COLUMNS.map(header))), body),
   );
+  section.setMarks = (next) => {
+    shown = next;
+    fill();
+  };
+  return section;
 }

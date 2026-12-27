@@ -7,8 +7,9 @@ import { gameView } from './gameView.js';
 import { settingsScreen } from './settings.js';
 import { logoutDialog } from './logout.js';
 import { loadGame } from '../data.js';
-import { giveOrder } from '../pilot.js';
 import { createPilot, PILOT_CSS } from './pilotButton.js';
+import { orderMarks, MARKS_CSS } from './orderMarks.js';
+import { giveOrder, notesById } from '../pilot.js';
 import * as storage from '../storage.js';
 
 export function startApp({ root, client }) {
@@ -26,8 +27,22 @@ export function startApp({ root, client }) {
   root.append(header, main);
 
   // The autopilot's button, top right in the header while logged in (manifest: autopilot).
-  document.head.append(el('style', {}, PILOT_CSS));
-  const pilot = createPilot(client);
+  document.head.append(el('style', {}, PILOT_CSS + MARKS_CSS));
+  let list = null; // the game list on screen, for new order marks
+  const pilot = createPilot(client, { onRound: () => markList() });
+
+  // The order marks in the game list (manifest: autopilot, "Marks in the game
+  // list"); without notes the list stays unmarked.
+  async function markList() {
+    const shown = list;
+    if (!shown || !shown.isConnected) return;
+    try {
+      const notes = notesById(await client.listNotes());
+      if (notes) shown.setMarks(orderMarks(notes));
+    } catch {
+      // no marks this time
+    }
+  }
 
   let redraw = null;
   window.addEventListener('resize', () => redraw && redraw());
@@ -73,7 +88,9 @@ export function startApp({ root, client }) {
     return guarded(async () => {
       loading('Lade Spiele …');
       const games = await client.listGames(storage.getSettings().gameLimit);
-      show(gameListScreen({ games, myId: storage.getUser().id, onOpen: showGame }));
+      list = gameListScreen({ games, myId: storage.getUser().id, onOpen: showGame });
+      show(list);
+      markList();
     });
   }
 

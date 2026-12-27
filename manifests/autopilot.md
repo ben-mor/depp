@@ -210,6 +210,24 @@ finds it afterwards and stops; the move is made. Accepted.
 - My games with an order come from `GET /api/notes` (all my notes at once); if
   that fails, every game where I am next is loaded and its note read.
 
+### Marks in the game list
+
+On the list pages, every game whose note holds a `#depp-fuer-N-zuege` order
+gets a mark after its name: `D.E.P.P. fährt noch N Züge` (`… 1 Zug`); a note
+the run would skip (two tags) gets `D.E.P.P.: Auftrag unklar` in red. So the
+games without an order can be checked without waiting for my turn there (Ben,
+2026-12-27; the idea of the first draft, 2026-12-09). Shown whether the run is
+on or not.
+
+- The notes come from `GET /api/notes` (all at once), loaded when a list page
+  is shown and again after every round of the run; in between the marks are
+  set from what was loaded, so a page change by swup gets them at once.
+- Only the name links in the page's tables (`a[href="/spiele/{id}"]` without an
+  image), the same on `/spiele/` and `/dran/`.
+- `src/ui/orderMarks.js`; the page is changed only where a mark is missing,
+  wrong or gone, so the bookmarklet's MutationObserver does not loop.
+- The local UI's game list shows the same marks after the name ([ui](ui.md)).
+
 ## Bordfunk check
 
 The automatic moves stop when a Bordfunk appears that is not from a D.E.P.P.
@@ -383,6 +401,7 @@ frames can be tried without the real server.
   `showmap.php`): moves with the Bordfunk texts, the planned crash back onto
   the plan's first field, plan end, countdown, a refused move, taking the order
   back, a repeating plan without memory.
+- `test/orderMarks.test.mjs`: which notes give which mark.
 - Mock server: `GET /mock/live/152454-16-stand?plan=x,y,xv,yv;…` loads that
   state with a plan; `/spiele/`, `/dran/`, `/move.php`, `/showmap.php`,
   `/api/notes` answer from memory. Tried there 2026-12-15: menu, ring, order
@@ -391,8 +410,6 @@ frames can be tried without the real server.
 
 ## Open questions
 
-- Game list: mark games with an active `#depp-fuer-N-zuege` order (an idea
-  from the first draft, 2026-12-09; not built).
 
 `move.php` and the crash were tried on 152454 (2026-12-15), see above.
 

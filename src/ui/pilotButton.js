@@ -36,7 +36,8 @@ const time = (ms) => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit',
 
 // listen: starts the push listener ({ login, myId, onTurn }) → { close };
 // replaceable for tests, null for none.
-export function createPilot(client, { listen = listenForTurns } = {}) {
+// onRound: called after every round (the notes may have changed).
+export function createPilot(client, { listen = listenForTurns, onRound = null } = {}) {
   let active = false;
   let busy = false;
   let timer = null;
@@ -99,6 +100,7 @@ export function createPilot(client, { listen = listenForTurns } = {}) {
       busy = false;
       schedule();
       render();
+      if (onRound) onRound();
       if (again) {
         again = false;
         pushed();

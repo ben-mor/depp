@@ -31,7 +31,7 @@ async function stopOrder(client, gameId, replacement = '') {
 }
 
 // { gameId: text } from GET /api/notes, whatever shape it has; null if unknown.
-function notesById(list) {
+export function notesById(list) {
   if (Array.isArray(list)) {
     return Object.fromEntries(list.map((n) => [n.id ?? n.gameId ?? n.gid, n.text ?? '']).filter(([id]) => id != null));
   }

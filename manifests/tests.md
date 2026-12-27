@@ -41,6 +41,7 @@ into `planCheck.test.mjs`.
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
 | `autopilot.test.mjs` | autopilot logic on the 152454 fixtures: tags, menu entries, Bordfunk check, decision move / crash / stop (manifest: autopilot) |
 | `pilot.test.mjs` | whole autopilot orders on a simulated 152454 (`scripts/lib/simGame.mjs`), note writes, Bordfunk texts |
+| `orderMarks.test.mjs` | the marks in the game list: which notes give which mark |
 | `push.test.mjs` | turted push (fake WebSocket and timers): `yourTurn`, or `otherMoved` with me as next; the frames of `152503-probe.jsonl` replayed: IDENT with the login, a turn for every "my turn"; reconnect with growing delay, not after `close()`; garbage frames ignored |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
 | `gameList.test.mjs` | sorting of the `Dran` column |
