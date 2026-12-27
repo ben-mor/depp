@@ -7,7 +7,7 @@ import { loadGame } from './data.js';
 import { findPlayer } from './game.js';
 import * as storage from './storage.js';
 import {
-  parseOrder, setOrder, removeOrder, lastTime, decide, arrived, crashedAsPlanned, stopTexts, message,
+  parseOrder, setOrder, removeOrder, lastTime, decide, arrived, crashedAsPlanned, stopTexts, stopNote, message,
 } from './autopilot.js';
 
 // The menu on the map: an order of `count` moves, or 0 to take it back.
@@ -97,8 +97,9 @@ async function driveOnce(client, me, gameId, budget) {
     await client.crash(gameId);
     const after = await loadGame(client, gameId);
     if (!crashedAsPlanned(after, me.id, d.entry)) {
-      await stopOrder(client, gameId);
-      return { text: runTexts.stopped(stopTexts.crashElsewhere) };
+      const why = stopTexts.crashElsewhere;
+      await stopOrder(client, gameId, stopNote(why));
+      return { text: runTexts.stopped(why) };
     }
     remember(gameId, pilot, game, after, me.id, d.at, false);
     return { text: runTexts.crashed(d.entry), again: myTurn(after, me.id), left: budget };
@@ -110,22 +111,24 @@ async function driveOnce(client, me, gameId, budget) {
     else await client.move(gameId, d.entry, d.message);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status === 0) throw error;
-    await stopOrder(client, gameId);
-    return { text: runTexts.stopped(stopTexts.refused(error.status)) };
+    const why = stopTexts.refused(error.status);
+    await stopOrder(client, gameId, stopNote(why));
+    return { text: runTexts.stopped(why) };
   }
   const after = await loadGame(client, gameId);
   remember(gameId, pilot, game, after, me.id, d.at, true);
   if (!arrived(after, me.id, d.entry, before)) {
-    await stopOrder(client, gameId);
-    return { text: runTexts.stopped(stopTexts.notArrived) };
+    const why = stopTexts.notArrived;
+    await stopOrder(client, gameId, stopNote(why));
+    return { text: runTexts.stopped(why) };
   }
   const order = parseOrder(after.notes);
   const count = Math.min(order && order.count ? order.count : 0, budget ?? Infinity);
   const left = count - 1;
   const text = (d.action === 'start' ? runTexts.started : runTexts.moved)(d.entry, d.last ? 0 : left);
   if (left <= 0 || d.last) {
-    await stopOrder(client, gameId);
     const why = d.lousy ? stopTexts.lousy : left <= 0 ? stopTexts.done : stopTexts.planEnd;
+    await stopOrder(client, gameId, stopNote(why));
     return { text: `${text} ${runTexts.stopped(why)}` };
   }
   await client.saveNote(gameId, setOrder(after.notes || '', left));

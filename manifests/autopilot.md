@@ -144,8 +144,9 @@ stays anyway.
    not `dark`). That move carries the text `Der D.E.P.P. wollte tun was der Plan
    ihm gesagt hat, aber der Plan war lausig. Darum bleibt der D.E.P.P. hier
    stehen.` as its Bordfunk (instead of the usual one) and ends the order; the
-   tag is removed, the text is in the Bordfunk. Where the check misses the
-   error and the server refuses, the text goes into the note (step 6).
+   tag is replaced by the same text in the note (see "Stop"). Where the check
+   misses the error and the server refuses, the text goes into the note too
+   (step 6).
    **Planned crash:** the next plan entry is a crash restart and the game has
    no `possibles` (the server leaves the field out when a crash is due): see
    "Crash" below. No `possibles` but no crash planned: stop, the lousy-plan
@@ -270,8 +271,17 @@ No Bordfunk text of the D.E.P.P. on a crash; the server writes its own.
 
 ## Stop
 
-Removes the `#depp-fuer-…` tag from the note (the rest stays; when the server refuses
-the move, the tag is replaced by the text of that case) and logs the cause. The order is gone until the user gives a new one.
+Removes the `#depp-fuer-…` tag from the note (the rest stays) and logs the
+cause. The order is gone until the user gives a new one.
+
+On every stop that is an error, the cause goes into the note in place of the
+tag: `Der D.E.P.P. gibt das Steuer zurück: <cause>`, or the cause alone when
+it already speaks of the D.E.P.P. (another car, a lousy plan, a Bordfunk). The
+log on the list page is seen only while it is open; a game left standing over
+night has to show why in the note, or it looks as if it had no plan yet (Ben,
+2026-12-27). Only the normal ends leave no text: countdown reached 0, plan end,
+the order taken back. A new order is added on its own line; the old text stays
+until the user removes it.
 
 - Bordfunk from another player (no move),
 - position not as planned (no move),

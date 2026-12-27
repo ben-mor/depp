@@ -102,7 +102,7 @@ test('the last move and an order of one move', () => {
 test('the car is not where the plan goes on: stop', () => {
   // Ben's case: the plan goes on from a field and vector where the car is not.
   const game = withPlan(live('16-stand'), [entry(14, 1, 1, 0), entry(16, 1, 2, 0)]);
-  assert.deepEqual(decide(game, ME, LOGIN), { action: 'stop', reason: stopTexts.position });
+  assert.deepEqual(decide(game, ME, LOGIN), { action: 'stop', reason: stopTexts.position, note: stopTexts.note(stopTexts.position) });
 });
 
 test('plan end: stop', () => {

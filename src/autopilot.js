@@ -138,7 +138,14 @@ export const stopTexts = {
   crashElsewhere: 'Der Crash hat das Auto woandershin gesetzt als geplant.',
   refused: (status) => `Der Server hat den Zug abgelehnt (Status ${status}).`,
   ambiguous: 'Der Plan wiederholt schon gefahrene Züge; der D.E.P.P. weiß nicht, wo im Plan er steht.',
+  // In place of the order tag when the pilot stops for an error, so a game
+  // left standing shows why in the note (Ben, 2026-12-27).
+  note: (reason) => (reason.includes('D.E.P.P.') ? reason : `Der D.E.P.P. gibt das Steuer zurück: ${reason}`),
 };
+
+// Stops that are no error: the order or the plan is used up. No note for them.
+const normalEnds = new Set([stopTexts.done, stopTexts.planEnd]);
+export const stopNote = (reason) => (normalEnds.has(reason) ? '' : stopTexts.note(reason));
 
 const same = (a, b) => a.x === b.x && a.y === b.y && a.xv === b.xv && a.yv === b.yv;
 const isRestart = (entry) => entry.xv === 0 && entry.yv === 0;
@@ -169,12 +176,17 @@ export function planPositions(history, saved) {
 // Every action carries `at`: { plan, reached } to remember after it.
 // Returns one of
 //   { action: 'skip', reason }            no order or an unclear one: nothing to do
-//   { action: 'stop', reason, note? }     remove the order; `note` replaces the tag
-//                                         (another car, or a plan the server refuses)
+//   { action: 'stop', reason, note }      remove the order; `note` replaces the tag
+//                                         (the reason, '' for a normal end)
 //   { action: 'start', entry, message }   choose the start field
 //   { action: 'move', entry, message, last }
 //   { action: 'crash', entry }            let the server crash, entry = planned restart
 export function decide(game, myId, login, pilot = null) {
+  const d = decideAll(game, myId, login, pilot);
+  return d.action === 'stop' && d.note == null ? { ...d, note: stopNote(d.reason) } : d;
+}
+
+function decideAll(game, myId, login, pilot) {
   const order = parseOrder(game.notes);
   if (!order) return { action: 'skip', reason: 'Kein Auftrag.' };
   if (order.error) return { action: 'skip', reason: order.error };
