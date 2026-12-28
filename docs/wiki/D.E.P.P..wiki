@@ -20,6 +20,7 @@ Die Planung wird Zug für Zug geprüft, die erste Abweichung wird gemeldet:
 
 * '''Sprünge:''' Ein Teil der Planung, der nicht an den vorigen anschließt, wird gemeldet.
 * '''Checkpoints und Ziel:''' Welche schon erreicht sind und welche die Planung noch erreicht. Berührt ein Zug mehrere, zählt nur der letzte entlang der Linie. Das Ziel zählt erst, wenn alle Checkpoints vorher erreicht sind.
+* '''Ohne Checkpoints:''' Berührt ein Zug erst ein Startfeld und danach das Ziel, lässt der Server ihn nicht zu. Der D.E.P.P. meldet ihn deshalb als unmöglichen Vektor.
 
 Andere Spieler werden nicht berücksichtigt. Ob dir jemand im Weg steht, musst du weiter selbst sehen.
 

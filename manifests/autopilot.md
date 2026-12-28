@@ -320,7 +320,7 @@ and tells which of two cases it is (Ben, 2026-12-26):
 Found on 152503 (map 1, checkpoints off): from the start field 13,4, the plan
 went onto the finish column (12,3). Without checkpoints the server does not
 allow that (KaroWiki "Ziel"), the D.E.P.P. did not know the rule yet (issue #3),
-and the first version of the pilot blamed a car that wasn't there. Since 0.3.5
+and the first version of the pilot blamed a car that wasn't there. Since the next release
 the rule is in [rules](rules.md) ("Finish after a start field"), so the plan
 check already fails there and the pilot stops with the plan error.
 

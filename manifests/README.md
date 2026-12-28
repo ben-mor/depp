@@ -21,8 +21,9 @@ in planned moves up to the move the user chose, only while its button on a
 list page is pressed, and keeps its `#depp-…` note tags (0.3.0); a stop for
 an error leaves its reason in the note (0.3.2), and the game lists mark the
 games with an order (0.3.3) and, in red, those where it stopped for an error
-(`#depp-gestoppt-…`, 0.3.4). The wiki page (updated by Ben with 0.3.0,
-2026-12-26; the draft `docs/wiki/D.E.P.P..wiki` has the 0.3.2–0.3.4 additions
+(`#depp-gestoppt-…`, 0.3.4). Unreleased since 0.3.4: the move rules know the server's finish rule for games
+without checkpoints (no finish after a start field, [rules](rules.md)). The wiki page (updated by Ben with 0.3.0,
+2026-12-26; the draft `docs/wiki/D.E.P.P..wiki` has the 0.3.2–0.3.4 additions and the unreleased finish rule
 since 2026-12-28, the live page not yet) introduces the autopilot as "der andere D.E.P.P."
 and says how to put him at the wheel: only with an order on the map and the
 list page button, at most the ordered moves; an impossible move, used-up moves

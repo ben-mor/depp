@@ -8,6 +8,7 @@ What changed in each release, newest first. Before a release, see
 - Games with checkpoints off: a move that touches a finish field after a
   start field is no longer allowed, the same as on the server (#3). The plan
   check reports it as a vector error, and the pilot stops before sending it.
+- A changelog, and a step for it in the release checklist.
 
 ## 0.3.4 (2026-12-28)
 

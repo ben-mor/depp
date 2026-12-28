@@ -115,5 +115,5 @@ programmed that way.
   line too fast ends in a crash (Ben, 2026-12-26). Probably the rule
   "Finish after a start field": driving back, the line touches the start
   column before the finish column, and when every move left does that, a
-  crash is due. Since 0.3.5 the D.E.P.P. blocks those moves, so its crash
+  crash is due. Since the next release the D.E.P.P. blocks those moves, so its crash
   test should agree; not checked against a saved game.

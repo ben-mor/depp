@@ -91,6 +91,22 @@ checked against `games/<game>.json`.
 | `152508-c.json` | 34 entries: `10,4 (2,1)`, then as driven in the second lap up to 28,3 `(3,0)` (the end of the history), then as in the first lap to 37,5 | valid (at risk: moves after 10,4) |
 | `152508-d.json` | c saved in the app, plus 45,5 added: all 14 entries after 10,4 gone, 37,5 `(0,0)` | step 17: jump; not repairable (row 3 and row 4 both lead from 10,4 to 37,5) |
 
+## Finish rule without checkpoints (issue #3)
+
+Snapshots of Ben's test games on map 1 and 49, Ben 2026-12-26.
+`rules.test.mjs` compares `legalMoves` with their `possibles`.
+
+| Snapshot | Game | Ben's car | What it shows |
+|---|---|---|---|
+| `152454-a` | map 1, checkpoints on, `classic` | 26,3 `(-2,0)` | checkpoints on: the rule doesn't apply |
+| `152503-a` | map 1, checkpoints off, `classic` | start 13,4 `(0,0)` | the finish column (x 12) is not offered; the plan's 12,3 is a vector error |
+| `152503-b` | the same game later | 28,3 `(0,0)` | all eight neighbours offered |
+| `152504-a` | map 1, checkpoints off, `formula1` | start 13,1 `(0,0)` | the finish column is not offered with `formula1` either |
+| `152504-b` | the same game | 14,2 `(-2,0)` | over the start onto or over the finish: only x 13 offered |
+| `152504-c` | the same game, finished | rank 1 | crossed 11,4 → 13,4: finish first, then start, allowed |
+| `152506-a` | map 49, checkpoints off, `classic` | 70,16 `(1,0)` | the finish fields 71,15 and 71,17 offered (no start on the line) |
+| `152506-b` | the same game, finished | rank 1 | the move onto 71,15 finished the race |
+
 ## User data (`user/`)
 
 `user_check.json` (no key inside), `games_mine_1_limit_200.json` (81 games),
