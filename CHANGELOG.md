@@ -1,0 +1,78 @@
+# Changelog
+
+What changed in each release, newest first. Before a release, see
+[docs/release-checklist.md](docs/release-checklist.md).
+
+## 0.3.4 (2026-12-28)
+
+- The pilot handles ZZZ 0 crashes that the plan doesn't store as a (0,0)
+  move (151452).
+- Stop reasons go into the note as `#depp-gestoppt-<kind>: <reason>`. A new
+  order replaces the stop tag.
+- In the game lists, stopped games get a short red label, and the tooltip
+  shows the full reason.
+- Error lines in the pilot log start with a red ✖.
+- A new "Loganzeige" button switches the log between three views: the short
+  view, the whole log in a scrolling panel, and the status line only.
+- The pilot log now keeps 7 days and stores each day under its own key in a
+  short coded form. Each day it also writes a line saying how much storage
+  is in use, marked with ✖ from 50%. From 75%, the oldest days are dropped.
+
+## 0.3.3 (2026-12-27)
+
+- Game lists (`/spiele/`, `/dran/` and the local UI) show a mark on every
+  game that has a D.E.P.P. order, with the moves it has left.
+
+## 0.3.2 (2026-12-27)
+
+- When the pilot stops because of an error, it writes the reason into the
+  game's note, where the order was.
+
+## 0.3.1 (2026-12-26)
+
+- ZZZ 0: crash moves the plan leaves out no longer throw off the position.
+
+## 0.3.0 (2026-12-26)
+
+- The autopilot, "der andere D.E.P.P." (Dramatisch Energischer Planungs
+  Pilot): it drives your plan up to the move you choose on the map.
+  - You start it with the button on the list page.
+  - It wakes up on Karopapier's push and polls 2 minutes after the last
+    round.
+  - It hands the wheel back on a Bordfunk message from someone else.
+- Plan repair also covers moves the app eats from stretches already driven,
+  not only restarts (#1).
+- Games without checkpoints: their checkpoint fields count as floor, and
+  only the finish counts (#2).
+- The footer shows the version.
+- The install page shows the bookmark addresses as copyable code blocks.
+
+## 0.2.2 (2026-12-14)
+
+- Move numbers are counted the same way as in the app.
+- New setting "Vereinfachte Kartendarstellung", which draws every wall
+  green.
+
+## 0.2.1 (2026-12-14)
+
+- Plan repair: one click repairs the respawn point the app ate from the
+  plan.
+- Wiki page draft and hints on the install page.
+
+## 0.2.0 (2026-12-14)
+
+- The bookmarklet: the D.E.P.P. for everyone, right on the game page.
+- A plan may start at the reset point of a crash the server hasn't
+  recorded yet.
+- Checkpoints and the finish don't count if you touch another checkpoint or
+  the finish afterwards. The finish can only ever be reached last.
+- ZZZ 0 is handled properly.
+- The map always has the same size, there are move numbers like in the
+  app, and a refresh button.
+- `P` fields count as walls, and a ring shows where the actual re-entry
+  point will be.
+
+## 0.1.0 (2026-12-06)
+
+- First release: the plan checker in the local UI (through the proxy), and
+  the release workflow.
