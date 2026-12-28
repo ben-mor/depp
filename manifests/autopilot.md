@@ -3,7 +3,8 @@
 **Dramatisch Energischer Planungs Pilot** (also D.E.P.P.). Built 2026-12-15
 (version 0.3.0). `src/autopilot.js` (logic, no DOM, no network: tags, menu
 entries, Bordfunk check, the decision), `src/pilot.js` (orders and one round,
-through the client), `src/ui/pilotButton.js` (the button and the run), the menu
+through the client), `src/ui/pilotButton.js` (the button and the run),
+`src/ui/orderMarks.js` (the marks in the game lists, 0.3.3), `src/pilotLog.js` (the log, 0.3.4), the menu
 and ring in `src/ui/gameView.js` / `src/render.js`.
 
 The D.E.P.P. hands in Ben's planned moves on his behalf, one move at a time,
@@ -50,6 +51,12 @@ the start field is move 1.
 
 `#depp-fuer-0-zuege` or a second `#depp-fuer-…` tag: not corrected, the game is
 skipped and the log says why.
+
+`#depp-gestoppt-<kind>: <reason>`: written by the pilot in place of the order
+tag when it stops for an error (see "Stop"); the rest of its line is the
+reason, as in the log. A new order on the map, or a new stop, removes it.
+Written by hand without a kind (`#depp-gestoppt: …`) it is read too; the game
+lists then show the text after the colon.
 
 No look-ahead for other players (`#depp-frei-N` of the first design): dropped
 as too much smartness (Ben, 2026-12-14). See "The server refuses the move".
@@ -203,21 +210,48 @@ finds it afterwards and stops; the move is made. Accepted.
   within one browser profile: a run on another computer or in another browser
   is not seen. Then the position check (step 4) is what stops a double move,
   with the same one-second gap as above.
-- Status line under the button: the state (`Letzte Runde 14:03.`, the
-  whistling or the sulking text) and the last 10 log entries, e.g.
-  `14:03 Spielname: Zug nach 57,60 (noch 11).`,
-  `14:05 Spielname: Beendet: Die Planung ist zu Ende.` (also after the run stopped).
+- Status line under the button: the state (`Der D.E.P.P. schaut nach …` at the
+  start, `Letzte Runde 14:03.`, the whistling, the sulking, the other tab, or
+  an error of the run: `Fehler: …`, `Melde dich bei Karopapier an, dann klick
+  nochmal.`) and log entries, e.g. `14:03 Spielname: Zug nach 57,60 (noch 11).`,
+  `14:05 Spielname: Beendet: Die Planung ist zu Ende.` (also after the run
+  stopped). A line about an error (a stop for an error, an order the run
+  skips, a failed game) starts with a red ✖ (Ben, 2026-12-28). The log keeps
+  7 days (see "The log").
+- Button `Loganzeige`, left of the pilot button, cycles through three views
+  (Ben, 2026-12-28; kept in `depp.pilot.logView`, [storage](storage.md)):
+  1. status line and the last 10 entries (the view before),
+  2. the whole kept log in a floating panel under the buttons, with scrollbars,
+  3. the status line only; with the run off and nothing to say it reads
+     `Der D.E.P.P. ist in diesem Tab nicht am Steuer.`
 - My games with an order come from `GET /api/notes` (all my notes at once); if
   that fails, every game where I am next is loaded and its note read.
 
 ### Marks in the game list
 
 On the list pages, every game whose note holds a `#depp-fuer-N-zuege` order
-gets a mark after its name: `D.E.P.P. fährt noch N Züge` (`… 1 Zug`); a note
-the run would skip (two tags) gets `D.E.P.P.: Auftrag unklar` in red. So the
+gets a mark after its name: `D.E.P.P. fährt noch N Züge` (`… 1 Zug`). So the
 games without an order can be checked without waiting for my turn there (Ben,
 2026-12-27; the idea of the first draft, 2026-12-09). Shown whether the run is
 on or not.
+
+Errors get a red mark with a short text (Ben, 2026-12-28); the long text stays
+in the note and the log and is the mark's tooltip:
+
+| Note | Kind | Mark |
+|---|---|---|
+| two `#depp-fuer-…` tags, or `#depp-fuer-0-zuege` | | `Was soll der D.E.P.P. machen?` |
+| stop: Bordfunk of another player | `funk` | `Hat wer dem D.E.P.P. dazwischengefunkt` |
+| stop: the plan repeats driven moves | `verloren` | `Der D.E.P.P. kennt sich nimmer aus` |
+| stop: the plan must be repaired first | `angefressen` | `Die App hat den Plan angefressen` |
+| stop: the car is not where the plan goes on | `auto` | `Der D.E.P.P. steht nicht beim Auto` |
+| stop: lousy plan, or a crash due that is not planned | `lausig` | `Der Plan ist lausig` |
+| stop: another car on the target | `weg` | `Da ist wer dem D.E.P.P. im Weg` |
+| stop: the server refused the move | `regeln` | `Da haben sich wohl die Regeln geändert` |
+| stop: the move or crash did not arrive as planned | `konfus` | `Der Server macht den D.E.P.P. konfus` |
+| `#depp-gestoppt` with an unknown kind or none | | the text after the colon, else `Der D.E.P.P. ist gestoppt` |
+
+An order in the note wins over an old stop tag.
 
 - The notes come from `GET /api/notes` (all at once), loaded when a list page
   is shown and again after every round of the run; in between the marks are
@@ -227,6 +261,36 @@ on or not.
 - `src/ui/orderMarks.js`; the page is changed only where a mark is missing,
   wrong or gone, so the bookmarklet's MutationObserver does not loop.
 - The local UI's game list shows the same marks after the name ([ui](ui.md)).
+
+### The log
+
+`src/pilotLog.js`. One localStorage key per day ([storage](storage.md)): a line
+is `[seconds since midnight, game id, code, data]`, the game names once per day.
+The German text is made from the code when the log is shown (Ben, 2026-12-28:
+a week of a very busy player, ~16 000 moves a day, has to fit next to the
+page's own data; the texts of 0.3.3 took ~135–200 characters a line, the codes
+~30). A code never changes its meaning; if a text changes, the last 7 days
+read with the new text. `-1`: a text stored as it is (anything the catalogue
+does not know, and the log of 0.3.3).
+
+| Code | Line | Data | ✖ |
+|---|---|---|---|
+| 1 / 2 | `Zug nach x,y (noch n).` / `Startfeld x,y (noch n).`, with a 4th part the stop it ended with: `… Beendet: <stop>` | `x,y,n[,stop code]` | if the stop is an error |
+| 3 | `Crash wie geplant, weiter bei x,y.` | `x,y` | |
+| 4 | `Fehler: <message>` (a game failed in the round) | the message | yes |
+| 5 / 6 | `Speicher: D.E.P.P. N K, die ganze Seite N K von etwa 5000 K.` (the daily check), with ` N alte Tage gelöscht.` when days had to go | `deppChars,allChars[,droppedDays]` | 6, from 50 % on |
+| 10–21 | `Beendet: <stop>`: 10 Bordfunk (data: name), 11 repeats driven moves, 12 repair first, 13 car not where the plan goes on, 14 plan end, 15 crash not planned, 16 another car, 17 lousy plan, 18 all moves driven, 19 move not arrived, 20 crash elsewhere, 21 refused (data: status) | | not 14, 18 |
+| 30–32 | orders the run skips: 30 two tags, 31 `#depp-fuer-0-zuege` (data: the tag), 32 not my game | | yes |
+| -1 | the text as stored | the text | |
+
+**Daily check** (at the first write of a day, Ben 2026-12-28): the days before
+the 7 are removed. From 75 % of the space on, the oldest days before today go
+too, one by one, until the site is below 75 %. Then the first line of the day
+says how many characters the D.E.P.P. (`depp.*`) and the whole site use in
+localStorage, against about 5 million (browsers allow about that per site; on
+karopapier.de the page's own data counts too), and how many days had to go.
+From 50 % on the line gets the ✖. The site's own keys are only counted, never
+touched; today's log is never dropped by the check (only if a write fails).
 
 ## Bordfunk check
 
@@ -287,23 +351,32 @@ So for a planned crash the D.E.P.P.:
 
 No Bordfunk text of the D.E.P.P. on a crash; the server writes its own.
 
+**Crash without a restart entry** (151452, ZZZ 0; Ben, 2026-12-28): when the
+reset point is the field the car stands on (always with ZZZ 0), the app stores
+no `(0, 0)` entry; the plan goes on with the first move away from that field,
+from vector `(0, 0)` (as in the [plan check](plan-check.md)). No move left,
+the next plan entry is no restart, and the reset point is where the car
+stands: the D.E.P.P. crashes (`showmap.php`), and the restart counts as the
+car standing on the plan's entry. After the crash, a crash entry on the
+field of the plan's entry counts as "the car is where the plan goes on".
+Before, the pilot stopped there with "a crash is due that is not planned".
+
 ## Stop
 
 Removes the `#depp-fuer-…` tag from the note (the rest stays) and logs the
 cause. The order is gone until the user gives a new one.
 
 On every stop that is an error, the cause goes into the note in place of the
-tag: `Der D.E.P.P. gibt das Steuer zurück: <cause>`, or the cause alone when
-it already speaks of the D.E.P.P. (another car, a lousy plan, a Bordfunk). The
-log on the list page is seen only while it is open; a game left standing over
-night has to show why in the note, or it looks as if it had no plan yet (Ben,
-2026-12-27). Only the normal ends leave no text: countdown reached 0, plan end,
-the order taken back. A new order is added on its own line; the old text stays
-until the user removes it.
+tag, as the tag `#depp-gestoppt-<kind>: <cause>` (0.3.4; 0.3.2/0.3.3 wrote the
+bare text, which no list can mark). The log on the list page is seen only
+while it is open; a game left standing over night has to show why in the note,
+or it looks as if it had no plan yet (Ben, 2026-12-27), and the game lists
+mark it (see "Marks in the game list"). Only the normal ends leave no text:
+countdown reached 0, plan end, the order taken back. A new order replaces the
+stop tag.
 
 - Bordfunk from another player (no move),
 - position not as planned (no move),
-- plan error or dark field at the next move (no move),
 - crash due but not planned (no move),
 - the crash put the car somewhere else than planned (after the crash),
 - plan end (no move),

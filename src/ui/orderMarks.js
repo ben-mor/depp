@@ -1,9 +1,10 @@
 // On the list pages: a mark next to every game whose note holds a
 // `#depp-fuer-N-zuege` order, so the games without one can be checked without
-// waiting for my turn there (manifest: autopilot, "Marks in the game list").
+// waiting for my turn there, and next to every game where the pilot stopped
+// for an error (`#depp-gestoppt-…`) (manifest: autopilot, "Marks in the game list").
 
 import { el } from './dom.js';
-import { parseOrder } from '../autopilot.js';
+import { parseOrder, parseStop, stopLabels } from '../autopilot.js';
 import { notesById } from '../pilot.js';
 
 export const MARKS_CSS = `
@@ -13,18 +14,34 @@ export const MARKS_CSS = `
 
 export const markTexts = {
   order: (count) => `D.E.P.P. fährt noch ${count} ${count === 1 ? 'Zug' : 'Züge'}`,
-  error: 'D.E.P.P.: Auftrag unklar',
 };
 
-// { gameId: text } → Map gameId → mark text, for the games with an order.
+// { gameId: text } → Map gameId → { text, error, title? } for the games with
+// an order or a stop tag. An order wins over an old stop tag.
 export function orderMarks(notes) {
   const marks = new Map();
-  for (const [id, text] of Object.entries(notes || {})) {
-    const order = parseOrder(text);
-    if (order) marks.set(String(id), order.error ? markTexts.error : markTexts.order(order.count));
+  for (const [id, note] of Object.entries(notes || {})) {
+    const order = parseOrder(note);
+    const stop = parseStop(note);
+    if (order && order.error) marks.set(String(id), { text: stopLabels.unklar, error: true, title: order.error });
+    else if (order) marks.set(String(id), { text: markTexts.order(order.count), error: false });
+    else if (stop) {
+      const text = stopLabels[stop.kind] || stop.reason || stopLabels.gestoppt;
+      marks.set(String(id), { text, error: true, title: stop.reason || null });
+    }
   }
   return marks;
 }
+
+// The mark as a node (the game lists of the page and of the local UI).
+export function markNode(mark) {
+  return el('span', { className: `depp-order-mark${mark.error ? ' depp-order-error' : ''}`, title: mark.title || null }, mark.text);
+}
+
+const sameMark = (node, mark) =>
+  node.textContent === mark.text &&
+  node.classList.contains('depp-order-error') === mark.error &&
+  (node.getAttribute('title') || null) === (mark.title || null);
 
 // The game name links in the page's game tables (not the preview images).
 function nameLinks(doc) {
@@ -45,10 +62,9 @@ export function applyMarks(doc, marks) {
     if (!want) {
       if (have) have.remove();
     } else if (!have) {
-      link.after(el('span', { className: `depp-order-mark${want === markTexts.error ? ' depp-order-error' : ''}` }, want));
-    } else if (have.textContent !== want) {
-      have.textContent = want;
-      have.classList.toggle('depp-order-error', want === markTexts.error);
+      link.after(markNode(want));
+    } else if (!sameMark(have, want)) {
+      have.replaceWith(markNode(want));
     }
   }
 }

@@ -12,7 +12,10 @@ wenn man auf seinen Knopf klickt.
 Er zieht nicht von sich aus. Seit 0.3.0 fährt er die Planung nur, wenn man ihn
 auf der Karte ans Steuer lässt (`#depp-fuer-N-zuege` in der Notiz) und auf der
 Spieleliste den Knopf *Lass den D.E.P.P. ans Steuer* drückt, höchstens die
-erlaubten Züge. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück.
+erlaubten Züge. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück. Hört er
+wegen eines Fehlers auf, steht der Grund in der Notiz. Die Spieleliste
+markiert die Spiele, in denen er einen Auftrag hat, und rot die, in denen er
+wegen eines Fehlers aufgehört hat.
 Jede Anfrage ist als `D.E.P.P.` gekennzeichnet.
 
 ## Installationsanleitung
@@ -39,7 +42,8 @@ git push --follow-tags
 ```
 
 `npm version` erhöht die Version in `package.json` und legt den Tag an (z. B.
-`v0.2.0`). Der Push startet den Workflow `.github/workflows/release.yml`:
+`v0.2.0`). Vorher die [Checkliste vor dem Release](docs/release-checklist.md)
+durchgehen. Der Push startet den Workflow `.github/workflows/release.yml`:
 Tests, Build, ein GitHub-Release mit `depp-<version>.js` und die neue
 GitHub-Pages-Seite. Das normale Lesezeichen lädt die neue Version spätestens
 nach einer Stunde. Einmalig nötig: in den Repository-Einstellungen unter

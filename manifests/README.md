@@ -18,8 +18,12 @@ D.E.P.P. never plans. Its only writes: repairing a plan broken by the app's
 bug and the matching note tags ([plan-repair](plan-repair.md)), only when the
 user clicks its button; and the [autopilot](autopilot.md): it hands
 in planned moves up to the move the user chose, only while its button on a
-list page is pressed, and keeps its `#depp-…` note tags (0.3.0). The wiki page (updated by Ben with 0.3.0, 2026-12-26; draft
-`docs/wiki/D.E.P.P..wiki`) introduces the autopilot as "der andere D.E.P.P."
+list page is pressed, and keeps its `#depp-…` note tags (0.3.0); a stop for
+an error leaves its reason in the note (0.3.2), and the game lists mark the
+games with an order (0.3.3) and, in red, those where it stopped for an error
+(`#depp-gestoppt-…`, 0.3.4). The wiki page (updated by Ben with 0.3.0,
+2026-12-26; the draft `docs/wiki/D.E.P.P..wiki` has the 0.3.2–0.3.4 additions
+since 2026-12-28, the live page not yet) introduces the autopilot as "der andere D.E.P.P."
 and says how to put him at the wheel: only with an order on the map and the
 list page button, at most the ordered moves; an impossible move, used-up moves
 or a Bordfunk of someone else give the wheel back. Its "Was er nie tut" keeps:
@@ -43,7 +47,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [crash](crash.md) | `src/crash.js` | Reset point, exactly like the server |
 | [plan-check](plan-check.md) | `src/planCheck.js` | Validate a plan, first error |
 | [plan-repair](plan-repair.md) | `src/planRepair.js` | Detect / repair plan moves the app eats (respawn points and driven stretches), `#app-plan-…` note tags, on click |
-| [autopilot](autopilot.md) | `src/autopilot.js`, `src/pilot.js`, `src/push.js`, `src/ui/pilotButton.js` | Hand in planned moves up to a chosen move |
+| [autopilot](autopilot.md) | `src/autopilot.js`, `src/pilot.js`, `src/pilotLog.js`, `src/push.js`, `src/ui/pilotButton.js`, `src/ui/orderMarks.js` | Hand in planned moves up to a chosen move |
 | [targets](targets.md) | `src/targets.js` | Checkpoints and finish: passed, planned, dull |
 | [render](render.md) | `src/render.js` | Draw map, grid, lines on a canvas |
 | [ui](ui.md) | `src/ui/` | Header, login, game list, game view, settings |
@@ -51,6 +55,8 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [build](build.md) | `scripts/build.mjs` | One HTML file, the bookmarklet script and its install page |
 | [bookmarklet](bookmarklet.md) | `src/bookmarklet.js`, `src/pageData.js` | The D.E.P.P. for everyone, loaded from GitHub Pages into karopapier.de |
 | [tests](tests.md) | `test/` | Unit tests on saved data and a mock; live checks only by hand |
+
+Before a release: [docs/release-checklist.md](../docs/release-checklist.md).
 
 ## Ground rules
 

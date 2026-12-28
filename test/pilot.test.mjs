@@ -90,7 +90,8 @@ test('a move the server refuses, no car there: the lousy-plan text goes into the
   };
   const round = await runRound(client, ME);
   assert.equal(round.log[0].text, runTexts.stopped(stopTexts.lousy));
-  assert.equal(client.game.notes, stopTexts.lousy);
+  assert.equal(client.game.notes, `#depp-gestoppt-lausig: ${stopTexts.lousy}`);
+  assert.equal(round.log[0].error, true);
   assert.equal(client.calls.filter((c) => c[0] === 'move').length, 0);
 });
 
@@ -108,14 +109,14 @@ test('a plan that repeats driven moves: without the pilot memory, stop', async (
   const round = await runRound(client, ME);
   assert.equal(round.log[0].text, runTexts.stopped(stopTexts.ambiguous));
   // The reason stays in the note, so the game left standing shows why.
-  assert.equal(client.game.notes, stopTexts.ambiguous);
+  assert.equal(client.game.notes, `#depp-gestoppt-verloren: ${stopTexts.ambiguous}`);
 });
 
 test('the car is not where the plan goes on: the reason replaces the order in the note', async () => {
   const client = fakeClient([e(14, 1, 1, 0), e(16, 1, 2, 0)], 'Plan A\n#depp-fuer-3-zuege');
   const round = await runRound(client, ME);
   assert.equal(round.log[0].text, runTexts.stopped(stopTexts.position));
-  assert.equal(client.game.notes, `Plan A\nDer D.E.P.P. gibt das Steuer zurück: ${stopTexts.position}`);
+  assert.equal(client.game.notes, `Plan A\n#depp-gestoppt-auto: ${stopTexts.position}`);
 });
 
 test('my turn again after the move: the next move in the same round', async () => {
@@ -130,6 +131,8 @@ test('my turn again after the move: the next move in the same round', async () =
   const moves = client.calls.filter((c) => c[0] === 'move');
   assert.deepEqual(moves.map((m) => m[2]), [bordfunk.first(ME.login), null, bordfunk.last(ME.login)]);
   assert.equal(client.game.notes, 'Plan A');
+  // A normal end: no ✖ in the log.
+  assert.deepEqual(round.log.map((l) => l.error), [false, false, false]);
 });
 
 test('my turn again, but the note reads back stale: never more moves than ordered', async () => {
@@ -151,5 +154,6 @@ test('a wrong plan: drive to the last possible move, the lousy-plan text as its 
   const moves = client.calls.filter((c) => c[0] === 'move');
   assert.deepEqual(moves.map((m) => [m[1], m[2]]), [['14,1', bordfunk.first(ME.login)], ['16,1', stopTexts.lousy]]);
   assert.equal(round.log[1].text, `${runTexts.moved(e(16, 1), 0)} ${runTexts.stopped(stopTexts.lousy)}`);
-  assert.equal(client.game.notes, `Plan A\n${stopTexts.lousy}`);
+  assert.equal(client.game.notes, `Plan A\n#depp-gestoppt-lausig: ${stopTexts.lousy}`);
+  assert.deepEqual(round.log.map((l) => l.error), [false, true]);
 });

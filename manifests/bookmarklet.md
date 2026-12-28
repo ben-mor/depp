@@ -72,7 +72,7 @@ elements shown again, disabled controls enabled again).
 
 Everything else stays: status line, Bordfunk, player table, notes.
 
-The footer line `Präsentiert von: …` gets ` und einem D.E.P.P. v0.3.0` appended
+The footer line `Präsentiert von: …` gets ` und einem D.E.P.P. v<version>` appended (e.g. `v0.3.3`)
 (the version of the script running now, from `package.json` at build time;
 Ben, 2026-12-14), on every page where the bookmark was clicked, switch on or
 off.

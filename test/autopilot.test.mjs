@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   parseOrder, setOrder, removeOrder, menuEntries, menuTexts, orderTarget,
   isDeppText, foreignBordfunk, decide, bordfunk, stopTexts, arrived, crashedAsPlanned, deppAtWheel,
+  parseStop, stopKind, stopLabels,
 } from '../src/autopilot.js';
 
 // Test game 152454 (map 1, ZZZ 10, Ben alone), see test/fixtures/README.md.
@@ -113,7 +114,7 @@ test('a wrong plan is driven as far as the server lets it (Ben, 2026-12-26)', ()
   const order = (game) => ({ ...game, notes: '#depp-fuer-5-zuege' });
   // The next move is wrong: the server does not offer it, so the lousy-plan text goes into the note.
   const wrong = decide(order(withPlan(live('16-stand'), [entry(13, 1, 0, 0), entry(11, 3, -2, 2)])), ME, LOGIN);
-  assert.deepEqual([wrong.action, wrong.note], ['stop', stopTexts.lousy]);
+  assert.deepEqual([wrong.action, wrong.note], ['stop', `#depp-gestoppt-lausig: ${stopTexts.lousy}`]);
   // The move after the next one is wrong: the next one is the last possible
   // one, carries the text as Bordfunk and ends the order.
   const later = decide(order(withPlan(live('16-stand'), [entry(13, 1, 0, 0), entry(12, 2, -1, 1), entry(9, 2, -3, 0)])), ME, LOGIN);
@@ -128,7 +129,7 @@ test('another car on the target: stop with the text for the note', () => {
   const player = { ...game.players[0], possibles: game.players[0].possibles.filter((p) => !(p.x === 12 && p.y === 2)) };
   const didi = { id: 1, name: 'Didi', status: 'ok', moves: [{ x: 12, y: 2, xv: 0, yv: 0, t: '2026-12-15 11:00:00' }] };
   const d = decide(withPlan({ ...game, players: [player, didi] }, [entry(13, 1, 0, 0), entry(12, 2, -1, 1)]), ME, LOGIN);
-  assert.deepEqual(d, { action: 'stop', reason: stopTexts.blocked, note: stopTexts.blocked });
+  assert.deepEqual(d, { action: 'stop', reason: stopTexts.blocked, note: `#depp-gestoppt-weg: ${stopTexts.blocked}` });
   assert.equal(stopTexts.blocked, 'Der D.E.P.P. hat das andere Auto nicht kommen sehen.');
 });
 
@@ -138,7 +139,7 @@ test('the server refuses the move and no car is there: a lousy plan', () => {
   const player = { ...game.players[0], possibles: game.players[0].possibles.filter((p) => !(p.x === 12 && p.y === 2)) };
   const gone = { id: 1, name: 'Didi', status: 'kicked', moves: [{ x: 12, y: 2, xv: 0, yv: 0, t: '2026-12-15 11:00:00' }] };
   const d = decide(withPlan({ ...game, players: [player, gone] }, [entry(13, 1, 0, 0), entry(12, 2, -1, 1)]), ME, LOGIN);
-  assert.deepEqual(d, { action: 'stop', reason: stopTexts.lousy, note: stopTexts.lousy });
+  assert.deepEqual(d, { action: 'stop', reason: stopTexts.lousy, note: `#depp-gestoppt-lausig: ${stopTexts.lousy}` });
 });
 
 test('a planned crash: the server does it (152454-13, no possibles)', () => {
@@ -219,4 +220,57 @@ test('151457 (ZZZ 0): crash entries the plan leaves out are skipped, the car sta
   assert.equal(d.at.reached, 15);
   // No order in the note as fetched: nothing to do.
   assert.equal(decide({ ...game, notes: read('snapshots/151457-a.json').notes }, ME, LOGIN).action, 'skip');
+});
+
+test('stop tags: written with their kind, read back, cleared by a new order or stop', () => {
+  assert.equal(stopTexts.note(stopTexts.position), `#depp-gestoppt-auto: ${stopTexts.position}`);
+  assert.deepEqual(parseStop(`Plan A\n#depp-gestoppt-weg: ${stopTexts.blocked}\nmehr`), { kind: 'weg', reason: stopTexts.blocked });
+  // By hand, without a kind (151452-b).
+  assert.deepEqual(parseStop('#depp-gestoppt: D.E.P.P. Plan lausig'), { kind: null, reason: 'D.E.P.P. Plan lausig' });
+  assert.deepEqual(parseStop('#depp-gestoppt'), { kind: null, reason: '' });
+  assert.equal(parseStop('#depp-gestopptx'), null);
+  const stopped = `Plan A\n${stopTexts.note(stopTexts.lousy)}`;
+  assert.equal(setOrder(stopped, 3), 'Plan A\n#depp-fuer-3-zuege');
+  assert.equal(removeOrder(`${stopped}\n#depp-fuer-2-zuege`, stopTexts.note(stopTexts.position)), `Plan A\n${stopTexts.note(stopTexts.position)}`);
+});
+
+test('stop kinds: every error stop has a label, the normal ends none', () => {
+  const kinds = {
+    [stopTexts.bordfunk('Didi')]: 'funk',
+    [stopTexts.ambiguous]: 'verloren',
+    [stopTexts.repair]: 'angefressen',
+    [stopTexts.position]: 'auto',
+    [stopTexts.crashNotPlanned]: 'lausig',
+    [stopTexts.lousy]: 'lausig',
+    [stopTexts.blocked]: 'weg',
+    [stopTexts.refused(500)]: 'regeln',
+    [stopTexts.notArrived]: 'konfus',
+    [stopTexts.crashElsewhere]: 'konfus',
+  };
+  for (const [reason, kind] of Object.entries(kinds)) {
+    assert.equal(stopKind(reason), kind, reason);
+    assert.ok(stopLabels[kind]);
+  }
+});
+
+test('151452 (ZZZ 0): the crash the app stores without a restart entry is driven', () => {
+  // The plan goes 217,20 (5,0) → 216,19 (-1,-1): no move is left at 217,20,
+  // the car crashes there (reset point = where it stands) and goes on from (0,0).
+  const read = (path) => JSON.parse(readFileSync(new URL(`./fixtures/${path}`, import.meta.url), 'utf8'));
+  const after = withPlan(read('snapshots/151452-a.json'), read('plans/151452-a.json'), '#depp-fuer-3-zuege');
+  const before = JSON.parse(JSON.stringify(after));
+  const me = before.players.find((p) => p.id === ME);
+  me.moves.pop();
+  delete me.possibles;
+  const crash = decide(before, ME, LOGIN);
+  assert.equal(crash.action, 'crash');
+  assert.deepEqual(crash.entry, entry(217, 20, 0, 0));
+  assert.equal(crash.at.reached, 10);
+  // After the crash (as saved): the next move from (0,0).
+  const move = decide(after, ME, LOGIN);
+  assert.equal(move.action, 'move');
+  assert.deepEqual([move.entry.x, move.entry.y, move.entry.xv, move.entry.yv], [216, 19, -1, -1]);
+  // The same with the pilot memory of the crash.
+  const pilot = { since: '', moved: true, plan: crash.at.plan, reached: 10, moves: after.players.find((p) => p.id === ME).moves.length };
+  assert.equal(decide(after, ME, LOGIN, pilot).action, 'move');
 });

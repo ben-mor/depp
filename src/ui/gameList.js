@@ -2,7 +2,7 @@
 
 import { el, clear } from './dom.js';
 import { toRows, sortRows, dranText } from './sortGames.js';
-import { markTexts } from './orderMarks.js';
+import { markNode } from './orderMarks.js';
 
 const COLUMNS = [
   { key: 'id', title: 'Nummer' },
@@ -10,7 +10,7 @@ const COLUMNS = [
   { key: 'dran', title: 'Dran' },
 ];
 
-// marks: Map gameId → text of the games with a D.E.P.P. order (orderMarks.js);
+// marks: Map gameId → mark of the games with a D.E.P.P. order or stop (orderMarks.js);
 // the returned section's setMarks(marks) shows new ones, keeping the sorting.
 export function gameListScreen({ games, myId, onOpen, marks = new Map() }) {
   const rows = toRows(games, myId);
@@ -19,9 +19,8 @@ export function gameListScreen({ games, myId, onOpen, marks = new Map() }) {
 
   let shown = marks;
   const mark = (id) => {
-    const text = shown.get(id);
-    if (!text) return null;
-    return el('span', { className: `depp-order-mark${text === markTexts.error ? ' depp-order-error' : ''}` }, text);
+    const found = shown.get(id);
+    return found ? markNode(found) : null;
   };
 
   const fill = () => {

@@ -39,9 +39,10 @@ into `planCheck.test.mjs`.
 | `targets.test.mjs` | targets in order with rows / columns; touched by the line, not by relocations; only the last target of a move counts; finish only after all checkpoints; passed = `checkedCps` and finish = ranked players in all fixture games; dull by default when passed, saved choice wins; without checkpoints their fields are floor and only the finish counts (152503, 152506) |
 | `planRepair.test.mjs` | eaten / at-risk detection and repair on `152393-a/b/c`, `151588-a/b`, `151226-a/b`, `152508-a–d` (also without a crash, across laps, unclear with two routes, route fields in the tag), the app's save model (`scripts/lib/appSave.mjs`) against 152453 a–f, 151226, 152508, no repair for `151045-b`, hand-made two-lane maps, crash number N, note tags added / removed, writes only on click and only when nothing changed meanwhile (mock transport) |
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |
-| `autopilot.test.mjs` | autopilot logic on the 152454 fixtures: tags, menu entries, Bordfunk check, decision move / crash / stop (manifest: autopilot) |
+| `autopilot.test.mjs` | autopilot logic on the 152454 fixtures: order and stop tags, stop kinds, menu entries, Bordfunk check, decision move / crash / stop; 151457 and 151452 (ZZZ 0) (manifest: autopilot) |
 | `pilot.test.mjs` | whole autopilot orders on a simulated 152454 (`scripts/lib/simGame.mjs`), note writes, Bordfunk texts |
-| `orderMarks.test.mjs` | the marks in the game list: which notes give which mark |
+| `pilotLog.test.mjs` | the pilot log: every code reads back as the text it stands for, day keys and names, pruning to 7 calendar days, the daily space check (✖ from 50 %, days dropped from 75 %), moving the 0.3.3 log |
+| `orderMarks.test.mjs` | the marks in the game lists: which notes give which mark (orders, unclear orders, stop tags; 151452-b) |
 | `push.test.mjs` | turted push (fake WebSocket and timers): `yourTurn`, or `otherMoved` with me as next; the frames of `152503-probe.jsonl` replayed: IDENT with the login, a turn for every "my turn"; reconnect with growing delay, not after `close()`; garbage frames ignored |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
 | `gameList.test.mjs` | sorting of the `Dran` column |

@@ -81,7 +81,32 @@ export const clearAll = () => removeWhere(() => true);
 export const getPilot = (gameId) => read(`pilot.${gameId}`);
 export const setPilot = (gameId, value) => write(`pilot.${gameId}`, value);
 export const clearPilot = (gameId) => removeWhere((name) => name === `pilot.${gameId}`);
-export const getPilotLog = () => read('pilot.log') || [];
-export function addPilotLog(entry, keep = 10) {
-  write('pilot.log', [entry, ...getPilotLog()].slice(0, keep));
+// Plain access for the pilot's log (pilotLog.js), which keeps one key per day.
+export const readItem = (name) => read(name);
+export const writeItem = (name, value) => write(name, value);
+export const removeItem = (name) => removeWhere((n) => n === name);
+export function itemNames(prefix) {
+  const store = backend();
+  const names = store
+    ? Object.keys(store).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length))
+    : [...memory.keys()];
+  return names.filter((name) => name.startsWith(prefix));
 }
+
+// Characters used in localStorage (keys and values): by the D.E.P.P. (`depp.*`)
+// and by the whole site, which on karopapier.de shares the space with the page.
+export function usage() {
+  const store = backend();
+  let depp = 0;
+  let all = 0;
+  const entries = store ? Object.keys(store).map((k) => [k, store.getItem(k) || '']) : [...memory].map(([k, v]) => [PREFIX + k, v]);
+  for (const [key, value] of entries) {
+    all += key.length + value.length;
+    if (key.startsWith(PREFIX)) depp += key.length + value.length;
+  }
+  return { depp, all };
+}
+
+// The pilot's log view: 'short' (default), 'all' or 'status' (pilotButton.js).
+export const getPilotLogView = () => read('pilot.logView') || 'short';
+export const setPilotLogView = (view) => write('pilot.logView', view);

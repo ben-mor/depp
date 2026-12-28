@@ -6,6 +6,7 @@ import { ApiError } from './api/client.js';
 import { loadGame } from './data.js';
 import { findPlayer } from './game.js';
 import * as storage from './storage.js';
+import { logLine, lineText } from './pilotLog.js';
 import {
   parseOrder, setOrder, removeOrder, lastTime, decide, arrived, crashedAsPlanned, stopTexts, stopNote, message,
 } from './autopilot.js';
@@ -39,16 +40,7 @@ export function notesById(list) {
   return null;
 }
 
-export const runTexts = {
-  sulk: 'Du hast den D.E.P.P. nirgendwo ans Steuer gelassen und jetzt geht er schmollen.',
-  idle: 'Der D.E.P.P. hat grad nix zu tun und steht pfeifend in der Ecke.',
-  otherTab: 'Der D.E.P.P. fährt schon in einem anderen Tab.',
-  moved: (entry, left) => `Zug nach ${entry.x},${entry.y}${left > 0 ? ` (noch ${left})` : ''}.`,
-  started: (entry, left) => `Startfeld ${entry.x},${entry.y}${left > 0 ? ` (noch ${left})` : ''}.`,
-  crashed: (entry) => `Crash wie geplant, weiter bei ${entry.x},${entry.y}.`,
-  stopped: (reason) => `Beendet: ${reason}`,
-  failed: (error) => `Fehler: ${error.message}`,
-};
+export { runTexts } from './pilotLog.js';
 
 // After an action: where in the saved plan the car is now, and my move count,
 // so a plan that repeats driven moves stays clear (autopilot.planPositions).
@@ -64,29 +56,29 @@ const myTurn = (game, myId) => Boolean(game.next && game.next.id === myId);
 // next again (last in one turn, first in the next; Ben, 2026-12-26). Every
 // action is checked from scratch (decide). `budget` counts the moves the order
 // still allows as the pilot saw it, so a note read back stale cannot make it
-// drive more than ordered. Returns the log texts.
+// drive more than ordered. Returns the log lines [code, data] (pilotLog.js).
 async function driveGame(client, me, gameId) {
   const texts = [];
   let budget = null;
   for (;;) {
     const step = await driveOnce(client, me, gameId, budget);
-    if (step.text) texts.push(step.text);
+    if (step.line) texts.push(step.line);
     if (!step.again) return texts;
     budget = step.left;
   }
 }
 
 // One action in one game, fresh from the server.
-// Returns { text, again, left }: `again` when the action went as planned, the
+// Returns { line, again, left }: `line` the log line [code, data]; `again` when the action went as planned, the
 // order goes on and I am next again; `left` the moves the order still allows.
 async function driveOnce(client, me, gameId, budget) {
   const game = await loadGame(client, gameId);
   const pilot = storage.getPilot(gameId);
   const d = decide(game, me.id, me.login, pilot);
-  if (d.action === 'skip') return { text: parseOrder(game.notes) ? d.reason : null };
+  if (d.action === 'skip') return parseOrder(game.notes) ? { line: logLine.skip(d.reason) } : {};
   if (d.action === 'stop') {
     await stopOrder(client, gameId, d.note);
-    return { text: runTexts.stopped(d.reason) };
+    return { line: logLine.stop(d.reason) };
   }
   if (budget != null && budget <= 0) return {};
   if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy) {
@@ -99,10 +91,10 @@ async function driveOnce(client, me, gameId, budget) {
     if (!crashedAsPlanned(after, me.id, d.entry)) {
       const why = stopTexts.crashElsewhere;
       await stopOrder(client, gameId, stopNote(why));
-      return { text: runTexts.stopped(why) };
+      return { line: logLine.stop(why) };
     }
     remember(gameId, pilot, game, after, me.id, d.at, false);
-    return { text: runTexts.crashed(d.entry), again: myTurn(after, me.id), left: budget };
+    return { line: logLine.crashed(d.entry), again: myTurn(after, me.id), left: budget };
   }
   // start or move
   const before = (findPlayer(game, me.id).moves || []).length;
@@ -113,29 +105,29 @@ async function driveOnce(client, me, gameId, budget) {
     if (!(error instanceof ApiError) || error.status === 0) throw error;
     const why = stopTexts.refused(error.status);
     await stopOrder(client, gameId, stopNote(why));
-    return { text: runTexts.stopped(why) };
+    return { line: logLine.stop(why) };
   }
   const after = await loadGame(client, gameId);
   remember(gameId, pilot, game, after, me.id, d.at, true);
   if (!arrived(after, me.id, d.entry, before)) {
     const why = stopTexts.notArrived;
     await stopOrder(client, gameId, stopNote(why));
-    return { text: runTexts.stopped(why) };
+    return { line: logLine.stop(why) };
   }
   const order = parseOrder(after.notes);
   const count = Math.min(order && order.count ? order.count : 0, budget ?? Infinity);
   const left = count - 1;
-  const text = (d.action === 'start' ? runTexts.started : runTexts.moved)(d.entry, d.last ? 0 : left);
+  const shown = d.last ? 0 : left;
   if (left <= 0 || d.last) {
     const why = d.lousy ? stopTexts.lousy : left <= 0 ? stopTexts.done : stopTexts.planEnd;
     await stopOrder(client, gameId, stopNote(why));
-    return { text: `${text} ${runTexts.stopped(why)}` };
+    return { line: logLine.moved(d.action, d.entry, shown, why) };
   }
   await client.saveNote(gameId, setOrder(after.notes || '', left));
-  return { text, again: myTurn(after, me.id), left };
+  return { line: logLine.moved(d.action, d.entry, shown), again: myTurn(after, me.id), left };
 }
 
-// One round. Returns { state: 'sulk' | 'idle' | 'worked', log: [{ gameId, name, text }] }.
+// One round. Returns { state: 'sulk' | 'idle' | 'worked', log: [{ gameId, name, code, data, text, error }] }.
 export async function runRound(client, me) {
   let notes = null;
   try {
@@ -153,9 +145,9 @@ export async function runRound(client, me) {
     try {
       texts = await driveGame(client, me, game.id);
     } catch (error) {
-      texts = [runTexts.failed(error)];
+      texts = [logLine.failed(error)];
     }
-    for (const text of texts) log.push({ gameId: game.id, name: game.name, text });
+    for (const [code, data] of texts) log.push({ gameId: game.id, name: game.name, code, data, ...lineText(code, data) });
   }
   if (log.length === 0) return { state: 'idle', log };
   return { state: 'worked', log };

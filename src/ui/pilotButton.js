@@ -4,7 +4,8 @@
 
 import { el } from './dom.js';
 import { runRound, runTexts } from '../pilot.js';
-import { getPilotLog, addPilotLog } from '../storage.js';
+import { getPilotLogView, setPilotLogView } from '../storage.js';
+import { getPilotLog, addPilotLog } from '../pilotLog.js';
 import { listenForTurns } from '../push.js';
 
 const ROUND_MS = 2 * 60 * 1000;
@@ -12,13 +13,31 @@ const ROUND_MS = 2 * 60 * 1000;
 // burst of events is one round (manifest: autopilot, "Push (turted)").
 const PUSH_DELAY_MS = 2000;
 const LABEL = 'Lass den D.E.P.P. ans Steuer';
+const SHORT_LOG = 10;
+
+// The button "Loganzeige" cycles through the views of the log (Ben, 2026-12-28):
+// short: status line and the last 10 entries (as before); all: a floating
+// panel with the whole kept log; status: the status line only.
+const VIEWS = ['short', 'all', 'status'];
+export const logTexts = {
+  button: 'Loganzeige',
+  views: { short: 'Loganzeige: Status und die letzten Einträge', all: 'Loganzeige: das ganze Log', status: 'Loganzeige: nur der Status' },
+  inactive: 'Der D.E.P.P. ist in diesem Tab nicht am Steuer.',
+  empty: 'Noch nichts im Log.',
+};
 
 export const PILOT_CSS = `
 .depp-pilot { float: right; text-align: right; max-width: 26rem; margin: 0 0 0.5rem 1rem; font-size: 0.9rem; }
 .depp-pilot button { font: inherit; padding: 0.3rem 0.7rem; cursor: pointer; }
 .depp-pilot button[aria-pressed="true"] { background: #ff6601; color: #fff; border-style: inset; }
 .depp-pilot .depp-pilot-status { margin: 0.3rem 0 0; }
+.depp-pilot { position: relative; }
+.depp-pilot .depp-pilot-buttons { display: flex; gap: 0.3rem; justify-content: flex-end; }
 .depp-pilot ul { list-style: none; margin: 0.2rem 0 0; padding: 0; opacity: 0.8; }
+.depp-pilot .depp-log-error { color: #c00; font-weight: bold; }
+.depp-pilot .depp-log-all { position: absolute; right: 0; top: 100%; z-index: 1000; width: min(36rem, 90vw); max-height: 60vh;
+  overflow: auto; margin: 0.2rem 0 0; padding: 0.4rem 0.6rem; text-align: left; opacity: 1;
+  background: Canvas; color: CanvasText; border: 1px solid GrayText; box-shadow: 1px 2px rgba(0,0,0,.4); }
 header > .depp-pilot { float: none; margin: 0 0 0 auto; }
 `;
 
@@ -49,16 +68,33 @@ export function createPilot(client, { listen = listenForTurns, onRound = null } 
   let pushTimer = null;
   let again = false;
 
+  function cycleView() {
+    const view = getPilotLogView();
+    setPilotLogView(VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]);
+    render();
+  }
+
+  // An error line starts with a red ✖.
+  const line = (e) =>
+    el('li', {}, e.error ? [el('span', { className: 'depp-log-error', 'aria-label': 'Fehler' }, '✖'), ' '] : null, `${time(e.t)} ${e.name}: ${e.text}`);
+
   function render() {
     if (!box) return;
-    const button = el('button', { type: 'button', 'aria-pressed': active ? 'true' : 'false', onclick: toggle }, LABEL);
-    const log = getPilotLog().map((e) => el('li', {}, `${time(e.t)} ${e.name}: ${e.text}`));
+    const view = VIEWS.includes(getPilotLogView()) ? getPilotLogView() : 'short';
+    const buttons = el(
+      'div',
+      { className: 'depp-pilot-buttons' },
+      el('button', { type: 'button', title: logTexts.views[view], onclick: cycleView }, logTexts.button),
+      el('button', { type: 'button', 'aria-pressed': active ? 'true' : 'false', onclick: toggle }, LABEL),
+    );
+    const entries = getPilotLog();
+    // The status line: in the status-only view also when the run is off.
+    const shown = status || (view === 'status' && !active ? logTexts.inactive : '');
+    let log = null;
+    if (view === 'short' && entries.length) log = el('ul', {}, entries.slice(0, SHORT_LOG).map(line));
+    if (view === 'all') log = el('ul', { className: 'depp-log-all' }, entries.length ? entries.map(line) : el('li', {}, logTexts.empty));
     box.replaceChildren(
-      ...[
-        button,
-        status ? el('p', { className: 'depp-pilot-status', role: 'status' }, status) : null,
-        log.length ? el('ul', {}, log) : null,
-      ].filter(Boolean),
+      ...[buttons, shown ? el('p', { className: 'depp-pilot-status', role: 'status' }, shown) : null, log].filter(Boolean),
     );
   }
 
@@ -88,7 +124,7 @@ export function createPilot(client, { listen = listenForTurns, onRound = null } 
       me = me || (await client.checkUser());
       if (!push && listen && !pushOff()) push = listen({ login: me.login, myId: me.id, onTurn: pushed });
       const result = await runRound(client, me);
-      for (const entry of result.log) addPilotLog({ t: Date.now(), ...entry });
+      if (result.log.length) addPilotLog(result.log.map((entry) => ({ t: Date.now(), ...entry })));
       if (result.state === 'sulk') {
         stop(runTexts.sulk);
         return;

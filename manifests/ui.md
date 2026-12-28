@@ -97,5 +97,8 @@ Status line, also while the switch is off: a second `<div>` inside
 ## Colours
 
 Only the colours above, the fixed checkpoint/start/finish colours and the red
-error mark are set. Everything else (text, background, buttons, table) is left
+error mark are set; for the [autopilot](autopilot.md): the orange of its
+pressed button and order marks (`#ff6601`), the red of error marks and the
+log's ✖ (`#c00`), and the floating log panel (system colours `Canvas`,
+`CanvasText`, `GrayText`). Everything else (text, background, buttons, table) is left
 to the browser with `color-scheme: light dark`.

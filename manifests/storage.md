@@ -13,7 +13,9 @@ prefixed with `depp.`. Phase 1 on its own origin (localhost), the bookmarklet on
 | `depp.settings` | number of games in the list (default 25) and `simpleMap` (default off), see [ui](ui.md) | until logout |
 | `depp.game.{id}` | game view settings: visible lines, layer order, dull / bright checkpoints ([targets](targets.md)) | until logout |
 | `depp.pilot.{gameId}` | [autopilot](autopilot.md): `{ since, moved, plan, reached, moves }`: time of the last move in the game at the menu click (Bordfunk check), whether the order made a move (first Bordfunk text), and after each action the saved plan, the entry reached and my move count | until the order stops |
-| `depp.pilot.log` | the last 10 log entries of the run `{ t, gameId, name, text }` | until `Vergiss den D.E.P.P.` |
+| `depp.pilot.log.{YYYY-MM-DD}` | the log of the run, one key per (local) day: `{ n: { gameId: name }, e: [[secondsSinceMidnight, gameId, code, data], …] }`, oldest entry first; codes and texts in `src/pilotLog.js` ([autopilot](autopilot.md), "The log"). About 30 characters an entry with the names (measured: 1 000 entries in 50 games, 30 K); a round rewrites only today's key. Kept: today and the 7 calendar days before (the oldest entry is at most 7 days 23:59 old; Ben, 2026-12-28), pruned at the first write of a day; from 75 % of the site's space on (counted with the page's own data) also the oldest days before today, until below. If a write still fails: the oldest other days go first, then the older half of today | 7 days, or until `Vergiss den D.E.P.P.` |
+| `depp.pilot.log` | the log of 0.3.3 and before (one key, texts); moved into the day keys as code `-1` and removed on the first read or write | — |
+| `depp.pilot.logView` | the log view of the pilot button: `short` (default), `all` or `status` ([autopilot](autopilot.md)) | until `Vergiss den D.E.P.P.` |
 | `depp.push` | `off`: the [autopilot](autopilot.md) opens no push connection (turted) and only polls; set by hand, e.g. for the mock run | until `Vergiss den D.E.P.P.` |
 | `depp.cache.map.{gameId}` | `{ savedAt, data: { night, code } }` map code of a day map | 24 h |
 

@@ -8,6 +8,30 @@ import { resetPoint, isCrashEntry } from './crash.js';
 
 const ORDER_PATTERN = /#depp-fuer-(\d+)-zuege(?![\w-])/g;
 export const orderTag = (count) => `#depp-fuer-${count}-zuege`;
+// After a stop for an error: `#depp-gestoppt-<kind>: <reason>`, to the end of
+// the line. The kind picks the short label in the game lists (stopLabels).
+const STOP_PATTERN = /#depp-gestoppt(?:-([a-z]+))?(?![\w-])(?::[^\n]*)?/g;
+export const stopTag = (kind, reason) => `#depp-gestoppt-${kind}: ${reason}`;
+
+// null (no stop tag) or { kind, reason } of the first one (kind null and
+// reason '' when the tag has none, e.g. written by hand).
+export function parseStop(note) {
+  const found = new RegExp(STOP_PATTERN.source).exec(note || '');
+  if (!found) return null;
+  return { kind: found[1] || null, reason: found[0].replace(/^#depp-gestoppt(-[a-z]+)?:?\s*/, '').trim() };
+}
+
+// Removes every stop tag (and a line left empty by it).
+function clearStops(note) {
+  return (note || '')
+    .split('\n')
+    .flatMap((line) => {
+      if (!line.match(STOP_PATTERN)) return [line];
+      const changed = line.replace(STOP_PATTERN, '').replace(/ {2,}/g, ' ').trimEnd();
+      return changed.trim() === '' ? [] : [changed];
+    })
+    .join('\n');
+}
 
 // null (no order), { count, tag } or { error } (not corrected, game skipped).
 export function parseOrder(note) {
@@ -19,9 +43,10 @@ export function parseOrder(note) {
   return { count, tag: found[0][0] };
 }
 
-// Replaces the order tag, or puts it on a new line at the end.
+// Replaces the order tag, or puts it on a new line at the end. A stop tag
+// from an earlier order goes.
 export function setOrder(note, count) {
-  const text = note || '';
+  const text = clearStops(note);
   const tag = orderTag(count);
   const order = parseOrder(text);
   if (order && order.tag) return text.replace(order.tag, tag);
@@ -29,10 +54,11 @@ export function setOrder(note, count) {
   return text.endsWith('\n') ? text + tag : `${text}\n${tag}`;
 }
 
-// Removes every order tag; with `replacement` the tag is replaced by that text.
-// A line that held only the tag goes too (unless replaced).
+// Removes every order tag and every old stop tag; with `replacement` the order
+// tag is replaced by that text. A line that held only a tag goes too (unless
+// replaced).
 export function removeOrder(note, replacement = '') {
-  const lines = (note || '').split('\n');
+  const lines = clearStops(note).split('\n');
   const kept = [];
   for (const line of lines) {
     if (!line.match(ORDER_PATTERN)) {
@@ -129,7 +155,6 @@ export const stopTexts = {
   repair: 'Der Plan muss erst repariert werden.',
   position: 'Das Auto steht nicht da, wo der Plan weitergeht.',
   planEnd: 'Die Planung ist zu Ende.',
-  error: (message) => `Planfehler: ${message}`,
   crashNotPlanned: 'Ein Crash steht an, der nicht im Plan ist.',
   blocked: 'Der D.E.P.P. hat das andere Auto nicht kommen sehen.',
   lousy: 'Der D.E.P.P. wollte tun was der Plan ihm gesagt hat, aber der Plan war lausig. Darum bleibt der D.E.P.P. hier stehen.',
@@ -139,9 +164,42 @@ export const stopTexts = {
   refused: (status) => `Der Server hat den Zug abgelehnt (Status ${status}).`,
   ambiguous: 'Der Plan wiederholt schon gefahrene Züge; der D.E.P.P. weiß nicht, wo im Plan er steht.',
   // In place of the order tag when the pilot stops for an error, so a game
-  // left standing shows why in the note (Ben, 2026-12-27).
-  note: (reason) => (reason.includes('D.E.P.P.') ? reason : `Der D.E.P.P. gibt das Steuer zurück: ${reason}`),
+  // left standing shows why in the note (Ben, 2026-12-27), as a tag the game
+  // lists can mark (Ben, 2026-12-28).
+  note: (reason) => stopTag(stopKind(reason), reason),
 };
+
+// The short labels of the game lists (Ben, 2026-12-28); the long texts above
+// stay in the note and the log.
+export const stopLabels = {
+  unklar: 'Was soll der D.E.P.P. machen?',
+  funk: 'Hat wer dem D.E.P.P. dazwischengefunkt',
+  verloren: 'Der D.E.P.P. kennt sich nimmer aus',
+  angefressen: 'Die App hat den Plan angefressen',
+  auto: 'Der D.E.P.P. steht nicht beim Auto',
+  lausig: 'Der Plan ist lausig',
+  weg: 'Da ist wer dem D.E.P.P. im Weg',
+  regeln: 'Da haben sich wohl die Regeln geändert',
+  konfus: 'Der Server macht den D.E.P.P. konfus',
+  gestoppt: 'Der D.E.P.P. ist gestoppt',
+};
+
+// The kind of a stop reason, for its tag and label.
+export function stopKind(reason) {
+  if (reason.startsWith('Bordfunk von ')) return 'funk';
+  if (reason.startsWith('Der Server hat den Zug abgelehnt')) return 'regeln';
+  const kinds = {
+    [stopTexts.ambiguous]: 'verloren',
+    [stopTexts.repair]: 'angefressen',
+    [stopTexts.position]: 'auto',
+    [stopTexts.crashNotPlanned]: 'lausig',
+    [stopTexts.lousy]: 'lausig',
+    [stopTexts.blocked]: 'weg',
+    [stopTexts.notArrived]: 'konfus',
+    [stopTexts.crashElsewhere]: 'konfus',
+  };
+  return kinds[reason] || 'gestoppt';
+}
 
 // Stops that are no error: the order or the plan is used up. No note for them.
 const normalEnds = new Set([stopTexts.done, stopTexts.planEnd]);
@@ -249,7 +307,10 @@ function decideOn(game, myId, login, pilot, order, me, history) {
   // The app saves the plan's first entry (where the car stands) with vector
   // (0, 0) (152502-b, 151806-b); its real vector comes from the history, as in
   // the plan check. So the field must match, the vector only if one is saved.
-  const here = plan[0].x === current.x && plan[0].y === current.y && (isRestart(plan[0]) || same(plan[0], current));
+  // After an implicit restart (below) the car stands on the plan's field with
+  // the crash entry's (0, 0).
+  const here =
+    plan[0].x === current.x && plan[0].y === current.y && (isRestart(plan[0]) || same(plan[0], current) || isCrashEntry(current));
   if (!here) return { action: 'stop', reason: stopTexts.position };
   if (plan.length < 2) return { action: 'stop', reason: stopTexts.planEnd };
 
@@ -258,7 +319,17 @@ function decideOn(game, myId, login, pilot, order, me, history) {
     if (!possibles) return { action: 'crash', entry: next, offset: dropped + 1 };
     return { action: 'stop', reason: stopTexts.position };
   }
-  if (!possibles) return { action: 'stop', reason: stopTexts.crashNotPlanned, note: stopTexts.lousy };
+  if (!possibles) {
+    // Implicit restart (always with ZZZ 0, 151452): the reset point is where
+    // the car stands, so the app stores no (0, 0) entry and the plan goes on
+    // with the first move away from it, as in the plan check (checkRestart).
+    // The crash is not a plan entry: the car stays at plan[0].
+    const point = resetPoint(history, game.zzz);
+    if (point.x === current.x && point.y === current.y && !isCrashEntry(current)) {
+      return { action: 'crash', entry: { x: current.x, y: current.y, xv: 0, yv: 0 }, offset: dropped };
+    }
+    return { action: 'stop', reason: stopTexts.crashNotPlanned, note: stopTexts.note(stopTexts.lousy) };
+  }
   if (!possibles.some((p) => same(p, next))) return refused(game, myId, next);
   return finish('move', next, dropped + 1, 3);
 }
@@ -274,7 +345,7 @@ function refused(game, myId, entry) {
     return last && last.x === entry.x && last.y === entry.y;
   });
   const text = carThere ? stopTexts.blocked : stopTexts.lousy;
-  return { action: 'stop', reason: text, note: text };
+  return { action: 'stop', reason: text, note: stopTexts.note(text) };
 }
 
 export function message(history, last, login) {
