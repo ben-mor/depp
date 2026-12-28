@@ -1,7 +1,7 @@
 // Which next moves are allowed (manifest: rules).
 
 import { fieldAt } from './map.js';
-import { cellsOnLine } from './geometry.js';
+import { cellsAlongLine } from './geometry.js';
 
 export function nextVectors(vector) {
   const result = [];
@@ -19,13 +19,18 @@ export function isReachable(vector, next) {
   return !isZero && Math.abs(next.x - vector.x) <= 1 && Math.abs(next.y - vector.y) <= 1;
 }
 
-// 'clear', 'blocked' (touches a wall or leaves the map) or 'unknown' (touches a dark cell).
+// 'clear', 'blocked' (touches a wall or leaves the map, or, with checkpoints
+// off, a finish field after a start field) or 'unknown' (touches a dark cell).
+// `map.noCheckpoints`: the game has checkpoints off (issue #3).
 export function testMove(map, from, to) {
   let result = 'clear';
-  for (const cell of cellsOnLine(from, to)) {
+  let start = false;
+  for (const cell of cellsAlongLine(from, to)) {
     const field = fieldAt(map, cell.x, cell.y);
     if (field === 'wall') return 'blocked';
     if (field === 'dark') result = 'unknown';
+    if (field === 'start') start = true;
+    if (field === 'finish' && start && map.noCheckpoints) return 'blocked';
   }
   return result;
 }

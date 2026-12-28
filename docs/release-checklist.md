@@ -9,6 +9,7 @@ is described in the [README](../README.md#neue-version-veröffentlichen).
       (`git log vLAST..HEAD`):
   - [ ] [CHANGELOG.md](../CHANGELOG.md): a section `## X.Y.Z (date)` with
         what changed since the last tag, as users see it, newest first.
+        Changes collected under `## Unreleased` move into it.
   - [ ] [manifests/](../manifests/README.md): the manifest of every component
         that changed (behaviour, texts, open questions), the component table
         and the overview in `manifests/README.md`.

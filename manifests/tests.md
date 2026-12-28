@@ -33,9 +33,9 @@ into `planCheck.test.mjs`.
 | File | Checks |
 |---|---|
 | `map.test.mjs` | field types, outside = wall, map size |
-| `rules.test.mjs` | 9 vectors, no `(0,0)`, corner case `f w / w f`, wall hits; `legalMoves` = `possibles` in 151045 |
+| `rules.test.mjs` | 9 vectors, no `(0,0)`, corner case `f w / w f`, wall hits; `legalMoves` = `possibles` in 151045; checkpoints off: no finish after a start field along the line, and `legalMoves` = `possibles` in 152454-a, 152503-a/b, 152504-a/b, 152506-a, 152508-a (issue #3) |
 | `crash.test.mjs` | all 908 crashes in the fixture games, incl. Ben 151045 move 112 → (103, 85); 4 admin relocations skipped |
-| `planCheck.test.mjs` | the fixture plans ([fixtures](../test/fixtures/README.md)); a plan starting at the reset point of a crash not yet recorded; ZZZ 0 restart without a `(0, 0)` step; restart on a start field dropped by re-saving with their expected results; plus small hand-made maps for each message |
+| `planCheck.test.mjs` | the fixture plans ([fixtures](../test/fixtures/README.md)); a plan starting at the reset point of a crash not yet recorded; ZZZ 0 restart without a `(0, 0)` step; restart on a start field dropped by re-saving with their expected results; checkpoints off: from the start onto the finish is a vector error (152503-a); plus small hand-made maps for each message |
 | `targets.test.mjs` | targets in order with rows / columns; touched by the line, not by relocations; only the last target of a move counts; finish only after all checkpoints; passed = `checkedCps` and finish = ranked players in all fixture games; dull by default when passed, saved choice wins; without checkpoints their fields are floor and only the finish counts (152503, 152506) |
 | `planRepair.test.mjs` | eaten / at-risk detection and repair on `152393-a/b/c`, `151588-a/b`, `151226-a/b`, `152508-a–d` (also without a crash, across laps, unclear with two routes, route fields in the tag), the app's save model (`scripts/lib/appSave.mjs`) against 152453 a–f, 151226, 152508, no repair for `151045-b`, hand-made two-lane maps, crash number N, note tags added / removed, writes only on click and only when nothing changed meanwhile (mock transport) |
 | `night.test.mjs` | beam model on 151410, 151317, 150844: every lit cell explained, none wrongly lit (for the later night-map project) |

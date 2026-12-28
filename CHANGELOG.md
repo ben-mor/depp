@@ -3,6 +3,12 @@
 What changed in each release, newest first. Before a release, see
 [docs/release-checklist.md](docs/release-checklist.md).
 
+## Unreleased
+
+- Games with checkpoints off: a move that touches a finish field after a
+  start field is no longer allowed, the same as on the server (#3). The plan
+  check reports it as a vector error, and the pilot stops before sending it.
+
 ## 0.3.4 (2026-12-28)
 
 - The pilot handles ZZZ 0 crashes that the plan doesn't store as a (0,0)

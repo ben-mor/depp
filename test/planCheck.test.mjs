@@ -220,3 +220,14 @@ test('151457 (ZZZ 0): moves played after crashes the plan leaves out are dropped
   const stored = dropPlayed(game.players.find((p) => p.id === BEN).moves, plan);
   assert.deepEqual(stored[0], { x: 375, y: 3, xv: 2, yv: 0 });
 });
+
+test('checkpoints off: from the start onto the finish is a vector error (152503-a, issue #3)', async () => {
+  const { ownMap } = await import('../src/data.js');
+  const game = ownMap(loadGameForPlan('152503-a'));
+  const result = checkGame(game, BEN);
+  assert.equal(result.kind, 'vector');
+  assert.equal(result.step, 1);
+  assert.deepEqual(result.vector, { x: -1, y: -1 });
+  // The same plan with checkpoints on passes.
+  assert.equal(checkGame(ownMap({ ...game, cps: true }), BEN).kind, 'valid');
+});

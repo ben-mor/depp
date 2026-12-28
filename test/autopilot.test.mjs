@@ -134,7 +134,8 @@ test('another car on the target: stop with the text for the note', () => {
 });
 
 test('the server refuses the move and no car is there: a lousy plan', () => {
-  // As in 152503 (no checkpoints): from the start onto the finish is not offered.
+  // The server leaves out a move the D.E.P.P.'s rules allow (first seen on 152503,
+  // before issue #3 put that rule into rules.js).
   const game = live('16-stand');
   const player = { ...game.players[0], possibles: game.players[0].possibles.filter((p) => !(p.x === 12 && p.y === 2)) };
   const gone = { id: 1, name: 'Didi', status: 'kicked', moves: [{ x: 12, y: 2, xv: 0, yv: 0, t: '2026-12-15 11:00:00' }] };

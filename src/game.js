@@ -3,6 +3,13 @@
 import { parseMap } from './map.js';
 import { analyzePlan } from './planRepair.js';
 
+// The parsed map of a game. With checkpoints off (`cps: false`), a move may not
+// touch a finish field after a start field (rules, issue #3).
+export function gameMap(game, code = game.map && game.map.code) {
+  const map = parseMap(code);
+  return game.cps === false ? { ...map, noCheckpoints: true } : map;
+}
+
 export function findPlayer(game, userId) {
   return (game.players || []).find((player) => player.id === userId) || null;
 }
@@ -13,7 +20,7 @@ export function analyzeGame(game, userId, mapCode = game.map && game.map.code) {
   const player = findPlayer(game, userId);
   if (!player) return null;
   return analyzePlan({
-    map: parseMap(mapCode),
+    map: gameMap(game, mapCode),
     zzz: game.zzz,
     history: player.moves || [],
     plan: game['planned-moves'] || [],
