@@ -68,7 +68,11 @@ as too much smartness (Ben, 2026-12-14). See "The server refuses the move".
 On the D.E.P.P. map (switch on, [bookmarklet](bookmarklet.md)):
 
 - **left click** on a field of the plan: the D.E.P.P. menu at the mouse. It
-  stays open until an entry is clicked, Esc, or a click elsewhere.
+  stays open until an entry is clicked, Esc, or a click elsewhere. Since 0.4.0
+  it is one menu with the [planner](planner.md): planning entries first, the
+  pilot's last (Ben; a click on a next field plans at once, unless a plan point is there and nothing is unsaved); while the plan has unsaved changes the pilot's entries
+  are one disabled line `Erst die Planung speichern, dann darf der D.E.P.P.
+  ans Steuer.`
 - **right click:** the browser's menu as always, nothing of ours (Ben: a page
   cannot add to the browser's menu, so no mix).
 - **hover:** nothing.

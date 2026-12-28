@@ -49,7 +49,7 @@ it (Ben may change them):
 - The game lists can't see the comment, so they mark these games from the note
   like any other.
 
-## 4. The planner ☐
+## 4. The planner ☑
 
 The game view becomes an editor for the plan, in both UIs (bookmarklet view
 and local UI).
@@ -66,12 +66,13 @@ and local UI).
   so it's clear where the plan goes on. The plan is stored the way the server
   expects, so the app has nothing to eat.
 - **Undo:** one history for every change. "Planung löschen" clears the plan and
-  can be undone too.
+  can be undone too. With no change left, `Rückgängig` takes the last step off the
+  plan, saved or not (Ben).
 - **Saving:** only with an explicit **Planung speichern**. Leaving the page with
   unsaved changes shows the browser's warning that they will be lost.
 - **Move numbers** are counted exactly as in the app.
 
-### Design draft (Claude, to be confirmed)
+### Design (built; described in [manifests/planner.md](../manifests/planner.md))
 
 - **Module:** `src/planner.js`, pure logic, no DOM: `nextFields(map, zzz,
   history, plan)` → the 8 fields after the last point with their kind, and
@@ -92,10 +93,13 @@ and local UI).
   over position and vector until the car can stop).
 - **Broken plan** (Ben): planning goes on at its end, from the last entry with
   its stored vector; the error stays shown.
-- **The click** (Ben): one menu for the map, planning entries first, the
-  pilot's last. On a next field: `Hierhin planen`; on plan points the pilot's
-  entries as now. After a dead end the restart follows in the same undo step.
-- **Buttons** below the map: `Rückgängig`, `Wiederholen`, `Planung löschen`,
+- **The click** (Ben): a click on a next field plans at once. Where the plan
+  already has a point and nothing is unsaved, one menu: `Hierhin planen`
+  first, the pilot's entries last. After a dead end the restart follows in the same undo step.
+- **Stop point** (Ben): an off-red diamond, 50 % transparent, where braking
+  from the plan's end on would stop (both parts of the vector 0 or ±1). The
+  next fields 20 % transparent. No legend.
+- **Buttons** above the map: `Rückgängig`, `Wiederholen`, `Planung löschen`,
   `Planung speichern` (only active with changes). Keys Ctrl+Z / Ctrl+Y.
 - **Save:** reload the game first; if the plan on the server changed since it
   was loaded, don't write and say so (like the repair). Then `PUT

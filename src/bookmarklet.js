@@ -3,6 +3,7 @@
 // on, the D.E.P.P. game view replaces the page's map. The check result always
 // goes into the page's status line.
 
+import { plannerTexts } from './planner.js';
 import { createClient } from './api/client.js';
 import { sameOriginTransport } from './api/transports.js';
 import { checkGame, resultKind } from './game.js';
@@ -10,6 +11,7 @@ import { loadGame } from './data.js';
 import * as storage from './storage.js';
 import { el } from './ui/dom.js';
 import { gameView } from './ui/gameView.js';
+import { numberSizeBox } from './ui/numberSize.js';
 import { CHECK_COLOR, ERROR_COLOR } from './colors.js';
 import { gameIdFromPath, isListPage, pageColors, withColors, creditLine } from './pageData.js';
 import { orderWithText } from './pilot.js';
@@ -150,25 +152,12 @@ function start() {
         '| ',
         el('label', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P. ', input),
         ' ',
-        numberSizeBox(),
+        numberSizeBox(() => redraw && redraw()),
         '\n',
       );
       box.insertBefore(item, box.querySelector('.draw-wiedad'));
     }
     input.checked = storage.isActive();
-  }
-
-  // Font size of the move numbers on the D.E.P.P. map; kept until changed.
-  function numberSizeBox() {
-    const { min, max } = storage.NUMBER_SIZE;
-    const box = el('input', { type: 'number', min, max, value: storage.getSettings().numberSize, style: { width: '3.5em' } });
-    box.addEventListener('change', () => {
-      const numberSize = storage.clampNumberSize(box.value);
-      box.value = numberSize;
-      storage.saveSettings({ ...storage.getSettings(), numberSize });
-      if (redraw) redraw();
-    });
-    return el('label', { title: 'Schriftgröße der Zugnummern auf der Karte des D.E.P.P. (Pixel)' }, 'Zugnummern ', box);
   }
 
   // --- hiding and disabling the page's own map controls ---
@@ -213,7 +202,7 @@ function start() {
 
   function links() {
     return [
-      el('button', { type: 'button', className: 'link', onclick: () => current && load(current.gameId) }, 'Aktualisieren'),
+      el('button', { type: 'button', className: 'link', onclick: () => current && mayDrop() && load(current.gameId) }, 'Aktualisieren'),
       simpleMapBox(),
       el('button', { type: 'button', className: 'link', onclick: forget, title: 'Löscht alles, was der D.E.P.P. hier gespeichert hat, und lädt die Seite neu.' }, 'Vergiss den D.E.P.P.'),
     ];
@@ -248,8 +237,10 @@ function start() {
       content.append(el('p', { className: 'error', role: 'alert' }, text, links()));
       return;
     }
-    const { view, draw } = gameView({
+    const shown = current;
+    const { view, draw, editor, isDirty } = gameView({
       game: withColors(current.game, colors),
+      editor: current.editor,
       myId: current.user.id,
       extra: links(),
       client,
@@ -257,6 +248,10 @@ function start() {
       onRepaired: (text) => load(current.gameId, text),
       onOrder: (count) => order(current.gameId, count),
     });
+    // The planner's unsaved changes survive a rebuild of the view (colours
+    // changed on the page) until the game is loaded again.
+    shown.editor = editor;
+    shown.isDirty = isDirty;
     content.append(view);
     redraw = draw;
     draw();
@@ -264,7 +259,13 @@ function start() {
 
   // The autopilot's menu on the map (manifest: autopilot).
   async function order(gameId, count) {
+    if (!mayDrop()) return;
     load(gameId, await orderWithText(client, gameId, count));
+  }
+
+  // Unsaved changes of the planner: ask before they are lost.
+  function mayDrop() {
+    return !(current && current.isDirty && current.isDirty()) || window.confirm(plannerTexts.unsaved);
   }
 
   function forget() {

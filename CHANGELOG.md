@@ -14,12 +14,26 @@ What changed in each release, newest first. Before a release, see
 
 ### Added
 
+- The planner: the D.E.P.P. map is a plan editor, on the game page and in the
+  local UI. Next fields after the plan's end (white possible, red crash
+  unavoidable after it, gray unknown at night; fields behind a wall or under
+  another car are hidden but can still be planned; 20 % transparent), one click
+  plans the move (the map menu with `Hierhin planen` only where the plan has a
+  point), a red diamond where braking from the plan's end would stop, illegal
+  moves (through a wall) planned on without a crash and the plan drawn on
+  after its first error, the restart after a planned crash set automatically (ZZZ 0
+  included), `Rückgängig` / `Wiederholen` (Ctrl+Z / Ctrl+Y; with no change left,
+  `Rückgängig` takes steps off the end of the plan), `Planung löschen`
+  and `Planung speichern`. Nothing is written before that click; unsaved
+  changes are warned about.
+
 - Games with checkpoints off: a move that touches a finish field after a
   start field is no longer allowed, the same as on the server (#3). The plan
   check reports it as a vector error, and the pilot stops before sending it.
 - A changelog, and a step for it in the release checklist.
 - The font size of the move numbers on the map can be set: "Zugnummern" next
-  to the D.E.P.P. checkbox on the game page, and in the local UI's settings.
+  to the D.E.P.P. checkbox on the game page; in the local UI above the map in
+  the game view and in the settings.
 - The game's creator can switch the D.E.P.P. off in the comment ("Bemerkung"):
   `#keine-deppen` (not at all), `#keine-depp-piloten` (no pilot),
   `#keine-depp-plaene` (no checker; only the number of moves for the pilot,

@@ -1,7 +1,7 @@
 // Draws one game on a canvas (manifest: render). Drawing only, no logic.
 
 import { fieldAt, charAt } from './map.js';
-import { fieldColor, edgeColor, DARK_COLOR, EDGE_COLOR, ERROR_COLOR, ORDER_COLOR } from './colors.js';
+import { fieldColor, edgeColor, DARK_COLOR, EDGE_COLOR, ERROR_COLOR, ORDER_COLOR, NEXT_COLORS, NEXT_ALPHA, STOP_POINT_COLOR, STOP_POINT_ALPHA } from './colors.js';
 import { isCrashEntry } from './crash.js';
 import { isRestart } from './entries.js';
 import { targetAt, FINISH } from './targets.js';
@@ -190,10 +190,12 @@ function drawPlan(ctx, map, plan, result, size, color, labels) {
   const steps = plan.map((entry, index) => ({ ...entry, step: index + 1, number: entry.number === undefined ? index + 1 : entry.number }));
   // result.index: the entry (1-based) of the checked plan; result.step is the app's move number.
   const badIndex = badStep === null ? -1 : result.index != null ? result.index - 1 : steps.findIndex((entry) => entry.number === badStep);
-  const good = segments(map, steps).filter(([, to]) => badIndex < 0 || to.step <= badIndex);
+  // Everything but the wrong move in the plan's colour, also after it: the
+  // planner goes on there (Ben); the wrong move in red.
+  const good = segments(map, steps).filter(([, to]) => badIndex < 0 || to.step !== badIndex + 1);
   drawSegments(ctx, good.filter(([, to]) => !to.putBack), size, color, true);
   drawSegments(ctx, good.filter(([, to]) => to.putBack), size, color, 'dotted');
-  labels.push(...labelsOf(good, color, true));
+  labels.push(...labelsOf(good, color, true).filter(({ entry }) => badIndex < 0 || entry.step !== badIndex + 1));
   if (badIndex < 0) return;
   const bad = steps[badIndex];
   const before = steps[badIndex - 1];
@@ -220,6 +222,43 @@ function drawRing(ctx, map, point, size, ringColor) {
   }
 }
 
+// The planner's next fields: a square with a black edge, in the colour of its
+// kind, 20 % transparent; hidden ones are not drawn.
+function drawNextFields(ctx, map, fields, size) {
+  const side = Math.max(4, size * 0.7);
+  ctx.save();
+  ctx.globalAlpha = NEXT_ALPHA;
+  for (const field of fields) {
+    const color = NEXT_COLORS[field.kind];
+    if (!color || !onMap(map, field)) continue;
+    const [cx, cy] = centre(field, size);
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - side / 2, cy - side / 2, side, side);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - side / 2, cy - side / 2, side, side);
+  }
+  ctx.restore();
+}
+
+// Where braking from the plan's end on would stop: a diamond over the field.
+function drawStopPoint(ctx, map, point, size) {
+  if (!point || !onMap(map, point)) return;
+  const [cx, cy] = centre(point, size);
+  const r = Math.max(4, size * 0.75);
+  ctx.save();
+  ctx.globalAlpha = STOP_POINT_ALPHA;
+  ctx.fillStyle = STOP_POINT_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx + r, cy);
+  ctx.lineTo(cx, cy + r);
+  ctx.lineTo(cx - r, cy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawPositions(ctx, map, players, size) {
   for (const player of players) {
     const moves = player.moves || [];
@@ -239,9 +278,11 @@ function drawPositions(ctx, map, players, size) {
 // simpleMap: all walls green (setting "Vereinfachte Kartendarstellung").
 // orderTarget: the field of the autopilot's last move (orange ring), or null.
 // numberSize: font size of the move numbers in CSS pixels.
+// nextFields: the planner's next fields ([{ x, y, kind }]); stopPoint: where
+// braking from the plan's end on would stop ({ x, y } or null).
 // Returns the geometry, so a click can be turned into a field (fieldAtPoint).
 export function drawGame(canvas, options) {
-  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false, orderTarget = null, numberSize = 3 } = options;
+  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false, orderTarget = null, numberSize = 3, nextFields = [], stopPoint = null } = options;
   const margin = targets.length;
   const hidden = new Set(targets.filter((t) => t.hidden).map((t) => t.id));
   const width = (map.width + 2 * margin) * cellSize;
@@ -260,6 +301,8 @@ export function drawGame(canvas, options) {
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull, labels);
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`, labels);
   drawPositions(ctx, map, layers.map((layer) => layer.player), cellSize);
+  drawNextFields(ctx, map, nextFields, cellSize);
+  drawStopPoint(ctx, map, stopPoint, cellSize);
   drawLabels(ctx, map, labels, cellSize, numberSize);
   drawRing(ctx, map, planResult && planResult.kind === 'crash' ? planResult.resetPoint : null, cellSize, ERROR_COLOR);
   drawRing(ctx, map, orderTarget, cellSize, ORDER_COLOR);

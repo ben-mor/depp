@@ -35,6 +35,14 @@ export const ORDER_COLOR = '#ff6601';
 // The pilot's stops for an error: red marks in the lists, ✖ in the log.
 export const STOP_COLOR = '#c00';
 
+// The planner's next fields (manifest: planner): possible, crash unavoidable
+// after it, unknown (dark).
+export const NEXT_COLORS = { free: '#ffffff', doomed: '#ff0000', dark: '#909090' };
+export const NEXT_ALPHA = 0.8; // 20 % transparent: what lies under it stays visible (Ben)
+// Where braking from the plan's end on would stop: an off-red diamond, 50 % transparent.
+export const STOP_POINT_COLOR = '#e04848';
+export const STOP_POINT_ALPHA = 0.5;
+
 export const fieldColor = (char) => FIELD_COLORS[char] || UNKNOWN_COLOR;
 export const edgeColor = (char) => EDGE_COLORS[char] || EDGE_COLOR;
 

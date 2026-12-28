@@ -13,6 +13,7 @@ Used by the standalone UI and the bookmarklet's game view.
    - Crash entries: the line is broken there, no line from the crash spot to the reset point.
 4. **Plan**: dashed line in the own colour, from the anchor along the plan.
    The first invalid step is drawn in red with its number. (Red is the one fixed signal colour.)
+   The plan after it is drawn as before it (since 0.4.0: the [planner](planner.md) goes on there, Ben).
    After a wrong crash restart, a red ring marks the correct reentry point.
    Entries put back by [plan-repair](plan-repair.md): dotted line, no numbers.
    [Autopilot](autopilot.md): an orange ring (`#ff6601`, Ben) around
@@ -49,6 +50,6 @@ sharp at any zoom. Redrawn on window resize (browser zoom triggers it too).
 
 ## Functions
 
-- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets, simpleMap, orderTarget, numberSize })`
+- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets, simpleMap, orderTarget, numberSize, nextFields })`; `nextFields`: the planner's next fields, drawn as squares in `NEXT_COLORS` (white, red, gray; hidden ones not), 20 % transparent, above the cars; `stopPoint`: an off-red diamond, 50 % transparent, above them ([planner](planner.md))
 
 Called again after every change. No animation.

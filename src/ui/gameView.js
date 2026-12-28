@@ -6,10 +6,13 @@ import { applyRepair, repairTexts } from '../planRepair.js';
 import { drawGame, targetColors, dullColors, fieldAtPoint } from '../render.js';
 import { parseOrder, menuEntries, menuTexts, orderTarget } from '../autopilot.js';
 import { targetStatus, FINISH } from '../targets.js';
+import { numberSizeBox } from './numberSize.js';
 import { getGameSettings, saveGameSettings, getSettings } from '../storage.js';
 import { layerSettings, layerList } from './gameSettings.js';
 import { deppLimits, limitTexts } from '../limits.js';
 import { orderForm } from './orderForm.js';
+import { planContext, nextFields, stopPoint, addMove, createEditor, change, undo, canUndo, redo, isDirty, savePlanning, plannerTexts } from '../planner.js';
+import { plain } from '../entries.js';
 
 function statusLine(result) {
   if (!result) return el('p', { className: 'status' }, 'Du spielst in diesem Spiel nicht mit.');
@@ -100,8 +103,10 @@ function orderLine(order, onOrder, forbidden = false) {
   );
 }
 
-// The menu at a click on the map; closes on a click elsewhere or Esc.
-function orderMenu(entries, left, top, onOrder, close) {
+// The menu at a click on the map, planning entries first, the pilot's last
+// (Ben, 2026-12-28); closes on a click elsewhere or Esc. entries: { label, run }
+// or { label, disabled }.
+function mapMenu(entries, left, top, close) {
   const menu = el(
     'ul',
     { className: 'order-menu', role: 'menu', style: { left: `${left}px`, top: `${top}px` } },
@@ -111,7 +116,7 @@ function orderMenu(entries, left, top, onOrder, close) {
         { role: 'menuitem', className: entry.disabled ? 'disabled' : null, 'aria-disabled': entry.disabled ? 'true' : null },
         entry.disabled
           ? entry.label
-          : el('button', { type: 'button', onclick: () => { close(); onOrder(entry.count); } }, entry.label),
+          : el('button', { type: 'button', onclick: () => { close(); entry.run(); } }, entry.label),
       ),
     ),
   );
@@ -119,56 +124,144 @@ function orderMenu(entries, left, top, onOrder, close) {
   return menu;
 }
 
+// The planner's buttons (manifest: planner).
+function planBar(editor, { onUndo, onRedo, onClear, onSave }, saving) {
+  const button = (label, onclick, disabled, title = null) => el('button', { type: 'button', className: 'plan-button', onclick, disabled, title }, label);
+  return el(
+    'div',
+    { className: 'plan-bar' },
+    button(plannerTexts.undo, onUndo, !canUndo(editor), 'Strg+Z'),
+    button(plannerTexts.redo, onRedo, editor.redo.length === 0, 'Strg+Y'),
+    button(plannerTexts.clear, onClear, editor.entries.length === 0),
+    button(plannerTexts.save, onSave, saving || !isDirty(editor)),
+  );
+}
+
 // game.players may carry the colours shown on the page (bookmarklet);
 // extra: nodes shown under the title (e.g. the bookmarklet's links);
-// client and onRepaired(text): for the plan-repair button; notice: a text
-// shown above the status line (e.g. the result of the last repair).
+// client and onRepaired(text): for the plan-repair button and the planner's
+// save (both reload the game and show the text); notice: a text shown above
+// the status line (e.g. the result of the last repair).
 // onOrder(count): the autopilot's menu on the map gives an order of `count`
-// moves (0 = take it back); without it there is no menu.
-export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder: orderGiven = null }) {
+// moves (0 = take it back); without it there are no pilot entries.
+// editor: the planner's state from an earlier view of the same load (so a
+// redraw keeps unsaved changes); a new one otherwise.
+// numberBox: the font size box for the move numbers above the map (local UI;
+// the bookmarklet has it next to its checkbox).
+// Returns { view, draw, editor, isDirty }.
+export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder: orderGiven = null, editor: given = null, numberBox = false }) {
+  const noticeSlot = el('div');
+  const showNotice = (text) => noticeSlot.replaceChildren(text ? el('p', { className: 'repair-notice', role: 'status' }, text) : '');
+  showNotice(notice);
   const title = [
     el('h2', {}, `${game.name}`),
     el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`, extra),
-    notice ? el('p', { className: 'repair-notice', role: 'status' }, notice) : null,
+    noticeSlot,
   ];
+  const quiet = { draw: () => {}, editor: null, isDirty: () => false };
   // What the creator allows (manifest: limits): no D.E.P.P., or only the order.
   const limits = deppLimits(game);
-  if (limits.none) return { view: el('section', { className: 'game' }, title, el('p', { className: 'status' }, limitTexts.none)), draw: () => {} };
+  if (limits.none) return { ...quiet, view: el('section', { className: 'game' }, title, el('p', { className: 'status' }, limitTexts.none)) };
   if (limits.noPlans) {
     const order = parseOrder(game.notes);
     const form = orderGiven ? el('p', {}, orderForm({ count: order && order.count ? order.count : 0, onSave: orderGiven })) : null;
-    return { view: el('section', { className: 'game' }, title, el('p', { className: 'status' }, limitTexts.noPlans), form), draw: () => {} };
+    return { ...quiet, view: el('section', { className: 'game' }, title, el('p', { className: 'status' }, limitTexts.noPlans), form) };
   }
   const onOrder = limits.noPilot ? null : orderGiven;
   const map = gameMap(game);
   const me = findPlayer(game, myId);
-  const analysis = analyzeGame(game, myId);
-  const result = analysis ? analysis.result : null;
+  const base = analyzeGame(game, myId);
+  // The planner needs my car and a way to save.
+  const planning = Boolean(base && client);
+  const context = planning ? planContext(game, myId) : null;
+  const editor = given || createEditor(base ? base.plan.map(plain) : []);
+  let checked = { plan: game['planned-moves'] || [], note: game.notes || '' };
+  let saving = false;
+  const dirty = () => planning && isDirty(editor);
+  // The check of the plan as edited (the saved one while nothing changed).
+  const current = () => (dirty() ? analyzeGame({ ...game, 'planned-moves': editor.entries }, myId) : base);
+
   const canvas = el('canvas', { 'aria-label': `Karte von Spiel ${game.id}` });
   const area = el('div', { className: 'map-area' }, canvas);
-  const plan = analysis ? analysis.plan : [];
+  const statusSlot = el('div');
+  const repairSlot = el('div');
   const listSlot = el('div');
-  const order = analysis ? parseOrder(game.notes) : null;
-  const target = order && order.count && onOrder ? orderTarget(plan, order.count) : null;
+  const barSlot = el('div');
+  const order = base ? parseOrder(game.notes) : null;
+  let analysis = base;
+  let next = [];
   let geometry = null;
   let menu = null;
   const closeMenu = () => {
     if (menu) menu.remove();
     menu = null;
   };
-  if (onOrder && analysis) {
+
+  const edit = (entries) => {
+    change(editor, entries);
+    draw();
+  };
+  const actions = {
+    onUndo: () => { undo(editor); draw(); },
+    onRedo: () => { redo(editor); draw(); },
+    onClear: () => edit([]),
+    onSave: async () => {
+      saving = true;
+      draw();
+      const outcome = await savePlanning({ client, game, myId, entries: editor.entries, checked });
+      saving = false;
+      if (outcome.status === 'done') return onRepaired(outcome.text);
+      if (outcome.fresh) checked = { plan: outcome.fresh['planned-moves'] || [], note: outcome.fresh.notes || '' };
+      showNotice(outcome.text);
+      draw();
+    },
+  };
+
+  if (base && (onOrder || planning)) {
     canvas.addEventListener('click', (event) => {
       event.stopPropagation();
       closeMenu();
       if (!geometry) return;
       const { x, y } = fieldAtPoint(geometry, event.offsetX, event.offsetY);
-      const entries = menuEntries(plan, x, y, Boolean(order && order.count));
+      const entries = [];
+      const field = planning ? next.find((f) => f.x === x && f.y === y) : null;
+      const pilot = onOrder ? menuEntries(analysis.plan, x, y, Boolean(order && order.count)) : [];
+      const plan = () => edit(addMove(context, editor.entries, field));
+      // A next field plans at once. Only where the plan also has a point there
+      // and the pilot's entries can be clicked (no unsaved changes), the menu
+      // offers both, planning first (Ben).
+      if (field && (pilot.length === 0 || dirty())) return plan();
+      if (field) entries.push({ label: plannerTexts.here, run: plan });
+      if (pilot.length && dirty()) entries.push({ label: plannerTexts.saveFirst, disabled: true });
+      else entries.push(...pilot.map((entry) => (entry.disabled ? entry : { label: entry.label, run: () => onOrder(entry.count) })));
       if (entries.length === 0) return;
-      menu = orderMenu(entries, event.offsetX + 4, event.offsetY + 4, onOrder, closeMenu);
+      menu = mapMenu(entries, event.offsetX + 4, event.offsetY + 4, closeMenu);
       area.append(menu);
     });
     canvas.style.cursor = 'pointer';
     document.addEventListener('keydown', (event) => event.key === 'Escape' && closeMenu());
+  }
+
+  // Ctrl+Z / Ctrl+Y (also Ctrl+Shift+Z) while the view is shown and no input
+  // has the focus; the warning when the page is left with unsaved changes.
+  if (planning) {
+    const onKey = (event) => {
+      if (!view.isConnected) return document.removeEventListener('keydown', onKey);
+      if (!(event.ctrlKey || event.metaKey) || /^(INPUT|TEXTAREA|SELECT)$/.test((event.target && event.target.tagName) || '')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) actions.onUndo();
+      else if (key === 'y' || (key === 'z' && event.shiftKey)) actions.onRedo();
+      else return;
+      event.preventDefault();
+    };
+    const onLeave = (event) => {
+      if (!view.isConnected) return window.removeEventListener('beforeunload', onLeave);
+      if (!dirty()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('beforeunload', onLeave);
   }
 
   // Saved per game: { [target]: true (dull) | false (shown) }; default dulls passed ones.
@@ -180,6 +273,16 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
   };
 
   const draw = () => {
+    analysis = current();
+    const result = analysis ? analysis.result : null;
+    const plan = analysis ? analysis.plan : [];
+    next = planning ? nextFields(context, editor.entries) : [];
+    const stop = planning ? stopPoint(context, editor.entries) : null;
+    statusSlot.replaceChildren(statusLine(result));
+    // The repair belongs to the saved plan: not while it is being changed.
+    repairSlot.replaceChildren(dirty() ? '' : repairBox(game, base, client, onRepaired) || '');
+    barSlot.replaceChildren(planning ? planBar(editor, actions, saving) : '');
+    const target = !dirty() && order && order.count && onOrder ? orderTarget(plan, order.count) : null;
     const targets = targetStatus(map, me ? me.moves || [] : [], plan, hiddenTargets());
     listSlot.replaceChildren(targetList(targets, toggle));
     const layers = layerSettings(game.id, game.players, myId);
@@ -196,6 +299,8 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
       simpleMap: getSettings().simpleMap,
       numberSize: getSettings().numberSize,
       orderTarget: target,
+      nextFields: next,
+      stopPoint: stop,
     });
   };
 
@@ -203,13 +308,14 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
     'section',
     { className: 'game' },
     title,
-    statusLine(result),
-    repairBox(game, analysis, client, onRepaired),
+    statusSlot,
+    repairSlot,
     listSlot,
     orderLine(order, limits.noPilot ? orderGiven : onOrder, limits.noPilot),
     layerList({ gameId: game.id, players: game.players, myId, onChange: () => draw() }),
+    el('div', { className: 'map-tools' }, barSlot, numberBox ? numberSizeBox(() => draw()) : null),
     area,
   );
   view.addEventListener('click', closeMenu);
-  return { view, draw };
+  return { view, draw, editor, isDirty: dirty };
 }

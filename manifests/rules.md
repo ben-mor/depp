@@ -80,6 +80,7 @@ programmed that way.
 ## Functions
 
 - `nextVectors(vector) -> vector[]`
+- `targets(position, vector) -> move[]` (the fields one move away, walls not tested; used by the [planner](planner.md))
 - `testMove(map, from, to) -> 'clear' | 'blocked' | 'unknown'`
 - `legalMoves(map, position, vector) -> move[]` (only `clear` ones)
 - `crashState(map, position, vector) -> 'crash' | 'no-crash' | 'unknown'`

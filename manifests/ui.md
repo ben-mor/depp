@@ -44,6 +44,9 @@ title, the text and the form `D.E.P.P. Züge [n] Speichern` (`orderForm.js`);
 with `#keine-depp-piloten` everything below, but no order menu and no orange
 ring.
 
+The map is the [planner](planner.md): next fields, the map menu with
+`Hierhin planen`, the button row above the map. Unsaved changes: see there.
+
 
 - Status line: the message from [plan-check](plan-check.md): green checkmark
   when valid, red when invalid, normal text colour for `Der D.E.P.P. sieht nichts im Dunkeln.`
@@ -52,6 +55,10 @@ ring.
   checkpoint list: per player colour, checkbox with the name (all moves / only
   the last move), ▲ ▼ for the layer order. Left = top layer. Saved per game
   ([storage](storage.md)). Above the map, so it stays visible on wide maps.
+- `Zugnummern [n]` (`numberSize.js`, local UI only; the bookmarklet has it next
+  to its switch): the font size of the move numbers, right of the planner's
+  buttons above the map, so it can be changed while planning; redraws at once.
+  Same setting as in the settings screen.
 - Plan repair ([plan-repair](plan-repair.md)): its hints under the status line
   and one button (`Plan reparieren` / `Notiz ergänzen` / `Notiz aufräumen`).
   Writes only on the click; after writing the game is loaded and checked again.
@@ -64,7 +71,7 @@ Only D.E.P.P. settings, never server settings.
 
 - `Anzahl Spiele in der Liste`: number, default 25.
 - `Vereinfachte Kartendarstellung`: checkbox, default off; all walls green. Same setting as the checkbox in the bookmarklet view.
-- `Schriftgröße der Zugnummern`: number 1–40, default 3 (CSS pixels); the move numbers on the map ([render](render.md)). Same setting as `Zugnummern` next to the bookmarklet's switch.
+- `Schriftgröße der Zugnummern`: number 1–40, default 3 (CSS pixels); the move numbers on the map ([render](render.md)). Same setting as `Zugnummern` above the map in the game view and next to the bookmarklet's switch.
 - Button `Cache leeren` (map and player data, see 24 h cache).
 
 No colour settings: the map uses Karopapier's colours ([map](map.md)),

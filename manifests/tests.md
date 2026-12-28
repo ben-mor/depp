@@ -44,6 +44,7 @@ into `planCheck.test.mjs`.
 | `pilotLog.test.mjs` | the pilot log: every code reads back as the text it stands for, day keys and names, pruning to 7 calendar days, the daily space check (✖ from 50 %, days dropped from 75 %), moving the 0.3.3 log |
 | `orderMarks.test.mjs` | the marks in the game lists: which notes give which mark (orders, unclear orders, stop tags; 151452-b) |
 | `push.test.mjs` | turted push (fake WebSocket and timers): `yourTurn`, or `otherMoved` with me as next; the frames of `152503-probe.jsonl` replayed: IDENT with the login, a turn for every "my turn"; reconnect with growing delay, not after `close()`; garbage frames ignored |
+| `planner.test.mjs` | next fields (free, doomed, hidden), the crash search, the restart after a dead end with ZZZ 2 and ZZZ 0, start fields (152533-a), the plan to the wall (152454), undo/redo, saving (`[]`, changed on the server) |
 | `limits.test.mjs` | the creator's tags in the comment (152508's plain comment, case, longer tags, the map creator's JSON); the pilot stops where it's forbidden (stop tag `verboten`, log code 22); `#keine-depp-plaene`: the pilot drives a plan the check rejects, and stops when the server refuses |
 | `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache; settings defaults (game limit, simplified map, move-number size 3 px, kept between 1 and 40) |
 | `gameList.test.mjs` | sorting of the `Dran` column |

@@ -5,8 +5,11 @@ erlaubte Vektoren, Wände und vor allem den Wiedereinstiegspunkt nach einem
 Crash, so wie der Server ihn wirklich berechnet (siehe
 [docs/zzz_bei_crash.html](docs/zzz_bei_crash.html)).
 
-Der D.E.P.P. plant nicht. Nur wenn ein Fehler der App eine Planung kaputt
-gemacht hat, bietet er eine Reparatur an; Planung und Notiz ändert er erst,
+Seit 0.4.0 kann man auf seiner Karte auch planen: Er zeigt die nächsten
+Felder (weiß möglich, rot danach unvermeidlich ein Crash, grau unbekannt), setzt
+nach einem geplanten Crash den Wiedereinstiegspunkt selbst und speichert die
+Planung erst auf *Planung speichern*. Wenn ein Fehler der App eine Planung
+kaputt gemacht hat, bietet er eine Reparatur an; auch die schreibt er erst,
 wenn man auf seinen Knopf klickt.
 
 Er zieht nicht von sich aus. Seit 0.3.0 fährt er die Planung nur, wenn man ihn

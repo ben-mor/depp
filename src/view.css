@@ -123,6 +123,24 @@
   font-style: italic;
 }
 
+/* Above the map: the planner's buttons and, in the local UI, the font size
+   box for the move numbers (manifest: planner, ui). */
+.map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 1.5em;
+}
+
+/* The planner's buttons above the map (manifest: planner). */
+.plan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.5em 0;
+}
+
 /* The autopilot's menu on the map and its order line (manifest: autopilot). */
 .map-area {
   position: relative;

@@ -35,7 +35,8 @@ export function testMove(map, from, to) {
   return result;
 }
 
-function targets(position, vector) {
+// The fields one move away, each with its vector (the vector (0, 0) is never one).
+export function targets(position, vector) {
   return nextVectors(vector).map((next) => ({
     x: position.x + next.x,
     y: position.y + next.y,

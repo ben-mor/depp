@@ -11,6 +11,7 @@ import { createPilot, PILOT_CSS } from './pilotButton.js';
 import { loadMarks, MARKS_CSS } from './orderMarks.js';
 import { orderWithText } from '../pilot.js';
 import * as storage from '../storage.js';
+import { plannerTexts } from '../planner.js';
 
 export function startApp({ root, client }) {
   const main = el('main');
@@ -18,10 +19,10 @@ export function startApp({ root, client }) {
   const nav = el(
     'nav',
     { hidden: true },
-    el('button', { type: 'button', onclick: () => showList() }, 'Spieleliste'),
+    el('button', { type: 'button', onclick: () => mayDrop() && showList() }, 'Spieleliste'),
     refreshButton,
-    el('button', { type: 'button', onclick: () => showSettings() }, 'Einstellungen'),
-    el('button', { type: 'button', onclick: () => askLogout() }, 'Abmelden'),
+    el('button', { type: 'button', onclick: () => mayDrop() && showSettings() }, 'Einstellungen'),
+    el('button', { type: 'button', onclick: () => mayDrop() && askLogout() }, 'Abmelden'),
   );
   const header = el('header', {}, el('h1', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P.'), nav);
   root.append(header, main);
@@ -41,10 +42,14 @@ export function startApp({ root, client }) {
   }
 
   let redraw = null;
+  // The planner's unsaved changes in the game on screen: ask before they are lost.
+  let unsaved = () => false;
+  const mayDrop = () => !unsaved() || window.confirm(plannerTexts.unsaved);
   window.addEventListener('resize', () => redraw && redraw());
 
   const show = (content, { inGame = false } = {}) => {
     redraw = null;
+    unsaved = () => false;
     nav.hidden = !storage.getKey();
     if (storage.getKey() && storage.getUser()) pilot.ensure(document, header);
     else pilot.leave();
@@ -95,11 +100,12 @@ export function startApp({ root, client }) {
       loading(`Lade Spiel ${gameId} …`);
       const game = await loadGame(client, gameId);
       const myId = storage.getUser().id;
-      const onOrder = (count) => orderWithText(client, gameId, count).then((text) => showGame(gameId, text));
-      const { view, draw } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text), onOrder });
+      const onOrder = (count) => mayDrop() && orderWithText(client, gameId, count).then((text) => showGame(gameId, text));
+      const { view, draw, isDirty } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text), onOrder, numberBox: true });
       show(view, { inGame: true });
+      unsaved = isDirty;
       redraw = draw;
-      refreshButton.onclick = () => showGame(gameId);
+      refreshButton.onclick = () => mayDrop() && showGame(gameId);
       draw();
     });
   }

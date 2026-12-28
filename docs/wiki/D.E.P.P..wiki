@@ -34,12 +34,26 @@ Neben ''NA:WIEDAD?'' erscheint auf der Spielseite ein Kästchen '''D.E.P.P.''', 
 * alle Checkpoints und das Ziel: erreicht, geplant oder nicht geplant. Erreichte werden blass gezeichnet, per Häkchen kannst du jeden hervorheben oder blass machen,
 * ''Verlauf:'' pro Spieler ein Häkchen für den ganzen Verlauf (sonst nur der letzte Zug) und ▲ ▼ für die Reihenfolge auf der Karte,
 * die Karte mit einem Rand, der zeigt, in welchen Zeilen und Spalten die Checkpoints liegen,
-* deine Planung als gestrichelte Linie, der erste Fehler in Rot,
+* deine Planung als gestrichelte Linie, der erste Fehler in Rot, die Planung dahinter weiter gestrichelt,
 * Zugnummern an jedem Punkt. Sie sind zuerst winzig, lesbar mit der Browser-Lupe (Strg und +); mit ''Zugnummern'' stellst du sie größer.
 
 Die Meldung steht außerdem immer unter der Statuszeile des Spiels, auch wenn das Kästchen aus ist.
 
 Solange das Kästchen an ist, sind Testmodus, ''Zieh so!'' und die Einstellungen der Kartenanzeige ausgeblendet. Ziehen kannst du also nur mit ausgeschaltetem D.E.P.P.
+
+= Planen mit dem D.E.P.P. =
+
+Auf der Karte des D.E.P.P. kannst du deine Planung weiterbauen. Am Ende der Planung (oder bei deinem Auto, wenn noch nichts geplant ist) zeigt er die nächsten Felder:
+
+* '''weiß:''' möglich,
+* '''rot:''' möglich, aber danach ist ein Crash nicht mehr zu vermeiden,
+* '''grau:''' unbekannt, weil es dunkel ist.
+
+Die Felder sind leicht durchsichtig, damit du siehst, was darunter liegt. Felder hinter einer Wand oder unter einem anderen Auto zeigt er nicht, planen kannst du sie trotzdem. Ein Klick auf ein Feld plant den Zug dorthin. Liegt dort schon ein Punkt deiner gespeicherten Planung, öffnet der Klick das Menü, oben steht dann ''Hierhin planen''.
+
+Eine rote Raute zeigt, wo du stehen bleibst, wenn du ab dem Ende der Planung bremst. Endet ein Zug in einer Sackgasse, setzt der D.E.P.P. gleich den Wiedereinstiegspunkt dahinter, so wie der Server ihn berechnet, und du planst von dort weiter. Ein unmöglicher Zug (durch eine Wand) crasht dagegen nicht: Du planst einfach weiter, als wäre die Wand nicht da, bis die Züge wieder möglich sind.
+
+Über der Karte stehen ''Rückgängig'' (Strg+Z), ''Wiederholen'' (Strg+Y), ''Planung löschen'' und ''Planung speichern''. ''Rückgängig'' nimmt zuerst deine letzten Änderungen zurück und danach Zug für Zug vom Ende der Planung, auch von der gespeicherten. Gespeichert wird nur auf diesen Knopf. Solange etwas nicht gespeichert ist, fragt der D.E.P.P. nach, bevor er es wegwirft, und ans Steuer darf er dann auch nicht.
 
 = Wie bekommt man den D.E.P.P. ans Steuer? =
 
@@ -64,7 +78,7 @@ Steht trotzdem ein Auftrag in der Notiz eines Spiels, in dem der D.E.P.P. nicht 
 
 = Was er nie tut =
 
-* Er plant nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)
+* Er plant nicht von sich aus. Planen tust du; er zeigt dir nur, wohin es geht, und speichert erst, wenn du ''Planung speichern'' klickst. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann, auch erst auf deinen Klick.)
 * Er redet mit niemandem außer mit Karopapier, mit deiner normalen Anmeldung. Kein Passwort, kein Key, kein fremder Server.
 * Er läuft nur, wenn du das Lesezeichen anklickst, und nur in diesem Tab. Nach dem Neuladen der Seite ist er weg, bis du wieder klickst.
 * Er speichert nur seine eigenen Einstellungen in deinem Browser (alles, was mit <code>depp.</code> beginnt). ''Vergiss den D.E.P.P.'' löscht genau das und lädt die Seite neu.
