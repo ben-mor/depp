@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMap, fieldAt, isPassable, checkpointOf } from '../src/map.js';
+import { parseMap, fieldAt, checkpointOf } from '../src/map.js';
 import { loadGame } from './helpers.mjs';
 
 test('field types', () => {
@@ -20,7 +20,6 @@ test('outside the map is a wall', () => {
   const map = parseMap('OO\nOO');
   for (const [x, y] of [[-1, 0], [0, -1], [2, 0], [0, 2]]) {
     assert.equal(fieldAt(map, x, y), 'wall');
-    assert.equal(isPassable(map, x, y), false);
   }
 });
 

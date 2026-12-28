@@ -4,11 +4,11 @@
 import { checkPlan, dropPlayed } from './planCheck.js';
 import { messages } from './messages.js';
 import { isCrashEntry } from './crash.js';
+import { samePlace, sameMove, isRestart, plain, samePlan } from './entries.js';
+import { appendLine, cutTags, exactTag } from './notes.js';
+import { saveFailed } from './api/client.js';
 
-const samePlace = (a, b) => a.x === b.x && a.y === b.y;
-const sameMove = (a, b) => samePlace(a, b) && a.xv === b.xv && a.yv === b.yv;
-const isZero = (entry) => entry.xv === 0 && entry.yv === 0;
-const plain = (entry) => ({ x: entry.x, y: entry.y, xv: entry.xv, yv: entry.yv });
+export { samePlan };
 
 export const TAG_PREFIX = '#app-plan-respawn-point-eaten-';
 // Optionally followed by the fields of the stretch the app eats (`: 11,4 12,4 …`),
@@ -46,26 +46,10 @@ export function parseMovesTags(note) {
 }
 
 // A new tag goes on its own line at the end.
-export function addTag(note, tag) {
-  const text = note || '';
-  if (text === '') return tag;
-  return text.endsWith('\n') ? text + tag : `${text}\n${tag}`;
-}
+export const addTag = appendLine;
 
 // Cuts the tag out; its line goes too if it holds nothing else.
-export function removeTag(note, tag) {
-  const lines = (note || '').split('\n');
-  const kept = [];
-  for (const line of lines) {
-    if (!line.includes(tag)) {
-      kept.push(line);
-      continue;
-    }
-    if (line.trim() === tag) continue;
-    kept.push(line.replace(new RegExp(` ?${tag.replace(/[-#]/g, '\\$&')}(?![\\d-])`), ''));
-  }
-  return kept.join('\n');
-}
+export const removeTag = (note, tag) => cutTags(note, exactTag(tag));
 
 // Every history index at `point`.
 function visitsOf(history, point) {
@@ -121,7 +105,7 @@ function storedRoute(fields, from, entry, start) {
   let vector = start;
   for (const field of fields) {
     const step = { x: field.x, y: field.y, xv: field.x - at.x, yv: field.y - at.y };
-    if (!fitsAfter(vector, step) || isZero(step)) return null;
+    if (!fitsAfter(vector, step) || isRestart(step)) return null;
     route.push(step);
     at = step;
     vector = step;
@@ -136,7 +120,7 @@ function fieldsFor(history, plan, spot) {
   const end = spot.index + spot.length;
   if (end >= plan.length - 1) return null; // the app drops it all, nothing to repair
   const from = plan[spot.index];
-  const start = isZero(from) ? { xv: 0, yv: 0 } : from;
+  const start = isRestart(from) ? { xv: 0, yv: 0 } : from;
   const stretch = plan.slice(spot.index + 1, end + 1).map(plain);
   const found = uniqueRoute(history, from, plan[end], plan[end + 1], start);
   if (Array.isArray(found) && found.length === stretch.length && found.every((step, i) => sameMove(step, stretch[i]))) return null;
@@ -148,7 +132,7 @@ function fieldsFor(history, plan, spot) {
 // second of three). The plan re-drove it from the restart: no crash on the
 // way, and the first move starts from standstill (151045-b is a plain crash error).
 function eatenRoute(history, point, entry, next) {
-  if (!isZero(entry) || samePlace(entry, point)) return null;
+  if (!isRestart(entry) || samePlace(entry, point)) return null;
   return uniqueRoute(history, point, entry, next, { xv: 0, yv: 0 });
 }
 
@@ -156,7 +140,7 @@ function eatenRoute(history, point, entry, next) {
 // ordinary move `anchor`, whose field is in the history. The route the app
 // swallowed, or null. Its first move must be reachable from `anchor`'s vector.
 function eatenMoves(history, anchor, entry, next) {
-  if (!anchor || isZero(anchor) || !isZero(entry) || samePlace(entry, anchor)) return null;
+  if (!anchor || isRestart(anchor) || !isRestart(entry) || samePlace(entry, anchor)) return null;
   return uniqueRoute(history, anchor, entry, next, anchor);
 }
 
@@ -171,7 +155,7 @@ export function riskSpots(history, plan) {
     if (!driven(history, plan[j], plan[j + 1])) continue;
     let m = 1;
     while (driven(history, plan[j + m], plan[j + m + 1])) m++;
-    spots.push({ index: j, length: m, anchor: plain(plan[j]), eaten: isZero(plan[j]) ? m : m - 1 });
+    spots.push({ index: j, length: m, anchor: plain(plan[j]), eaten: isRestart(plan[j]) ? m : m - 1 });
     j += m;
   }
   return spots;
@@ -204,21 +188,24 @@ export function moveNumbers(plan, gameStarted = true) {
   let move = 0;
   return plan.map((entry, index) => {
     if (index === 0) return gameStarted ? null : ++move;
-    return entry.xv === 0 && entry.yv === 0 ? null : ++move;
+    return isRestart(entry) ? null : ++move;
   });
 }
 
 // Rewrites a check result (entry indices of the checked plan) in the app's
 // move numbers. Keeps the entry index as `index` for the map.
+// The app's number of the last move at or before entry `index` (0 if none).
+function moveBefore(numbers, index) {
+  for (let i = index; i >= 0; i--) if (numbers[i] != null) return numbers[i];
+  return 0;
+}
+
 function renumber(result, numbers) {
   const at = (index) => {
     for (let i = index; i < numbers.length; i++) if (numbers[i] != null) return numbers[i];
     return null;
   };
-  const before = (index) => {
-    for (let i = index; i >= 0; i--) if (numbers[i] != null) return numbers[i];
-    return 0;
-  };
+  const before = (index) => moveBefore(numbers, index);
   const crashes = result.crashes?.map((crash) => ({ ...crash, move: before(crash.step - 2) }));
   if (result.step == null) return { ...result, crashes };
   const step = result.kind === 'crash' ? before(result.step - 2) : at(result.step - 1) ?? before(result.step - 1);
@@ -258,7 +245,7 @@ export function analyzePlan({ map, zzz, history, plan: saved = [], note = '' }) 
       const index = result.step - 1;
       if (index < 2 || index === plan.length - 1) break; // only with moves after it
       const kept = movesTags.find((tag) => samePlace(tag.anchor, plan[index - 1]) && tag.fields);
-      const route = (kept && !isZero(plan[index - 1]) && isZero(plan[index]) && storedRoute(kept.fields, plan[index - 1], plan[index], plan[index - 1]))
+      const route = (kept && !isRestart(plan[index - 1]) && isRestart(plan[index]) && storedRoute(kept.fields, plan[index - 1], plan[index], plan[index - 1]))
         || eatenMoves(history, plan[index - 1], plan[index], plan[index + 1]);
       if (route === 'unclear') unclear.push({ index: index - 1, anchor: plain(plan[index - 1]), to: plain(plan[index]) });
       if (!Array.isArray(route)) break;
@@ -272,7 +259,7 @@ export function analyzePlan({ map, zzz, history, plan: saved = [], note = '' }) 
     const crash = result.crashes[result.crashes.length - 1];
     const index = result.step - 1;
     const kept = crashTags.find((tag) => tag.number === crash.number && samePlace(tag.point, crash.point) && tag.fields);
-    const route = (kept && isZero(plan[index]) && !samePlace(plan[index], crash.point)
+    const route = (kept && isRestart(plan[index]) && !samePlace(plan[index], crash.point)
       && storedRoute(kept.fields, crash.point, plan[index], { xv: 0, yv: 0 }))
       || eatenRoute(history, crash.point, plan[index], plan[index + 1]);
     if (route === 'unclear') unclearCrash.push({ crash, to: plain(plan[index]) });
@@ -299,10 +286,7 @@ export function analyzePlan({ map, zzz, history, plan: saved = [], note = '' }) 
   const crashSteps = new Set(raw.map((crash) => crash.step - 1));
   const repairedSpots = new Set(movesRepaired.map((spot) => spot.index));
   const movesRisky = spots.filter((spot) => !crashSteps.has(spot.index) && !repairedSpots.has(spot.index));
-  const moveAt = (index) => {
-    for (let i = index; i >= 0; i--) if (numbers[i] != null) return numbers[i];
-    return 0;
-  };
+  const moveAt = (index) => moveBefore(numbers, index);
   for (const crash of repaired) hints.push({ kind: 'eaten', crash });
   for (const crash of risky) hints.push({ kind: 'risk', crash });
   for (const hint of hints) if (hint.crash) hint.text = (hint.kind === 'eatenLast' ? texts.eatenLast : texts[hint.kind])(hint.crash);
@@ -363,10 +347,6 @@ export function analyzePlan({ map, zzz, history, plan: saved = [], note = '' }) 
   };
 }
 
-const toNumbers = (entry) => ({ x: Number(entry.x), y: Number(entry.y), xv: Number(entry.xv), yv: Number(entry.yv) });
-export const samePlan = (a = [], b = []) =>
-  a.length === b.length && a.every((entry, i) => sameMove(toNumbers(entry), toNumbers(b[i])));
-
 // The click: loads the game again, writes only if plan and note are still the
 // ones checked. Plan first, then note. Returns { status: 'done' | 'changed' | 'failed', wrote, error? }.
 export async function applyRepair({ client, gameId, checked, write }) {
@@ -405,5 +385,5 @@ export const repairTexts = {
       : 'Der D.E.P.P. hat die Notiz angepasst.',
   changed: () => 'Plan oder Notiz haben sich inzwischen geändert. Der D.E.P.P. hat nichts geschrieben und neu geprüft.',
   failed: (error, wrote, request) =>
-    `Speichern fehlgeschlagen (${request ? `${request}, ` : ''}Status ${error?.status ?? 0}).${wrote.includes('plan') ? ' Der Plan ist gespeichert, die Notiz nicht.' : ''}`,
+    `${saveFailed(request, error)}${wrote.includes('plan') ? ' Der Plan ist gespeichert, die Notiz nicht.' : ''}`,
 };

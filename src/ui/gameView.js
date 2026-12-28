@@ -1,8 +1,7 @@
 // One game: status line and the drawn map (manifest: ui, game view).
 
 import { el } from './dom.js';
-import { parseMap } from '../map.js';
-import { analyzeGame, findPlayer } from '../game.js';
+import { analyzeGame, findPlayer, gameMap, resultKind } from '../game.js';
 import { applyRepair, repairTexts } from '../planRepair.js';
 import { drawGame, targetColors, dullColors, fieldAtPoint } from '../render.js';
 import { parseOrder, menuEntries, menuTexts, orderTarget } from '../autopilot.js';
@@ -13,7 +12,7 @@ import { layerSettings, layerList } from './gameSettings.js';
 function statusLine(result) {
   if (!result) return el('p', { className: 'status' }, 'Du spielst in diesem Spiel nicht mit.');
   const mark = result.valid ? el('span', { className: 'check' }, '✓ ') : null;
-  const kind = result.valid ? 'valid' : result.valid === false ? 'error' : 'neutral';
+  const kind = resultKind(result);
   return el('p', { className: `status status-${kind}` }, mark, result.message);
 }
 
@@ -117,7 +116,7 @@ function orderMenu(entries, left, top, onOrder, close) {
 // onOrder(count): the autopilot's menu on the map gives an order of `count`
 // moves (0 = take it back); without it there is no menu.
 export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder = null }) {
-  const map = parseMap(game.map.code);
+  const map = gameMap(game);
   const me = findPlayer(game, myId);
   const analysis = analyzeGame(game, myId);
   const result = analysis ? analysis.result : null;

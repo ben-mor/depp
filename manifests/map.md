@@ -67,7 +67,6 @@ All map colours are fixed; there are no colour settings.
 
 - `parseMap(code) -> { width, height, cells }`
 - `fieldAt(map, x, y) -> 'floor' | 'start' | 'finish' | 'checkpoint' | 'wall'`
-- `isPassable(map, x, y) -> boolean`
 - `checkpointOf(map, x, y) -> '1'..'9' | null`
 
 ## Notes

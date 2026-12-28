@@ -7,6 +7,7 @@ import { runRound, runTexts } from '../pilot.js';
 import { getPilotLogView, setPilotLogView } from '../storage.js';
 import { getPilotLog, addPilotLog } from '../pilotLog.js';
 import { listenForTurns } from '../push.js';
+import { ORDER_COLOR, STOP_COLOR } from '../colors.js';
 
 const ROUND_MS = 2 * 60 * 1000;
 // After Karopapier's push says "your turn": a round this much later, so a
@@ -29,12 +30,12 @@ export const logTexts = {
 export const PILOT_CSS = `
 .depp-pilot { float: right; text-align: right; max-width: 26rem; margin: 0 0 0.5rem 1rem; font-size: 0.9rem; }
 .depp-pilot button { font: inherit; padding: 0.3rem 0.7rem; cursor: pointer; }
-.depp-pilot button[aria-pressed="true"] { background: #ff6601; color: #fff; border-style: inset; }
+.depp-pilot button[aria-pressed="true"] { background: ${ORDER_COLOR}; color: #fff; border-style: inset; }
 .depp-pilot .depp-pilot-status { margin: 0.3rem 0 0; }
 .depp-pilot { position: relative; }
 .depp-pilot .depp-pilot-buttons { display: flex; gap: 0.3rem; justify-content: flex-end; }
 .depp-pilot ul { list-style: none; margin: 0.2rem 0 0; padding: 0; opacity: 0.8; }
-.depp-pilot .depp-log-error { color: #c00; font-weight: bold; }
+.depp-pilot .depp-log-error { color: ${STOP_COLOR}; font-weight: bold; }
 .depp-pilot .depp-log-all { position: absolute; right: 0; top: 100%; z-index: 1000; width: min(36rem, 90vw); max-height: 60vh;
   overflow: auto; margin: 0.2rem 0 0; padding: 0.4rem 0.6rem; text-align: left; opacity: 1;
   background: Canvas; color: CanvasText; border: 1px solid GrayText; box-shadow: 1px 2px rgba(0,0,0,.4); }

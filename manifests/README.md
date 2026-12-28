@@ -57,6 +57,12 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | [bookmarklet](bookmarklet.md) | `src/bookmarklet.js`, `src/pageData.js` | The D.E.P.P. for everyone, loaded from GitHub Pages into karopapier.de |
 | [tests](tests.md) | `test/` | Unit tests on saved data and a mock; live checks only by hand |
 
+Shared helpers without a manifest of their own: `src/entries.js` (comparing
+and converting move and plan entries: same place, same move, restart, plan
+key) and `src/notes.js` (a tag on a new line at the end of the note, cutting
+tags out with the line they leave empty), used by plan check, plan repair and
+the autopilot.
+
 Before a release: [docs/release-checklist.md](../docs/release-checklist.md).
 
 ## Ground rules

@@ -5,6 +5,10 @@
 import { analyzeGame, findPlayer } from './game.js';
 import { playedAlong } from './planCheck.js';
 import { resetPoint, isCrashEntry } from './crash.js';
+import { appendLine, cutTags } from './notes.js';
+import { samePlace, sameMove as same, isRestart, toNumbers, planKey } from './entries.js';
+
+export { planKey };
 
 const ORDER_PATTERN = /#depp-fuer-(\d+)-zuege(?![\w-])/g;
 export const orderTag = (count) => `#depp-fuer-${count}-zuege`;
@@ -22,24 +26,25 @@ export function parseStop(note) {
 }
 
 // Removes every stop tag (and a line left empty by it).
-function clearStops(note) {
-  return (note || '')
-    .split('\n')
-    .flatMap((line) => {
-      if (!line.match(STOP_PATTERN)) return [line];
-      const changed = line.replace(STOP_PATTERN, '').replace(/ {2,}/g, ' ').trimEnd();
-      return changed.trim() === '' ? [] : [changed];
-    })
-    .join('\n');
-}
+const clearStops = (note) => cutTags(note, STOP_PATTERN);
+
+// "1 Zug", "3 Züge".
+export const movesText = (count) => `${count} ${count === 1 ? 'Zug' : 'Züge'}`;
+
+// Why the pilot skips a game (also the log's codes 30–32, pilotLog.js).
+export const skipTexts = {
+  manyOrders: 'Mehr als ein #depp-fuer-…-Tag in der Notiz.',
+  zeroMoves: (tag) => `${tag}: mindestens 1 Zug.`,
+  notPlaying: 'Du spielst hier nicht mit.',
+};
 
 // null (no order), { count, tag } or { error } (not corrected, game skipped).
 export function parseOrder(note) {
   const found = [...(note || '').matchAll(ORDER_PATTERN)];
   if (found.length === 0) return null;
-  if (found.length > 1) return { error: 'Mehr als ein #depp-fuer-…-Tag in der Notiz.' };
+  if (found.length > 1) return { error: skipTexts.manyOrders };
   const count = Number(found[0][1]);
-  if (count < 1) return { error: `${found[0][0]}: mindestens 1 Zug.` };
+  if (count < 1) return { error: skipTexts.zeroMoves(found[0][0]) };
   return { count, tag: found[0][0] };
 }
 
@@ -50,26 +55,13 @@ export function setOrder(note, count) {
   const tag = orderTag(count);
   const order = parseOrder(text);
   if (order && order.tag) return text.replace(order.tag, tag);
-  if (text === '') return tag;
-  return text.endsWith('\n') ? text + tag : `${text}\n${tag}`;
+  return appendLine(text, tag);
 }
 
 // Removes every order tag and every old stop tag; with `replacement` the order
 // tag is replaced by that text. A line that held only a tag goes too (unless
 // replaced).
-export function removeOrder(note, replacement = '') {
-  const lines = clearStops(note).split('\n');
-  const kept = [];
-  for (const line of lines) {
-    if (!line.match(ORDER_PATTERN)) {
-      kept.push(line);
-      continue;
-    }
-    const changed = line.replace(ORDER_PATTERN, replacement).replace(/ {2,}/g, ' ').trimEnd();
-    if (changed.trim() !== '') kept.push(changed);
-  }
-  return kept.join('\n');
-}
+export const removeOrder = (note, replacement = '') => cutTags(clearStops(note), ORDER_PATTERN, replacement);
 
 // --- the menu on the map ---
 
@@ -78,7 +70,7 @@ export const menuTexts = {
   upTo: (move) => `Lass den D.E.P.P. bis Zug ${move} ans Steuer!`,
   overwhelmed: 'Der D.E.P.P. ist überfordert und versteht nicht, bis zu welchem Zug du ihn ans Steuer lassen wollen würdest.',
   takeBack: 'Nimm dem D.E.P.P. das Steuer weg.',
-  left: (count) => `Der D.E.P.P. darf noch ${count} ${count === 1 ? 'Zug' : 'Züge'} fahren.`,
+  left: (count) => `Der D.E.P.P. darf noch ${movesText(count)} fahren.`,
 };
 
 // plan: the analysed plan (entries with `number`, the app's move number or null).
@@ -205,10 +197,6 @@ export function stopKind(reason) {
 const normalEnds = new Set([stopTexts.done, stopTexts.planEnd]);
 export const stopNote = (reason) => (normalEnds.has(reason) ? '' : stopTexts.note(reason));
 
-const same = (a, b) => a.x === b.x && a.y === b.y && a.xv === b.xv && a.yv === b.yv;
-const isRestart = (entry) => entry.xv === 0 && entry.yv === 0;
-const num = (e) => ({ x: Number(e.x), y: Number(e.y), xv: Number(e.xv), yv: Number(e.yv) });
-export const planKey = (saved) => JSON.stringify((saved || []).map(num).map((e) => [e.x, e.y, e.xv, e.yv]));
 
 // Where in the saved plan the car can stand: every history entry on the plan's
 // first field after which all later moves follow the plan. Returns the saved
@@ -216,11 +204,11 @@ export const planKey = (saved) => JSON.stringify((saved || []).map(num).map((e) 
 // driven (e.g. a crash back onto the plan's first field) and only the pilot's
 // own memory can tell which one it is.
 export function planPositions(history, saved) {
-  const plan = (saved || []).map(num);
+  const plan = (saved || []).map(toNumbers);
   const found = new Set();
   if (plan.length === 0) return [];
   for (let i = 0; i < history.length; i++) {
-    if (history[i].x !== plan[0].x || history[i].y !== plan[0].y) continue;
+    if (!samePlace(history[i], plan[0])) continue;
     const { played, end } = playedAlong(history, i, plan);
     // Crash entries after the last move played (ZZZ 0) don't move the car on.
     if (history.slice(end + 1).every(isCrashEntry)) found.add(played);
@@ -249,7 +237,7 @@ function decideAll(game, myId, login, pilot) {
   if (!order) return { action: 'skip', reason: 'Kein Auftrag.' };
   if (order.error) return { action: 'skip', reason: order.error };
   const me = findPlayer(game, myId);
-  if (!me) return { action: 'skip', reason: 'Du spielst hier nicht mit.' };
+  if (!me) return { action: 'skip', reason: skipTexts.notPlaying };
 
   const foreign = foreignBordfunk(game, myId, pilot && pilot.since);
   if (foreign) return { action: 'stop', reason: stopTexts.bordfunk(foreign.name) };
@@ -302,7 +290,7 @@ function decideOn(game, myId, login, pilot, order, me, history) {
   // A crash is due and the plan starts at its restart (saved that way by the app).
   if (!possibles && isRestart(plan[0]) && !same(plan[0], current)) {
     const point = resetPoint(history, game.zzz);
-    if (plan[0].x === point.x && plan[0].y === point.y) return { action: 'crash', entry: plan[0], offset: dropped };
+    if (samePlace(plan[0], point)) return { action: 'crash', entry: plan[0], offset: dropped };
   }
   // The app saves the plan's first entry (where the car stands) with vector
   // (0, 0) (152502-b, 151806-b); its real vector comes from the history, as in
@@ -310,7 +298,7 @@ function decideOn(game, myId, login, pilot, order, me, history) {
   // After an implicit restart (below) the car stands on the plan's field with
   // the crash entry's (0, 0).
   const here =
-    plan[0].x === current.x && plan[0].y === current.y && (isRestart(plan[0]) || same(plan[0], current) || isCrashEntry(current));
+    samePlace(plan[0], current) && (isRestart(plan[0]) || same(plan[0], current) || isCrashEntry(current));
   if (!here) return { action: 'stop', reason: stopTexts.position };
   if (plan.length < 2) return { action: 'stop', reason: stopTexts.planEnd };
 
@@ -325,7 +313,7 @@ function decideOn(game, myId, login, pilot, order, me, history) {
     // with the first move away from it, as in the plan check (checkRestart).
     // The crash is not a plan entry: the car stays at plan[0].
     const point = resetPoint(history, game.zzz);
-    if (point.x === current.x && point.y === current.y && !isCrashEntry(current)) {
+    if (samePlace(point, current) && !isCrashEntry(current)) {
       return { action: 'crash', entry: { x: current.x, y: current.y, xv: 0, yv: 0 }, offset: dropped };
     }
     return { action: 'stop', reason: stopTexts.crashNotPlanned, note: stopTexts.note(stopTexts.lousy) };
@@ -342,7 +330,7 @@ function refused(game, myId, entry) {
     if (p.id === myId || p.status !== 'ok') return false;
     const moves = p.moves || [];
     const last = moves[moves.length - 1];
-    return last && last.x === entry.x && last.y === entry.y;
+    return last && samePlace(last, entry);
   });
   const text = carThere ? stopTexts.blocked : stopTexts.lousy;
   return { action: 'stop', reason: text, note: stopTexts.note(text) };
@@ -360,12 +348,12 @@ export function message(history, last, login) {
 export function arrived(game, myId, entry, before) {
   const moves = (findPlayer(game, myId) || {}).moves || [];
   const last = moves[moves.length - 1];
-  return moves.length === before + 1 && last && last.x === entry.x && last.y === entry.y && (before === 0 || same(last, entry));
+  return moves.length === before + 1 && last && samePlace(last, entry) && (before === 0 || same(last, entry));
 }
 
 // After a crash: is the car on the planned restart?
 export function crashedAsPlanned(game, myId, entry) {
   const moves = (findPlayer(game, myId) || {}).moves || [];
   const last = moves[moves.length - 1];
-  return Boolean(last && isCrashEntry(last) && last.x === entry.x && last.y === entry.y);
+  return Boolean(last && isCrashEntry(last) && samePlace(last, entry));
 }

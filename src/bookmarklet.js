@@ -5,14 +5,14 @@
 
 import { createClient } from './api/client.js';
 import { sameOriginTransport } from './api/transports.js';
-import { checkGame } from './game.js';
+import { checkGame, resultKind } from './game.js';
 import { loadGame } from './data.js';
 import * as storage from './storage.js';
 import { el } from './ui/dom.js';
 import { gameView } from './ui/gameView.js';
-import { CHECK_COLOR } from './colors.js';
+import { CHECK_COLOR, ERROR_COLOR } from './colors.js';
 import { gameIdFromPath, isListPage, pageColors, withColors, creditLine } from './pageData.js';
-import { giveOrder } from './pilot.js';
+import { orderWithText } from './pilot.js';
 import { createPilot, PILOT_CSS } from './ui/pilotButton.js';
 import { createOrderMarks, MARKS_CSS } from './ui/orderMarks.js';
 import viewCss from './view.css';
@@ -20,7 +20,7 @@ import viewCss from './view.css';
 // Set by the build (package.json); 'dev' when run unbundled.
 const VERSION = typeof DEPP_VERSION === 'string' ? DEPP_VERSION : 'dev';
 const STATUS_CLASS = 'depp-status';
-const STATUS_COLORS = { valid: CHECK_COLOR, error: '#ff0000' };
+const STATUS_COLORS = { valid: CHECK_COLOR, error: ERROR_COLOR };
 const PAGE_CSS = `
 .depp-hidden { display: none !important; }
 .depp-disabled { opacity: 0.4 !important; pointer-events: none !important; }
@@ -43,11 +43,6 @@ const DISABLE_SPANS = ['.drawlimit'];
 
 const client = createClient({ transport: sameOriginTransport });
 const NOT_HERE = 'Öffne ein Spiel oder die Spieleliste, dann hilft dir der D.E.P.P.';
-const orderNotice = {
-  given: (count) => `Der D.E.P.P. darf ${count === 1 ? 'einen Zug' : `${count} Züge`} fahren. Starte ihn in der Spieleliste mit „Lass den D.E.P.P. ans Steuer“.`,
-  taken: 'Der D.E.P.P. hat das Steuer abgegeben.',
-  failed: (gameId, error) => `Speichern fehlgeschlagen (PUT /api/notes/${gameId}, Status ${error?.status ?? 0}).`,
-};
 
 function start() {
   let current = null; // { gameId, state: 'loading' | 'ready' | 'error', game, user, result, error }
@@ -91,7 +86,7 @@ function start() {
       if (div) div.remove();
       return;
     }
-    const kind = result.valid ? 'valid' : result.valid === false ? 'error' : 'dark';
+    const kind = resultKind(result);
     if (div && div.textContent === result.message && div.classList.contains(`depp-${kind}`)) return;
     if (!div) {
       div = document.createElement('div');
@@ -218,14 +213,7 @@ function start() {
 
   // The autopilot's menu on the map (manifest: autopilot).
   async function order(gameId, count) {
-    let text;
-    try {
-      await giveOrder(client, gameId, count);
-      text = count > 0 ? orderNotice.given(count) : orderNotice.taken;
-    } catch (error) {
-      text = orderNotice.failed(gameId, error);
-    }
-    load(gameId, text);
+    load(gameId, await orderWithText(client, gameId, count));
   }
 
   function forget() {

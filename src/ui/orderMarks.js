@@ -4,16 +4,17 @@
 // for an error (`#depp-gestoppt-…`) (manifest: autopilot, "Marks in the game list").
 
 import { el } from './dom.js';
-import { parseOrder, parseStop, stopLabels } from '../autopilot.js';
+import { parseOrder, parseStop, stopLabels, movesText } from '../autopilot.js';
 import { notesById } from '../pilot.js';
+import { ORDER_COLOR, STOP_COLOR } from '../colors.js';
 
 export const MARKS_CSS = `
-.depp-order-mark { margin-left: 0.4em; padding: 0 0.3em; border-radius: 0.2em; background: #ff6601; color: #fff; font-size: 0.8em; white-space: nowrap; }
-.depp-order-mark.depp-order-error { background: #c00; }
+.depp-order-mark { margin-left: 0.4em; padding: 0 0.3em; border-radius: 0.2em; background: ${ORDER_COLOR}; color: #fff; font-size: 0.8em; white-space: nowrap; }
+.depp-order-mark.depp-order-error { background: ${STOP_COLOR}; }
 `;
 
 export const markTexts = {
-  order: (count) => `D.E.P.P. fährt noch ${count} ${count === 1 ? 'Zug' : 'Züge'}`,
+  order: (count) => `D.E.P.P. fährt noch ${movesText(count)}`,
 };
 
 // { gameId: text } → Map gameId → { text, error, title? } for the games with
@@ -31,6 +32,17 @@ export function orderMarks(notes) {
     }
   }
   return marks;
+}
+
+// The marks of all my games, fresh from the server; null if the notes can't
+// be loaded (then the list stays as it is).
+export async function loadMarks(client) {
+  try {
+    const notes = notesById(await client.listNotes());
+    return notes ? orderMarks(notes) : null;
+  } catch {
+    return null;
+  }
 }
 
 // The mark as a node (the game lists of the page and of the local UI).
@@ -79,14 +91,8 @@ export function createOrderMarks(client) {
 
   async function load(doc) {
     loading = true;
-    try {
-      const notes = notesById(await client.listNotes());
-      if (notes) marks = orderMarks(notes);
-    } catch {
-      // no marks this time; the page stays as it is
-    } finally {
-      loading = false;
-    }
+    marks = (await loadMarks(client)) || marks;
+    loading = false;
     if (marks) applyMarks(doc, marks);
   }
 

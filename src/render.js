@@ -1,8 +1,9 @@
 // Draws one game on a canvas (manifest: render). Drawing only, no logic.
 
 import { fieldAt, charAt } from './map.js';
-import { fieldColor, edgeColor, DARK_COLOR, EDGE_COLOR } from './colors.js';
+import { fieldColor, edgeColor, DARK_COLOR, EDGE_COLOR, ERROR_COLOR, ORDER_COLOR } from './colors.js';
 import { isCrashEntry } from './crash.js';
+import { isRestart } from './entries.js';
 import { targetAt, FINISH } from './targets.js';
 
 const CHECKPOINT_COLORS = {
@@ -11,8 +12,6 @@ const CHECKPOINT_COLORS = {
 };
 const START_COLORS = ['#646464', '#c8c8c8'];
 const FINISH_COLORS = ['#000000', '#ffffff'];
-const ERROR_COLOR = '#ff0000';
-const ORDER_COLOR = '#ff6601'; // the autopilot's last move (Ben)
 
 const DULL_SHARE = 0.1;
 
@@ -117,7 +116,7 @@ function segments(map, entries) {
   const result = [];
   for (let i = 1; i < entries.length; i++) {
     const [from, to] = [entries[i - 1], entries[i]];
-    const jumps = isCrashEntry(to) || (to.xv === 0 && to.yv === 0);
+    const jumps = isCrashEntry(to) || isRestart(to);
     if (!jumps && onMap(map, from) && onMap(map, to)) result.push([from, to]);
   }
   return result;

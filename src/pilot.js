@@ -2,7 +2,7 @@
 // (manifest: autopilot). Talks to the server through the client; the
 // decisions are in autopilot.js, the button in ui/pilotButton.js.
 
-import { ApiError } from './api/client.js';
+import { ApiError, saveFailed } from './api/client.js';
 import { loadGame } from './data.js';
 import { findPlayer } from './game.js';
 import * as storage from './storage.js';
@@ -25,10 +25,34 @@ export async function giveOrder(client, gameId, count) {
   }
 }
 
+// What the game view shows after the menu on the map.
+export const orderTexts = {
+  given: (count) => `Der D.E.P.P. darf ${count === 1 ? 'einen Zug' : `${count} Züge`} fahren. Starte ihn in der Spieleliste mit „Lass den D.E.P.P. ans Steuer“.`,
+  taken: 'Der D.E.P.P. hat das Steuer abgegeben.',
+  failed: (gameId, error) => saveFailed(`PUT /api/notes/${gameId}`, error),
+};
+
+// giveOrder, and the text to show for it.
+export async function orderWithText(client, gameId, count) {
+  try {
+    await giveOrder(client, gameId, count);
+    return count > 0 ? orderTexts.given(count) : orderTexts.taken;
+  } catch (error) {
+    return orderTexts.failed(gameId, error);
+  }
+}
+
 async function stopOrder(client, gameId, replacement = '') {
   const fresh = await client.getGame(gameId, false);
   await client.saveNote(gameId, removeOrder(fresh.notes || '', replacement));
   storage.clearPilot(gameId);
+}
+
+// Stops the order for `why` (its note: the stop tag, or '' for a normal end)
+// and returns the step with the log line.
+async function stopFor(client, gameId, why, note = stopNote(why)) {
+  await stopOrder(client, gameId, note);
+  return { line: logLine.stop(why) };
 }
 
 // { gameId: text } from GET /api/notes, whatever shape it has; null if unknown.
@@ -76,10 +100,7 @@ async function driveOnce(client, me, gameId, budget) {
   const pilot = storage.getPilot(gameId);
   const d = decide(game, me.id, me.login, pilot);
   if (d.action === 'skip') return parseOrder(game.notes) ? { line: logLine.skip(d.reason) } : {};
-  if (d.action === 'stop') {
-    await stopOrder(client, gameId, d.note);
-    return { line: logLine.stop(d.reason) };
-  }
+  if (d.action === 'stop') return stopFor(client, gameId, d.reason, d.note);
   if (budget != null && budget <= 0) return {};
   if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy) {
     d.last = true;
@@ -88,11 +109,7 @@ async function driveOnce(client, me, gameId, budget) {
   if (d.action === 'crash') {
     await client.crash(gameId);
     const after = await loadGame(client, gameId);
-    if (!crashedAsPlanned(after, me.id, d.entry)) {
-      const why = stopTexts.crashElsewhere;
-      await stopOrder(client, gameId, stopNote(why));
-      return { line: logLine.stop(why) };
-    }
+    if (!crashedAsPlanned(after, me.id, d.entry)) return stopFor(client, gameId, stopTexts.crashElsewhere);
     remember(gameId, pilot, game, after, me.id, d.at, false);
     return { line: logLine.crashed(d.entry), again: myTurn(after, me.id), left: budget };
   }
@@ -103,17 +120,11 @@ async function driveOnce(client, me, gameId, budget) {
     else await client.move(gameId, d.entry, d.message);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status === 0) throw error;
-    const why = stopTexts.refused(error.status);
-    await stopOrder(client, gameId, stopNote(why));
-    return { line: logLine.stop(why) };
+    return stopFor(client, gameId, stopTexts.refused(error.status));
   }
   const after = await loadGame(client, gameId);
   remember(gameId, pilot, game, after, me.id, d.at, true);
-  if (!arrived(after, me.id, d.entry, before)) {
-    const why = stopTexts.notArrived;
-    await stopOrder(client, gameId, stopNote(why));
-    return { line: logLine.stop(why) };
-  }
+  if (!arrived(after, me.id, d.entry, before)) return stopFor(client, gameId, stopTexts.notArrived);
   const order = parseOrder(after.notes);
   const count = Math.min(order && order.count ? order.count : 0, budget ?? Infinity);
   const left = count - 1;

@@ -28,6 +28,12 @@ export const EDGE_COLOR = '#646464';
 
 // Checkmark and "geplant" (manifest: ui, colours).
 export const CHECK_COLOR = '#00a000';
+// Errors in the status line and on the map (as --error in view.css).
+export const ERROR_COLOR = '#ff0000';
+// The autopilot: its orders, its pressed button, the ring at its last move (Ben).
+export const ORDER_COLOR = '#ff6601';
+// The pilot's stops for an error: red marks in the lists, ✖ in the log.
+export const STOP_COLOR = '#c00';
 
 export const fieldColor = (char) => FIELD_COLORS[char] || UNKNOWN_COLOR;
 export const edgeColor = (char) => EDGE_COLORS[char] || EDGE_COLOR;

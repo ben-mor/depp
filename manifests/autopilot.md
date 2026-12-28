@@ -92,6 +92,16 @@ appends one on a new line) and saves it. It also notes the game's move count
 in `depp.pilot.{gameId}` (Bordfunk check, below). If the plan has a check error
 before move X, the entry still works; the run stops at the error.
 
+After the click, the game view (bookmarklet and local UI alike,
+`orderWithText` in `src/pilot.js`) loads the game again and shows above the
+status line:
+
+| Outcome | Text |
+|---|---|
+| order given | `Der D.E.P.P. darf einen Zug fahren.` / `… N Züge fahren.`, then `Starte ihn in der Spieleliste mit „Lass den D.E.P.P. ans Steuer“.` |
+| order taken back | `Der D.E.P.P. hat das Steuer abgegeben.` |
+| saving failed | `Speichern fehlgeschlagen (PUT /api/notes/{id}, Status N).` |
+
 ### Shown on the game page
 
 - An **orange ring** (`#ff6601`, Ben) around the field of the last move the

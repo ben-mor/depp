@@ -36,12 +36,14 @@ function write(name, value) {
   else memory.set(name, raw);
 }
 
+// The names of all D.E.P.P. keys, without the prefix.
+function names(store = backend()) {
+  return store ? Object.keys(store).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length)) : [...memory.keys()];
+}
+
 function removeWhere(test) {
   const store = backend();
-  const names = store
-    ? Object.keys(store).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length))
-    : [...memory.keys()];
-  for (const name of names.filter(test)) {
+  for (const name of names(store).filter(test)) {
     if (store) store.removeItem(PREFIX + name);
     else memory.delete(name);
   }
@@ -85,13 +87,7 @@ export const clearPilot = (gameId) => removeWhere((name) => name === `pilot.${ga
 export const readItem = (name) => read(name);
 export const writeItem = (name, value) => write(name, value);
 export const removeItem = (name) => removeWhere((n) => n === name);
-export function itemNames(prefix) {
-  const store = backend();
-  const names = store
-    ? Object.keys(store).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length))
-    : [...memory.keys()];
-  return names.filter((name) => name.startsWith(prefix));
-}
+export const itemNames = (prefix) => names().filter((name) => name.startsWith(prefix));
 
 // Characters used in localStorage (keys and values): by the D.E.P.P. (`depp.*`)
 // and by the whole site, which on karopapier.de shares the space with the page.

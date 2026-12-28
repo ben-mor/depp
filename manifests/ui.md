@@ -101,4 +101,7 @@ error mark are set; for the [autopilot](autopilot.md): the orange of its
 pressed button and order marks (`#ff6601`), the red of error marks and the
 log's ✖ (`#c00`), and the floating log panel (system colours `Canvas`,
 `CanvasText`, `GrayText`). Everything else (text, background, buttons, table) is left
-to the browser with `color-scheme: light dark`.
+to the browser with `color-scheme: light dark`. The colours used in the
+code are constants in `src/colors.js` (`CHECK_COLOR`, `ERROR_COLOR`,
+`ORDER_COLOR`, `STOP_COLOR`); `src/view.css` repeats the first two as
+`--check` and `--error`.

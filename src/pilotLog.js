@@ -9,7 +9,7 @@
 // oddly until it is pruned, the data stays right).
 
 import * as storage from './storage.js';
-import { stopTexts } from './autopilot.js';
+import { stopTexts, skipTexts } from './autopilot.js';
 
 export const runTexts = {
   sulk: 'Du hast den D.E.P.P. nirgendwo ans Steuer gelassen und jetzt geht er schmollen.',
@@ -62,9 +62,9 @@ const STOPS = {
 
 // Orders the run skips: code → text of the data.
 const SKIPS = {
-  30: () => 'Mehr als ein #depp-fuer-…-Tag in der Notiz.',
-  31: (data) => `${data}: mindestens 1 Zug.`,
-  32: () => 'Du spielst hier nicht mit.',
+  30: () => skipTexts.manyOrders,
+  31: (data) => skipTexts.zeroMoves(data),
+  32: () => skipTexts.notPlaying,
 };
 
 // A stop reason → [code, data], or null if the catalogue does not know it.
@@ -142,6 +142,9 @@ function firstDay(now) {
   return dayOf(d.getTime());
 }
 
+// [secondsSinceMidnight, gameId, code, data] of one entry on its day.
+const stored = (day, t, gameId, code, data) => [Math.round((t - midnight(day)) / 1000), gameId, code, data];
+
 const days = () => storage.itemNames(DAY_KEY).map((name) => name.slice(DAY_KEY.length)).sort();
 const readDay = (day) => storage.readItem(DAY_KEY + day) || { n: {}, e: [] };
 
@@ -175,7 +178,7 @@ function migrate() {
     if (!byDay.has(day)) byDay.set(day, readDay(day));
     const value = byDay.get(day);
     value.n[entry.gameId] = entry.name;
-    value.e.push([Math.round((entry.t - midnight(day)) / 1000), entry.gameId, RAW, entry.text]);
+    value.e.push(stored(day, entry.t, entry.gameId, RAW, entry.text));
   }
   for (const [day, value] of byDay) writeDay(day, value);
 }
@@ -210,7 +213,7 @@ export function addPilotLog(entries, now = Date.now()) {
     if (!byDay.has(day)) byDay.set(day, readDay(day));
     const value = byDay.get(day);
     if (entry.gameId) value.n[entry.gameId] = entry.name;
-    value.e.push([Math.round((entry.t - midnight(day)) / 1000), entry.gameId, entry.code, entry.data ?? '']);
+    value.e.push(stored(day, entry.t, entry.gameId, entry.code, entry.data ?? ''));
   }
   for (const [day, value] of byDay) writeDay(day, value);
 }

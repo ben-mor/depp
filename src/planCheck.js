@@ -4,10 +4,7 @@ import { fieldAt } from './map.js';
 import { crashState, isReachable, testMove } from './rules.js';
 import { resetPoint, isCrashEntry } from './crash.js';
 import { messages } from './messages.js';
-
-const vectorOf = (entry) => ({ x: entry.xv, y: entry.yv });
-const isZero = (vector) => vector.x === 0 && vector.y === 0;
-const samePlace = (a, b) => a.x === b.x && a.y === b.y;
+import { samePlace, sameMove, isRestart, vectorOf } from './entries.js';
 
 function result(kind, step, message, extra = {}) {
   const valid = kind === 'valid' ? true : kind === 'dark' || kind === 'none' ? null : false;
@@ -20,8 +17,6 @@ const fail = {
   jump: (step) => result('jump', step, messages.jump(step)),
   dark: (step) => result('dark', step, messages.dark()),
 };
-
-const sameMove = (a, b) => samePlace(a, b) && a.xv === b.xv && a.yv === b.yv;
 
 // Karopapier keeps the moves played since the plan was saved at its start.
 // Drops them, so the plan starts at the last played one of them and the step
@@ -81,7 +76,7 @@ function anchorHistory(map, history, first, zzz) {
 // Checks one step after the previous state. Returns a failure, or null if fine.
 function checkStep(map, step, previous, entry) {
   const vector = vectorOf(entry);
-  if (isZero(vector)) return fail.jump(step);
+  if (isRestart(entry)) return fail.jump(step);
   const moved = { x: entry.x - previous.x, y: entry.y - previous.y };
   const fits = moved.x === vector.x && moved.y === vector.y;
   if (!fits || !isReachable(vectorOf(previous), vector)) return fail.vector(step, entry);
@@ -91,7 +86,7 @@ function checkStep(map, step, previous, entry) {
   return null;
 }
 
-const crashCount = (entries) => entries.filter((entry) => entry.crash === 1 || entry.crash === true).length;
+const crashCount = (entries) => entries.filter(isCrashEntry).length;
 
 // Checks the step after a crash and adds it to `walked`. Returns a failure, or null.
 // Explicit restart: the step is the reset point with vector (0, 0).
@@ -106,7 +101,7 @@ function checkRestart(map, step, walked, zzz, entry, crashes) {
   const crash = { number: crashCount(walked) + 1, step, point: { x: point.x, y: point.y }, explicit: false };
   crashes.push(crash);
   const restart = { x: point.x, y: point.y, xv: 0, yv: 0, crash: 1 };
-  if (isZero(vectorOf(entry)) && samePlace(entry, point)) {
+  if (isRestart(entry) && samePlace(entry, point)) {
     crash.explicit = true;
     walked.push(restart);
     return null;

@@ -31,15 +31,6 @@ export function fieldAt(map, x, y) {
   return 'wall';
 }
 
-export function isPassable(map, x, y) {
-  const field = fieldAt(map, x, y);
-  return field !== 'wall' && field !== 'dark';
-}
-
-export function isDark(map, x, y) {
-  return fieldAt(map, x, y) === 'dark';
-}
-
 // A game created with checkpoints off (`cps: false`): the map keeps its
 // checkpoint fields, but they don't count and the app draws them as plain
 // floor (Ben, 2026-12-26, issue #2). So they become floor here.

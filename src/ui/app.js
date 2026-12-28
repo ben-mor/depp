@@ -8,8 +8,8 @@ import { settingsScreen } from './settings.js';
 import { logoutDialog } from './logout.js';
 import { loadGame } from '../data.js';
 import { createPilot, PILOT_CSS } from './pilotButton.js';
-import { orderMarks, MARKS_CSS } from './orderMarks.js';
-import { giveOrder, notesById } from '../pilot.js';
+import { loadMarks, MARKS_CSS } from './orderMarks.js';
+import { orderWithText } from '../pilot.js';
 import * as storage from '../storage.js';
 
 export function startApp({ root, client }) {
@@ -36,12 +36,8 @@ export function startApp({ root, client }) {
   async function markList() {
     const shown = list;
     if (!shown || !shown.isConnected) return;
-    try {
-      const notes = notesById(await client.listNotes());
-      if (notes) shown.setMarks(orderMarks(notes));
-    } catch {
-      // no marks this time
-    }
+    const marks = await loadMarks(client);
+    if (marks) shown.setMarks(marks);
   }
 
   let redraw = null;
@@ -99,11 +95,7 @@ export function startApp({ root, client }) {
       loading(`Lade Spiel ${gameId} …`);
       const game = await loadGame(client, gameId);
       const myId = storage.getUser().id;
-      const onOrder = (count) =>
-        giveOrder(client, gameId, count).then(
-          () => showGame(gameId, count > 0 ? `Auftrag für ${count} ${count === 1 ? 'Zug' : 'Züge'} in der Notiz.` : 'Auftrag aus der Notiz gelöscht.'),
-          (error) => showGame(gameId, `Speichern fehlgeschlagen (PUT /api/notes/${gameId}, Status ${error?.status ?? 0}).`),
-        );
+      const onOrder = (count) => orderWithText(client, gameId, count).then((text) => showGame(gameId, text));
       const { view, draw } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text), onOrder });
       show(view, { inGame: true });
       redraw = draw;

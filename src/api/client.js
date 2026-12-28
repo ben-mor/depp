@@ -7,6 +7,10 @@ export class ApiError extends Error {
   }
 }
 
+// The text for a failed write; request e.g. 'PUT /api/notes/123'.
+export const saveFailed = (request, error) =>
+  `Speichern fehlgeschlagen (${request ? `${request}, ` : ''}Status ${error?.status ?? 0}).`;
+
 async function parse(response) {
   if (response.status === 401) throw new ApiError(401, 'Der Key ist ungültig.');
   if (!response.ok) throw new ApiError(response.status, `Server nicht erreichbar (Status ${response.status}).`);
