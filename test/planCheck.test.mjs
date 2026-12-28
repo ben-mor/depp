@@ -231,3 +231,12 @@ test('checkpoints off: from the start onto the finish is a vector error (152503-
   // The same plan with checkpoints on passes.
   assert.equal(checkGame(ownMap({ ...game, cps: true }), BEN).kind, 'valid');
 });
+
+// 152533-a: a new game where Ben never planned: the game data has neither
+// `planned-moves` nor `notes` (not even empty). That is "no plan".
+test('a game never planned: no planned-moves key, the check finds no plan', () => {
+  const game = loadGameForPlan('152533-a');
+  assert.equal('planned-moves' in game, false);
+  assert.equal('notes' in game, false);
+  assert.equal(checkGame(game, BEN).kind, 'none');
+});

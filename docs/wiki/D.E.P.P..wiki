@@ -48,7 +48,7 @@ Solange das Kästchen an ist, sind Testmodus, ''Zieh so!'' und die Einstellungen
 
 Auf der Spieleliste steht hinter jedem Spiel mit Auftrag, wie viele Züge der D.E.P.P. dort noch fahren darf. So siehst du, wo noch keiner ist, ohne zu warten, bis du dort dran bist. Hat er wegen eines Fehlers aufgehört, steht dort rot, was los war.
 
-Der D.E.P.P. fährt nur '''deine''' Planung. Alle Probleme, die daraus entstehen, sind '''deine'''! Er lässt das Steuer erst los, wenn der nächste Zug nicht möglich ist oder seine Züge aufgebraucht sind. Und wenn jemand anderes im Bordfunk schreibt, gibt er das Steuer zurück. Hört er wegen eines Fehlers auf, schreibt er den Grund in die Notiz, an die Stelle des Auftrags.
+Der D.E.P.P. fährt nur '''deine''' Planung. Alle Probleme, die daraus entstehen, sind '''deine'''! Er lässt das Steuer erst los, wenn der nächste Zug nicht möglich ist oder seine Züge aufgebraucht sind. Und wenn jemand anderes im Bordfunk schreibt, gibt er das Steuer zurück. Hört er wegen eines Fehlers auf, schreibt er den Grund in die Notiz, an die Stelle des Auftrags. Fährt er ins Ziel, ist der Auftrag erledigt, ganz still, ohne Bordfunk.
 
 Der D.E.P.P. zählt die Züge in der Notiz herunter. Ziehst du zwischendurch selbst, merkt er das nicht und fährt einfach weiter, als du wolltest.
 

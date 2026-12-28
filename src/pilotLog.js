@@ -59,6 +59,7 @@ const STOPS = {
   20: [() => stopTexts.crashElsewhere, true],
   21: [(data) => stopTexts.refused(data), true],
   22: [() => stopTexts.forbidden, true],
+  23: [() => stopTexts.finished, false],
 };
 
 // Orders the run skips: code → text of the data.

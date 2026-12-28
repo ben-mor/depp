@@ -102,7 +102,7 @@ async function driveOnce(client, me, gameId, budget) {
   if (d.action === 'skip') return parseOrder(game.notes) ? { line: logLine.skip(d.reason) } : {};
   if (d.action === 'stop') return stopFor(client, gameId, d.reason, d.note);
   if (budget != null && budget <= 0) return {};
-  if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy) {
+  if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy && !d.finished) {
     d.last = true;
     d.message = message(findPlayer(game, me.id).moves || [], true, me.login);
   }
@@ -125,6 +125,10 @@ async function driveOnce(client, me, gameId, budget) {
   const after = await loadGame(client, gameId);
   remember(gameId, pilot, game, after, me.id, d.at, true);
   if (!arrived(after, me.id, d.entry, before)) return stopFor(client, gameId, stopTexts.notArrived);
+  if (d.finished) {
+    await stopOrder(client, gameId, stopNote(stopTexts.finished));
+    return { line: logLine.moved(d.action, d.entry, 0, stopTexts.finished) };
+  }
   const order = parseOrder(after.notes);
   const count = Math.min(order && order.count ? order.count : 0, budget ?? Infinity);
   const left = count - 1;

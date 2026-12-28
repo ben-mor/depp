@@ -33,6 +33,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 152362 | yes | "Crashtest", map 1 (Die Erste), ZZZ 2 | two planned crashes, plan 152362-a |
 | 151388 | yes | ZZZ 2, Ben | plan 151388-a starts at the reset point of a crash not recorded yet |
 | 152393 | yes | test game, map 2, ZZZ 2, Ben | app bug "respawn point eaten", plans 152393-a/b/c with snapshots (planned repair: manifest in the stash "plan-repair manifests") |
+| 152533 | yes | CCC 7, ZZZ 27, Ben, new game, never planned; snapshot 152533-a | a game without a plan: neither `planned-moves` nor `notes` in the game data (not even empty) |
 | 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
 | 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
 | 56270 | | CCC, ZZZ 0 | many crashes, admin relocation |
@@ -62,6 +63,7 @@ checked against `games/<game>.json`.
 |---|---|---|
 | `151045-a.json` | from reset point 103,85 along the real moves and on | valid |
 | `151045-b.json` | two broken crashes | step 3: crash at step 2, reset point is 53,47 (plan has 105,91) |
+| `151045-c.json` | the pilot's last order, with snapshot: the move 49,18 → 48,17 into the finish, then the server's parked entry 0,1 `(0,0)` (rank 2); the pilot stopped with `konfus` (fixed) | the pilot test rewinds it by the two entries |
 | `150844-a.json` | 5 steps, step 4 touches a dark cell only at a corner | valid |
 | `150844-b.json` | two separate parts, second starts at step 4 | jump at step 4 |
 | `150844-c.json` | 28 steps through the narrow part | step 28: vector 2,-3 not possible (from 0,-1) |

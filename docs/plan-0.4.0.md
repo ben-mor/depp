@@ -51,7 +51,8 @@ it (Ben may change them):
 
 ## 4. The planner ☐
 
-The game view becomes an editor for the plan.
+The game view becomes an editor for the plan, in both UIs (bookmarklet view
+and local UI).
 
 - **Next fields** from the last planned point (or the car):
   - **white:** possible;
@@ -69,6 +70,54 @@ The game view becomes an editor for the plan.
 - **Saving:** only with an explicit **Planung speichern**. Leaving the page with
   unsaved changes shows the browser's warning that they will be lost.
 - **Move numbers** are counted exactly as in the app.
+
+### Design draft (Claude, to be confirmed)
+
+- **Module:** `src/planner.js`, pure logic, no DOM: `nextFields(map, zzz,
+  history, plan)` → the 8 fields after the last point with their kind, and
+  `addMove(…, field)` → the new plan (with the restart entry when the move ends
+  in a dead end). The view keeps `{ saved, entries, undo[], redo[] }`.
+- **Start point:** the checked plan as now (played part dropped). No plan:
+  the car's position as entry 1, vector (0, 0), as the app stores it. Game not
+  started: the next fields are the free start fields.
+- **Restart format:** an explicit entry (reset point, vector (0, 0)), except
+  when the reset point is where the car stands (ZZZ 0): then nothing is
+  stored, but the crash still sets the speed to (0, 0), so the next move goes
+  on from there with (0, 0) (Ben; the form the check already accepts).
+  On a start field also the explicit entry (151588-b, the app's first save).
+- **Hidden** (Ben): both kinds, the line hits a wall or leaves the map, and a
+  car stands there now. A click plans it anyway; an illegal move then shows as
+  the check's error.
+- **Red** (Ben): truly unavoidable, every way on from there crashes (search
+  over position and vector until the car can stop).
+- **Broken plan** (Ben): planning goes on at its end, from the last entry with
+  its stored vector; the error stays shown.
+- **The click** (Ben): one menu for the map, planning entries first, the
+  pilot's last. On a next field: `Hierhin planen`; on plan points the pilot's
+  entries as now. After a dead end the restart follows in the same undo step.
+- **Buttons** below the map: `Rückgängig`, `Wiederholen`, `Planung löschen`,
+  `Planung speichern` (only active with changes). Keys Ctrl+Z / Ctrl+Y.
+- **Save:** reload the game first; if the plan on the server changed since it
+  was loaded, don't write and say so (like the repair). Then `PUT
+  /api/planned-moves/{id}` and reload. If the new plan is at risk of the app
+  bug, the note tags of the repair are written in the same click.
+- **Unsaved changes:** `beforeunload` warning; `Aktualisieren`, another game
+  or turning the D.E.P.P. off ask first (`confirm`).
+- **Night:** a dark next field is clickable; after it all next fields are
+  dark gray (unknown).
+- **Cleared plan** (Ben): the same as no plan, so `Planung speichern` after
+  `Planung löschen` stores an empty plan (`PUT /api/planned-moves/{id}` with
+  `[]`). The app is a mobile app, so there is no sample of its request. A
+  game never planned (152533-a) has no `planned-moves` key at all (and no
+  `notes`), which the check already reads as no plan. Whether the server
+  answers `[]` with the key missing or with an empty list is checked by hand on
+  the live server at the first save; both read as no plan.
+
+## Also in 0.4.0
+
+- ☑ The pilot's move into the finish ended with `konfus` (151045-c: the server
+  parks the car after the finish). Now it ends quietly, no Bordfunk, log
+  `Beendet: Der D.E.P.P. ist dann mal ins Ziel gefahren.`
 
 ## Later (GitHub issues)
 

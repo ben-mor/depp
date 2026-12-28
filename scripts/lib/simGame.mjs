@@ -1,11 +1,13 @@
 // A tiny stand-in for Karopapier's move handling, for the mock server and the
 // autopilot tests (manifest: tests). One game JSON, changed in place: start
-// field, moves (only if in `possibles`), the crash through showmap.php.
+// field, moves (only if in `possibles`), the crash through showmap.php, the finish
+// (parked at (0, rank - 1)).
 // Possibles ignore other players.
 
 import { parseMap, fieldAt } from '../../src/map.js';
 import { legalMoves } from '../../src/rules.js';
 import { resetPoint } from '../../src/crash.js';
+import { finishes } from '../../src/autopilot.js';
 
 let clock = Date.parse('2026-12-16T10:00:00Z');
 const now = () => {
@@ -50,7 +52,13 @@ export function simMove(game, playerId, params) {
     const move = { x: Number(params.xpos), y: Number(params.ypos), xv: Number(params.xvec), yv: Number(params.yvec) };
     const ok = (player.possibles || []).some((p) => p.x === move.x && p.y === move.y && p.xv === move.xv && p.yv === move.yv);
     if (!ok) return 400;
+    const done = finishes(game, player.moves, move);
     player.moves.push({ ...move, t: now(), ...(msg ? { msg } : {}) });
+    // In the finish: parked off the track at (0, rank - 1) (151045-c).
+    if (done) {
+      player.rank = 1 + game.players.filter((p) => p.status === 'ok' && p.rank > 0).length;
+      player.moves.push({ x: 0, y: player.rank - 1, xv: 0, yv: 0, t: now() });
+    }
   }
   refresh(game, player);
   return 200;

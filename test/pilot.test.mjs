@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { giveOrder, runRound, runTexts } from '../src/pilot.js';
 import { bordfunk, stopTexts } from '../src/autopilot.js';
 import { ApiError } from '../src/api/client.js';
-import { simMove, simShowmap } from '../scripts/lib/simGame.mjs';
+import { simMove, simShowmap, possiblesOf } from '../scripts/lib/simGame.mjs';
 
 const ME = { id: 3348, login: 'Ben Mor' };
 const ID = 152454;
@@ -156,4 +156,38 @@ test('a wrong plan: drive to the last possible move, the lousy-plan text as its 
   assert.equal(round.log[1].text, `${runTexts.moved(e(16, 1), 0)} ${runTexts.stopped(stopTexts.lousy)}`);
   assert.equal(client.game.notes, `Plan A\n#depp-gestoppt-lausig: ${stopTexts.lousy}`);
   assert.deepEqual(round.log.map((l) => l.error), [false, true]);
+});
+
+// 151045-c: Ben's last move 49,18 → 48,17 went into the finish; the server
+// added the parked entry 0,1 (0, 0) and the pilot stopped as "not arrived".
+// Rewound to before that move: the pilot finishes quietly.
+test('the move into the finish: no Bordfunk, no stop tag, ends the order', async () => {
+  const read = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
+  const game = read('snapshots/151045-c.json');
+  const me = game.players.find((p) => p.id === ME.id);
+  me.moves = me.moves.slice(0, -2);
+  me.rank = 0;
+  me.possibles = possiblesOf(game, me);
+  game['planned-moves'] = read('plans/151045-c.json');
+  game.notes = 'Plan fertig D\n#depp-fuer-5-zuege';
+  game.next = { id: ME.id, name: ME.login };
+  const calls = [];
+  const copy = () => JSON.parse(JSON.stringify(game));
+  const client = {
+    listNotes: async () => [{ id: game.id, text: game.notes }],
+    listGames: async () => [{ id: game.id, name: game.name, next: { id: ME.id }, finished: false }],
+    getGame: async () => copy(),
+    saveNote: async (id, text) => { calls.push(['note', text]); game.notes = text; },
+    move: async (id, m, msg) => {
+      calls.push(['move', `${m.x},${m.y}`, msg]);
+      const status = simMove(game, ME.id, { xpos: m.x, ypos: m.y, xvec: m.xv, yvec: m.yv, movemessage: msg });
+      game.next = { id: 1411, name: 'ultimate' };
+      if (status !== 200) throw new ApiError(status, 'refused');
+    },
+  };
+  const round = await runRound(client, ME);
+  assert.deepEqual(calls[0], ['move', '48,17', null]);
+  assert.deepEqual(me.moves.slice(-2).map((m) => [m.x, m.y, m.msg]), [[48, 17, undefined], [0, 1, undefined]]);
+  assert.equal(game.notes, 'Plan fertig D');
+  assert.deepEqual(round.log.map((l) => [l.text, l.error]), [['Zug nach 48,17. Beendet: Der D.E.P.P. ist dann mal ins Ziel gefahren.', false]]);
 });

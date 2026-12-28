@@ -172,7 +172,9 @@ stays anyway.
    game's `possibles`. If not: "The server refuses the move".
 7. Hand in the move (below).
 8. Load the game again: one move more, at the planned field with the planned
-   vector. Else log it and stop.
+   vector. Else log it and stop. After the move into the finish the server
+   adds one more entry, the car parked off the track at `(0, rank - 1)` with
+   `(0, 0)` (`151045-c`); that counts as arrived, and the order ends quietly.
 9. Rewrite the note: `#depp-fuer-N-zuege` → `#depp-fuer-(N-1)-zuege`. At 0: stop.
 10. **My turn again?** If the reloaded game says I am `next` (last in one
     turn, first in the next), go back to step 3 for this game in the same
@@ -290,7 +292,7 @@ does not know, and the log of 0.3.3).
 | 3 | `Crash wie geplant, weiter bei x,y.` | `x,y` | |
 | 4 | `Fehler: <message>` (a game failed in the round) | the message | yes |
 | 5 / 6 | `Speicher: D.E.P.P. N K, die ganze Seite N K von etwa 5000 K.` (the daily check), with ` N alte Tage gelöscht.` when days had to go | `deppChars,allChars[,droppedDays]` | 6, from 50 % on |
-| 10–22 | `Beendet: <stop>`: 10 Bordfunk (data: name), 11 repeats driven moves, 12 repair first, 13 car not where the plan goes on, 14 plan end, 15 crash not planned, 16 another car, 17 lousy plan, 18 all moves driven, 19 move not arrived, 20 crash elsewhere, 21 refused (data: status), 22 forbidden by the creator | | not 14, 18 |
+| 10–22 | `Beendet: <stop>`: 10 Bordfunk (data: name), 11 repeats driven moves, 12 repair first, 13 car not where the plan goes on, 14 plan end, 15 crash not planned, 16 another car, 17 lousy plan, 18 all moves driven, 19 move not arrived, 20 crash elsewhere, 21 refused (data: status), 22 forbidden by the creator, 23 in the finish | | not 14, 18, 23 |
 | 30–32 | orders the run skips: 30 two tags, 31 `#depp-fuer-0-zuege` (data: the tag), 32 not my game | | yes |
 | -1 | the text as stored | the text | |
 
@@ -385,7 +387,7 @@ bare text, which no list can mark). The log on the list page is seen only
 while it is open; a game left standing over night has to show why in the note,
 or it looks as if it had no plan yet (Ben, 2026-12-27), and the game lists
 mark it (see "Marks in the game list"). Only the normal ends leave no text:
-countdown reached 0, plan end, the order taken back. A new order replaces the
+countdown reached 0, plan end, the finish, the order taken back. A new order replaces the
 stop tag.
 
 - the creator forbids it, `#keine-deppen` / `#keine-depp-piloten` ([limits](limits.md); no move),
@@ -396,6 +398,8 @@ stop tag.
 - plan end (no move),
 - the server refuses the move: another car, or a lousy plan (no move),
 - countdown reached 0 (after the move),
+- the move went into the finish (after the move; a normal end, no stop tag):
+  `Der D.E.P.P. ist dann mal ins Ziel gefahren.`,
 - the move did not arrive as planned (after the move),
 - `Nimm dem D.E.P.P. das Steuer weg.` on the game page.
 
@@ -448,7 +452,9 @@ holds the wheel, or after a stop without a move, sends no second start text,
 and karopapier.de and the local UI agree. (The first version took it from
 `depp.pilot.{gameId}.moved`, reset by every order.)
 
-A stop without a move sends no Bordfunk (there is no move to carry it).
+A stop without a move sends no Bordfunk (there is no move to carry it). The
+move into the finish sends none either: it ends the order quietly (Ben,
+2026-12-28; `finishes` tells it before the move).
 
 ## Server writes
 

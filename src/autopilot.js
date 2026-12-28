@@ -2,7 +2,8 @@
 // No DOM, no network: note tags, menu entries, the Bordfunk check and the
 // decision for one game.
 
-import { analyzeGame, findPlayer } from './game.js';
+import { analyzeGame, findPlayer, gameMap } from './game.js';
+import { reachedBy, FINISH } from './targets.js';
 import { playedAlong, dropPlayed } from './planCheck.js';
 import { moveNumbers } from './planRepair.js';
 import { deppLimits } from './limits.js';
@@ -158,6 +159,7 @@ export const stopTexts = {
   refused: (status) => `Der Server hat den Zug abgelehnt (Status ${status}).`,
   ambiguous: 'Der Plan wiederholt schon gefahrene Züge; der D.E.P.P. weiß nicht, wo im Plan er steht.',
   forbidden: 'Der Spielersteller will in diesem Spiel keinen D.E.P.P. am Steuer.',
+  finished: 'Der D.E.P.P. ist dann mal ins Ziel gefahren.',
   // In place of the order tag when the pilot stops for an error, so a game
   // left standing shows why in the note (Ben, 2026-12-27), as a tag the game
   // lists can mark (Ben, 2026-12-28).
@@ -199,7 +201,7 @@ export function stopKind(reason) {
 }
 
 // Stops that are no error: the order or the plan is used up. No note for them.
-const normalEnds = new Set([stopTexts.done, stopTexts.planEnd]);
+const normalEnds = new Set([stopTexts.done, stopTexts.planEnd, stopTexts.finished]);
 export const stopNote = (reason) => (normalEnds.has(reason) ? '' : stopTexts.note(reason));
 
 
@@ -290,6 +292,8 @@ function decideOn(game, myId, login, pilot, order, me, history) {
   // move carries the lousy-plan text as its Bordfunk and ends the order.
   const failsAt = result.valid !== true && result.kind !== 'none' && result.kind !== 'dark' ? result.index ?? 1 : Infinity;
   const finish = (action, entry, offset, nextStep) => {
+    // The move into the finish ends the order quietly: no Bordfunk (Ben, 2026-12-28).
+    if (action === 'move' && finishes(game, history, entry)) return { action, entry, last: true, lousy: false, finished: true, message: null, offset };
     const lousy = failsAt === nextStep && !(order.count === 1);
     const last = lousy || order.count === 1 || !plan.slice(nextStep - 1).some((e) => e.number != null);
     return { action, entry, last, lousy, message: lousy ? stopTexts.lousy : message(history, last, login), offset };
@@ -360,11 +364,24 @@ export function message(history, last, login) {
   return null;
 }
 
-// After a move or start: did it arrive as planned?
+// Does the move from the end of `history` to `entry` reach the finish (all
+// checkpoints passed, or none on the map)?
+export function finishes(game, history, entry) {
+  const map = gameMap(game);
+  const before = reachedBy(map, history);
+  return !before.has(FINISH) && reachedBy(map, [...history, entry], before).has(FINISH);
+}
+
+// After a move or start: did it arrive as planned? After the move into the
+// finish the server adds one more entry, the car parked off the track at
+// (0, rank - 1) with vector (0, 0) (151045-c).
 export function arrived(game, myId, entry, before) {
-  const moves = (findPlayer(game, myId) || {}).moves || [];
-  const last = moves[moves.length - 1];
-  return moves.length === before + 1 && last && samePlace(last, entry) && (before === 0 || same(last, entry));
+  const player = findPlayer(game, myId) || {};
+  const moves = player.moves || [];
+  const made = moves[before];
+  const extra = moves.length - before - 1;
+  const parked = extra === 1 && player.rank > 0;
+  return (extra === 0 || parked) && Boolean(made) && samePlace(made, entry) && (before === 0 || same(made, entry));
 }
 
 // After a crash: is the car on the planned restart?

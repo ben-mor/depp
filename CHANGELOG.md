@@ -5,6 +5,15 @@ What changed in each release, newest first. Before a release, see
 
 ## Unreleased
 
+### Fixed
+
+- The pilot's move into the finish stopped the order with "Der Zug ist nicht wie
+  geplant angekommen" (the server parks the car after the finish). It now ends
+  quietly, without a Bordfunk, and the log says `Beendet: Der D.E.P.P. ist dann
+  mal ins Ziel gefahren.`
+
+### Added
+
 - Games with checkpoints off: a move that touches a finish field after a
   start field is no longer allowed, the same as on the server (#3). The plan
   check reports it as a vector error, and the pilot stops before sending it.
