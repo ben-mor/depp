@@ -16,6 +16,9 @@ erlaubten Züge. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück
 wegen eines Fehlers auf, steht der Grund in der Notiz. Die Spieleliste
 markiert die Spiele, in denen er einen Auftrag hat, und rot die, in denen er
 wegen eines Fehlers aufgehört hat.
+Wer ein Spiel erstellt, kann ihn in der Bemerkung verbieten: `#keine-deppen`
+(gar nicht), `#keine-depp-piloten` (nicht ans Steuer), `#keine-depp-plaene`
+(nicht prüfen, nur die Planung der App fahren).
 Jede Anfrage ist als `D.E.P.P.` gekennzeichnet.
 
 ## Installationsanleitung

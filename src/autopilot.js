@@ -3,7 +3,9 @@
 // decision for one game.
 
 import { analyzeGame, findPlayer } from './game.js';
-import { playedAlong } from './planCheck.js';
+import { playedAlong, dropPlayed } from './planCheck.js';
+import { moveNumbers } from './planRepair.js';
+import { deppLimits } from './limits.js';
 import { resetPoint, isCrashEntry } from './crash.js';
 import { appendLine, cutTags } from './notes.js';
 import { samePlace, sameMove as same, isRestart, toNumbers, planKey } from './entries.js';
@@ -155,6 +157,7 @@ export const stopTexts = {
   crashElsewhere: 'Der Crash hat das Auto woandershin gesetzt als geplant.',
   refused: (status) => `Der Server hat den Zug abgelehnt (Status ${status}).`,
   ambiguous: 'Der Plan wiederholt schon gefahrene Züge; der D.E.P.P. weiß nicht, wo im Plan er steht.',
+  forbidden: 'Der Spielersteller will in diesem Spiel keinen D.E.P.P. am Steuer.',
   // In place of the order tag when the pilot stops for an error, so a game
   // left standing shows why in the note (Ben, 2026-12-27), as a tag the game
   // lists can mark (Ben, 2026-12-28).
@@ -173,6 +176,7 @@ export const stopLabels = {
   weg: 'Da ist wer dem D.E.P.P. im Weg',
   regeln: 'Da haben sich wohl die Regeln geändert',
   konfus: 'Der Server macht den D.E.P.P. konfus',
+  verboten: 'Hier darf der D.E.P.P. nicht ans Steuer',
   gestoppt: 'Der D.E.P.P. ist gestoppt',
 };
 
@@ -189,6 +193,7 @@ export function stopKind(reason) {
     [stopTexts.blocked]: 'weg',
     [stopTexts.notArrived]: 'konfus',
     [stopTexts.crashElsewhere]: 'konfus',
+    [stopTexts.forbidden]: 'verboten',
   };
   return kinds[reason] || 'gestoppt';
 }
@@ -238,6 +243,8 @@ function decideAll(game, myId, login, pilot) {
   if (order.error) return { action: 'skip', reason: order.error };
   const me = findPlayer(game, myId);
   if (!me) return { action: 'skip', reason: skipTexts.notPlaying };
+  // The creator forbids it (#keine-deppen, #keine-depp-piloten).
+  if (deppLimits(game).noPilot) return { action: 'stop', reason: stopTexts.forbidden };
 
   const foreign = foreignBordfunk(game, myId, pilot && pilot.since);
   if (foreign) return { action: 'stop', reason: stopTexts.bordfunk(foreign.name) };
@@ -257,8 +264,17 @@ function decideAll(game, myId, login, pilot) {
   return d.offset != null ? { ...d, at: { plan: key, reached: start + d.offset } } : d;
 }
 
+// #keine-depp-plaene: the app's plan as it is, without check and repair; the
+// server's `possibles` alone say when it ends (Ben, 2026-12-28).
+function blindAnalysis(game, myId) {
+  const history = (findPlayer(game, myId).moves || []);
+  const plan = dropPlayed(history, game['planned-moves'] || []);
+  const numbers = moveNumbers(plan, history.length > 0);
+  return { write: {}, plan: plan.map((entry, i) => ({ ...entry, number: numbers[i] })), result: { valid: null, kind: 'none' } };
+}
+
 function decideOn(game, myId, login, pilot, order, me, history) {
-  const analysis = analyzeGame(game, myId);
+  const analysis = deppLimits(game).noPlans ? blindAnalysis(game, myId) : analyzeGame(game, myId);
   if (analysis.write.plan) return { action: 'stop', reason: stopTexts.repair };
   const plan = analysis.plan;
   const result = analysis.result;

@@ -52,6 +52,11 @@ After it, `Zugnummern` with a number field (1–40, default 3): the font size of
 the move numbers on the D.E.P.P. map in CSS pixels ([render](render.md)), kept
 in `depp.settings` until changed, the same setting as in the local UI (Ben,
 2026-12-28). A change redraws the map at once.
+
+The game's creator can change this ([limits](limits.md)): with `#keine-deppen`
+nothing is added (no switch, no status line, no view); with
+`#keine-depp-plaene` the switch is `| D.E.P.P. Züge [n] Speichern` instead,
+and the page's own map stays. Until the game is loaded, the checkbox shows.
 The page's own script (`/app/app.js`) builds this area and may rebuild it (game
 change without reload), so a MutationObserver adds the checkbox again whenever
 it is missing. The state is saved (`depp.active`), so after a reload and a

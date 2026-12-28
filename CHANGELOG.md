@@ -11,6 +11,10 @@ What changed in each release, newest first. Before a release, see
 - A changelog, and a step for it in the release checklist.
 - The font size of the move numbers on the map can be set: "Zugnummern" next
   to the D.E.P.P. checkbox on the game page, and in the local UI's settings.
+- The game's creator can switch the D.E.P.P. off in the comment ("Bemerkung"):
+  `#keine-deppen` (not at all), `#keine-depp-piloten` (no pilot),
+  `#keine-depp-plaene` (no checker; only the number of moves for the pilot,
+  which then drives the app's plan unchecked until the server refuses a move).
 
 ## 0.3.4 (2026-12-28)
 

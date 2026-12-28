@@ -8,6 +8,8 @@ import { parseOrder, menuEntries, menuTexts, orderTarget } from '../autopilot.js
 import { targetStatus, FINISH } from '../targets.js';
 import { getGameSettings, saveGameSettings, getSettings } from '../storage.js';
 import { layerSettings, layerList } from './gameSettings.js';
+import { deppLimits, limitTexts } from '../limits.js';
+import { orderForm } from './orderForm.js';
 
 function statusLine(result) {
   if (!result) return el('p', { className: 'status' }, 'Du spielst in diesem Spiel nicht mit.');
@@ -79,7 +81,15 @@ function repairBox(game, analysis, client, onDone) {
 }
 
 // The autopilot's order (manifest: autopilot): its line under the checkpoints.
-function orderLine(order, onOrder) {
+// forbidden (#keine-depp-piloten): a line saying so, and the take-back button
+// for an order written anyway.
+function orderLine(order, onOrder, forbidden = false) {
+  if (forbidden) {
+    const takeBack = order && order.count && onOrder
+      ? el('button', { type: 'button', className: 'order-button', onclick: () => onOrder(0) }, menuTexts.takeBack)
+      : null;
+    return el('p', { className: 'order' }, `${limitTexts.noPilot} `, takeBack);
+  }
   if (!order || !onOrder) return null;
   if (order.error) return el('p', { className: 'order order-error' }, `Der D.E.P.P. versteht die Notiz nicht: ${order.error}`);
   return el(
@@ -115,7 +125,21 @@ function orderMenu(entries, left, top, onOrder, close) {
 // shown above the status line (e.g. the result of the last repair).
 // onOrder(count): the autopilot's menu on the map gives an order of `count`
 // moves (0 = take it back); without it there is no menu.
-export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder = null }) {
+export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder: orderGiven = null }) {
+  const title = [
+    el('h2', {}, `${game.name}`),
+    el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`, extra),
+    notice ? el('p', { className: 'repair-notice', role: 'status' }, notice) : null,
+  ];
+  // What the creator allows (manifest: limits): no D.E.P.P., or only the order.
+  const limits = deppLimits(game);
+  if (limits.none) return { view: el('section', { className: 'game' }, title, el('p', { className: 'status' }, limitTexts.none)), draw: () => {} };
+  if (limits.noPlans) {
+    const order = parseOrder(game.notes);
+    const form = orderGiven ? el('p', {}, orderForm({ count: order && order.count ? order.count : 0, onSave: orderGiven })) : null;
+    return { view: el('section', { className: 'game' }, title, el('p', { className: 'status' }, limitTexts.noPlans), form), draw: () => {} };
+  }
+  const onOrder = limits.noPilot ? null : orderGiven;
   const map = gameMap(game);
   const me = findPlayer(game, myId);
   const analysis = analyzeGame(game, myId);
@@ -125,7 +149,7 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
   const plan = analysis ? analysis.plan : [];
   const listSlot = el('div');
   const order = analysis ? parseOrder(game.notes) : null;
-  const target = order && order.count ? orderTarget(plan, order.count) : null;
+  const target = order && order.count && onOrder ? orderTarget(plan, order.count) : null;
   let geometry = null;
   let menu = null;
   const closeMenu = () => {
@@ -178,13 +202,11 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
   const view = el(
     'section',
     { className: 'game' },
-    el('h2', {}, `${game.name}`),
-    el('p', { className: 'hint' }, `Spiel ${game.id} · Karte ${game.map.name} · ZZZ ${game.zzz}`, extra),
-    notice ? el('p', { className: 'repair-notice', role: 'status' }, notice) : null,
+    title,
     statusLine(result),
     repairBox(game, analysis, client, onRepaired),
     listSlot,
-    orderLine(order, onOrder),
+    orderLine(order, limits.noPilot ? orderGiven : onOrder, limits.noPilot),
     layerList({ gameId: game.id, players: game.players, myId, onChange: () => draw() }),
     area,
   );

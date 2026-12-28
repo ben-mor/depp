@@ -259,6 +259,7 @@ in the note and the log and is the mark's tooltip:
 | stop: another car on the target | `weg` | `Da ist wer dem D.E.P.P. im Weg` |
 | stop: the server refused the move | `regeln` | `Da haben sich wohl die Regeln geändert` |
 | stop: the move or crash did not arrive as planned | `konfus` | `Der Server macht den D.E.P.P. konfus` |
+| stop: the creator forbids the pilot ([limits](limits.md)) | `verboten` | `Hier darf der D.E.P.P. nicht ans Steuer` |
 | `#depp-gestoppt` with an unknown kind or none | | the text after the colon, else `Der D.E.P.P. ist gestoppt` |
 
 An order in the note wins over an old stop tag.
@@ -289,7 +290,7 @@ does not know, and the log of 0.3.3).
 | 3 | `Crash wie geplant, weiter bei x,y.` | `x,y` | |
 | 4 | `Fehler: <message>` (a game failed in the round) | the message | yes |
 | 5 / 6 | `Speicher: D.E.P.P. N K, die ganze Seite N K von etwa 5000 K.` (the daily check), with ` N alte Tage gelöscht.` when days had to go | `deppChars,allChars[,droppedDays]` | 6, from 50 % on |
-| 10–21 | `Beendet: <stop>`: 10 Bordfunk (data: name), 11 repeats driven moves, 12 repair first, 13 car not where the plan goes on, 14 plan end, 15 crash not planned, 16 another car, 17 lousy plan, 18 all moves driven, 19 move not arrived, 20 crash elsewhere, 21 refused (data: status) | | not 14, 18 |
+| 10–22 | `Beendet: <stop>`: 10 Bordfunk (data: name), 11 repeats driven moves, 12 repair first, 13 car not where the plan goes on, 14 plan end, 15 crash not planned, 16 another car, 17 lousy plan, 18 all moves driven, 19 move not arrived, 20 crash elsewhere, 21 refused (data: status), 22 forbidden by the creator | | not 14, 18 |
 | 30–32 | orders the run skips: 30 two tags, 31 `#depp-fuer-0-zuege` (data: the tag), 32 not my game | | yes |
 | -1 | the text as stored | the text | |
 
@@ -387,6 +388,7 @@ mark it (see "Marks in the game list"). Only the normal ends leave no text:
 countdown reached 0, plan end, the order taken back. A new order replaces the
 stop tag.
 
+- the creator forbids it, `#keine-deppen` / `#keine-depp-piloten` ([limits](limits.md); no move),
 - Bordfunk from another player (no move),
 - position not as planned (no move),
 - crash due but not planned (no move),

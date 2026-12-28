@@ -38,6 +38,13 @@ Header (0.3.0, [autopilot](autopilot.md)): while logged in, the button `Lass den
 
 ### Game view (`gameView.js`)
 
+The game's creator can switch it off in parts ([limits](limits.md)): with
+`#keine-deppen` only the title and the text; with `#keine-depp-plaene` the
+title, the text and the form `D.E.P.P. Züge [n] Speichern` (`orderForm.js`);
+with `#keine-depp-piloten` everything below, but no order menu and no orange
+ring.
+
+
 - Status line: the message from [plan-check](plan-check.md): green checkmark
   when valid, red when invalid, normal text colour for `Der D.E.P.P. sieht nichts im Dunkeln.`
 - List of checkpoints and finish with their state and a bright / dull checkbox ([targets](targets.md)).

@@ -34,24 +34,20 @@ stay green after every step. Ben leaves the details to Claude. Done:
 - Kept in the settings (`localStorage`), the same for all games: 1–40 px,
   default 3 (as before).
 
-## 3. Turning the D.E.P.P. off per game ☐
+## 3. Turning the D.E.P.P. off per game ☑
 
-The creator writes tags into the game's `comment` (the "Bemerkung" when the
-game is created; `GET /api/games/{id}` returns it as `comment`).
+The creator's tags in the game's `comment`: `#keine-deppen`,
+`#keine-depp-piloten`, `#keine-depp-plaene`. Described in
+[manifests/limits.md](../manifests/limits.md). Decided by Claude while building
+it (Ben may change them):
 
-| Tag | Effect |
-|---|---|
-| `#keine-deppen` | No D.E.P.P. at all: no checkbox on the game page, no list mark, no pilot. |
-| `#keine-depp-piloten` | Checker and planner as usual, but no orders: no order menu on the map; the pilot doesn't drive this game. An order already in the note is ignored, and it shows as a stop mark. |
-| `#keine-depp-plaene` | No checker and no planner. Instead of the **D.E.P.P.** checkbox next to *NA:WIEDAD?*: "D.E.P.P. Züge", a number picker and a save button. Saving writes `#depp-fuer-N-zuege` into the note; 0 removes the order. The pilot drives "blindly": it sends the next move of the app's plan until the server refuses one, and then stops. |
-
-- Tactical crashes and the start direction stay social rules. The D.E.P.P.
-  doesn't enforce them, and neither do the existing UIs (Ben).
-- Open points:
-  - The texts of the pilot stop and the list mark for a game with
-    `#keine-depp-piloten`.
-  - The text of the blind pilot's stop when the server refuses a move (a normal
-    end, or a stop with a note?).
+- A pilot order in a game that forbids the pilot stops as an error, with the
+  stop tag `verboten` and the list mark `Hier darf der D.E.P.P. nicht ans
+  Steuer`, so the player sees why it doesn't run.
+- The blind pilot (`#keine-depp-plaene`) ends with the lousy-plan stop when the
+  server refuses a planned move.
+- The game lists can't see the comment, so they mark these games from the note
+  like any other.
 
 ## 4. The planner ☐
 

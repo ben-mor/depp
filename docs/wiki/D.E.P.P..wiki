@@ -52,6 +52,16 @@ Der D.E.P.P. fährt nur '''deine''' Planung. Alle Probleme, die daraus entstehen
 
 Der D.E.P.P. zählt die Züge in der Notiz herunter. Ziehst du zwischendurch selbst, merkt er das nicht und fährt einfach weiter, als du wolltest.
 
+= Wie man die D.E.P.P.en fernhält =
+
+Wer ein Spiel erstellt, kann den D.E.P.P. in der ''Bemerkung'' ganz oder teilweise verbieten:
+
+* <code>#keine-deppen</code>: gar kein D.E.P.P. in diesem Spiel, weder Prüfer noch Pilot.
+* <code>#keine-depp-piloten</code>: der Prüfer ja, aber der D.E.P.P. darf nicht ans Steuer.
+* <code>#keine-depp-plaene</code>: kein Prüfer. Neben ''NA:WIEDAD?'' steht nur ''D.E.P.P. Züge'' mit einer Zahl und ''Speichern'': so viele Züge darf der D.E.P.P. fahren (0 = keine). Er fährt dann ungeprüft die Planung aus der App, bis Karopapier einen Zug ablehnt.
+
+Steht trotzdem ein Auftrag in der Notiz eines Spiels, in dem der D.E.P.P. nicht ans Steuer darf, hört er sofort auf und schreibt das in die Notiz.
+
 = Was er nie tut =
 
 * Er plant nicht. (Abgesehen von einem Bug in der App, der Planungen kaputt macht. Dann repariert der D.E.P.P. den Plan, so gut er eben kann.)
