@@ -20,8 +20,9 @@ Used by the standalone UI and the bookmarklet's game view.
    plan move N). Same size as the red ring; drawn after it. `drawGame` returns
    `{ margin, cellSize }`; `fieldAtPoint(geometry, x, y)` turns a click into a field.
 5. **Current positions**: a filled circle per player in their colour.
-6. **Numbers**: tiny numbers (0.3 tile high, white outline) next to every drawn
-   node, only readable when zoomed in. Moves above right, in the player's
+6. **Numbers**: small numbers (white outline) next to every drawn node; their
+   font size is a setting (`numberSize`, CSS pixels, default 3: about a third
+   of a tile, only readable when zoomed in). Moves above right, in the player's
    colour: the index in the move list (start = 0; crash entries count, a crash
    uses up a turn). Plan steps below right, in the own colour: the app's move
    number as in the messages; the start entry, restarts and put-back moves
@@ -48,6 +49,6 @@ sharp at any zoom. Redrawn on window resize (browser zoom triggers it too).
 
 ## Functions
 
-- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets, simpleMap })`
+- `drawGame(canvas, { map, layers, plan, planResult, myColor, cellSize, pixelRatio, targets, simpleMap, orderTarget, numberSize })`
 
 Called again after every change. No animation.

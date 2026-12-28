@@ -140,8 +140,9 @@ function drawSegments(ctx, list, size, color, dashed) {
   ctx.setLineDash([]);
 }
 
-// Tiny numbers next to the nodes: turn (index in the move list, start = 0)
-// or plan step. About a third of a tile, so they are only readable when zoomed in.
+// Small numbers next to the nodes: turn (index in the move list, start = 0)
+// or plan step. Their font size (CSS pixels) is a setting, 3 by default (about a
+// third of a tile, so only readable when zoomed in).
 // Moves are labelled above right of the node, plan steps below right, so both
 // stay readable where the plan starts at the current position.
 function labelsOf(list, color, below = false) {
@@ -151,10 +152,10 @@ function labelsOf(list, color, below = false) {
     .map((entry) => ({ entry, text: String(entry.number), color, below }));
 }
 
-function drawLabels(ctx, map, labels, size) {
-  ctx.font = `${size * 0.3}px sans-serif`;
+function drawLabels(ctx, map, labels, size, fontSize) {
+  ctx.font = `${fontSize}px sans-serif`;
   ctx.textAlign = 'left';
-  ctx.lineWidth = size * 0.06;
+  ctx.lineWidth = fontSize * 0.2;
   ctx.strokeStyle = '#ffffff';
   const done = new Set();
   for (const { entry, text, color, below } of labels) {
@@ -237,9 +238,10 @@ function drawPositions(ctx, map, players, size) {
 // targets: from targetStatus(), drawn in the border; hidden ones are dull.
 // simpleMap: all walls green (setting "Vereinfachte Kartendarstellung").
 // orderTarget: the field of the autopilot's last move (orange ring), or null.
+// numberSize: font size of the move numbers in CSS pixels.
 // Returns the geometry, so a click can be turned into a field (fieldAtPoint).
 export function drawGame(canvas, options) {
-  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false, orderTarget = null } = options;
+  const { map, layers, plan, planResult, myColor, cellSize, pixelRatio = 1, targets = [], simpleMap = false, orderTarget = null, numberSize = 3 } = options;
   const margin = targets.length;
   const hidden = new Set(targets.filter((t) => t.hidden).map((t) => t.id));
   const width = (map.width + 2 * margin) * cellSize;
@@ -258,7 +260,7 @@ export function drawGame(canvas, options) {
   for (const { player, showFull } of layers) drawPlayer(ctx, map, player, cellSize, showFull, labels);
   drawPlan(ctx, map, plan, planResult, cellSize, `#${myColor}`, labels);
   drawPositions(ctx, map, layers.map((layer) => layer.player), cellSize);
-  drawLabels(ctx, map, labels, cellSize);
+  drawLabels(ctx, map, labels, cellSize, numberSize);
   drawRing(ctx, map, planResult && planResult.kind === 'crash' ? planResult.resetPoint : null, cellSize, ERROR_COLOR);
   drawRing(ctx, map, orderTarget, cellSize, ORDER_COLOR);
   return { margin, cellSize };

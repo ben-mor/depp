@@ -57,6 +57,7 @@ Only D.E.P.P. settings, never server settings.
 
 - `Anzahl Spiele in der Liste`: number, default 25.
 - `Vereinfachte Kartendarstellung`: checkbox, default off; all walls green. Same setting as the checkbox in the bookmarklet view.
+- `Schriftgröße der Zugnummern`: number 1–40, default 3 (CSS pixels); the move numbers on the map ([render](render.md)). Same setting as `Zugnummern` next to the bookmarklet's switch.
 - Button `Cache leeren` (map and player data, see 24 h cache).
 
 No colour settings: the map uses Karopapier's colours ([map](map.md)),

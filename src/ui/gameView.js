@@ -170,6 +170,7 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
       cellSize: tileSize(),
       pixelRatio: window.devicePixelRatio || 1,
       simpleMap: getSettings().simpleMap,
+      numberSize: getSettings().numberSize,
       orderTarget: target,
     });
   };

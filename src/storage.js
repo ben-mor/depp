@@ -5,7 +5,11 @@ const PREFIX = 'depp.';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const memory = new Map();
 
-export const DEFAULT_SETTINGS = { gameLimit: 25, simpleMap: false };
+export const DEFAULT_SETTINGS = { gameLimit: 25, simpleMap: false, numberSize: 3 };
+// Font size of the move numbers on the map, in CSS pixels (Ben, 2026-12-28).
+export const NUMBER_SIZE = { min: 1, max: 40 };
+export const clampNumberSize = (value) =>
+  Math.max(NUMBER_SIZE.min, Math.min(NUMBER_SIZE.max, Math.round(Number(value)) || DEFAULT_SETTINGS.numberSize));
 
 function backend() {
   try {
@@ -56,7 +60,11 @@ export const setUser = (user) => write('user', user);
 
 export function getSettings() {
   const saved = read('settings') || {};
-  return { gameLimit: saved.gameLimit || DEFAULT_SETTINGS.gameLimit, simpleMap: saved.simpleMap === true };
+  return {
+    gameLimit: saved.gameLimit || DEFAULT_SETTINGS.gameLimit,
+    simpleMap: saved.simpleMap === true,
+    numberSize: saved.numberSize == null ? DEFAULT_SETTINGS.numberSize : clampNumberSize(saved.numberSize),
+  };
 }
 
 export const saveSettings = (settings) => write('settings', settings);

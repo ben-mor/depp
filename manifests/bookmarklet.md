@@ -44,10 +44,14 @@ The script adds one checkbox to the draw settings of the game page
 (`.drawsettings-container`), after `NA:WIEDAD?`:
 
 ```
-… | FAUL:PELZ [x] | NA:WIEDAD? [ ] | D.E.P.P. [ ]
+… | FAUL:PELZ [x] | NA:WIEDAD? [ ] | D.E.P.P. [ ] Zugnummern [3]
 ```
 
 Same markup as its neighbours (`| <label title="Dein Ergebener Planungs Prüfer">D.E.P.P. <input type="checkbox" class="js-depp-box"></label>`).
+After it, `Zugnummern` with a number field (1–40, default 3): the font size of
+the move numbers on the D.E.P.P. map in CSS pixels ([render](render.md)), kept
+in `depp.settings` until changed, the same setting as in the local UI (Ben,
+2026-12-28). A change redraws the map at once.
 The page's own script (`/app/app.js`) builds this area and may rebuild it (game
 change without reload), so a MutationObserver adds the checkbox again whenever
 it is missing. The state is saved (`depp.active`), so after a reload and a

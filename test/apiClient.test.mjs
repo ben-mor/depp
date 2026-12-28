@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient, ApiError } from '../src/api/client.js';
 import { loadGame as loadGameData } from '../src/data.js';
-import { cacheGet, cacheSet, clearAll, getSettings, saveSettings } from '../src/storage.js';
+import { cacheGet, cacheSet, clearAll, getSettings, saveSettings, clampNumberSize } from '../src/storage.js';
 import { loadGame } from './helpers.mjs';
 
 // A fake server: answers from a table of paths, records every call.
@@ -96,4 +96,17 @@ test('the simplified map is off until switched on, and stays on', () => {
   saveSettings({ ...getSettings(), simpleMap: true });
   assert.equal(getSettings().simpleMap, true);
   assert.equal(getSettings().gameLimit, 25);
+});
+
+test('the move numbers are 3 px until changed, between 1 and 40', () => {
+  clearAll();
+  assert.equal(getSettings().numberSize, 3);
+  saveSettings({ ...getSettings(), numberSize: 12 });
+  assert.equal(getSettings().numberSize, 12);
+  assert.equal(getSettings().simpleMap, false);
+  assert.equal(clampNumberSize(0), 3);
+  assert.equal(clampNumberSize('abc'), 3);
+  assert.equal(clampNumberSize(99), 40);
+  assert.equal(clampNumberSize(-5), 1);
+  assert.equal(clampNumberSize('7.6'), 8);
 });

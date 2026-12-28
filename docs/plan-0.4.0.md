@@ -26,12 +26,13 @@ stay green after every step. Ben leaves the details to Claude. Done:
   `pilot.js`, the key listing in `storage.js`, the log entry in `pilotLog.js`,
   the unused `isPassable`, `isDark` and `analyzeGame`'s map-code parameter.
 
-## 2. Font size of the move numbers ☐
+## 2. Font size of the move numbers ☑
 
-- A number picker next to the **D.E.P.P.** checkbox (bookmarklet), and in the
-  header of the local UI. It sets the font size of the move numbers on the map,
+- A number picker `Zugnummern` next to the **D.E.P.P.** checkbox (bookmarklet),
+  and `Schriftgröße der Zugnummern` in the local UI's settings. It sets the font size of the move numbers on the map,
   for the plan and for past moves.
-- Kept in the settings (`localStorage`), the same for all games.
+- Kept in the settings (`localStorage`), the same for all games: 1–40 px,
+  default 3 (as before).
 
 ## 3. Turning the D.E.P.P. off per game ☐
 

@@ -113,11 +113,26 @@ function start() {
         { className: 'depp-switch' },
         '| ',
         el('label', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P. ', input),
+        ' ',
+        numberSizeBox(),
         '\n',
       );
       box.insertBefore(item, box.querySelector('.draw-wiedad'));
     }
     input.checked = storage.isActive();
+  }
+
+  // Font size of the move numbers on the D.E.P.P. map; kept until changed.
+  function numberSizeBox() {
+    const { min, max } = storage.NUMBER_SIZE;
+    const box = el('input', { type: 'number', min, max, value: storage.getSettings().numberSize, style: { width: '3.5em' } });
+    box.addEventListener('change', () => {
+      const numberSize = storage.clampNumberSize(box.value);
+      box.value = numberSize;
+      storage.saveSettings({ ...storage.getSettings(), numberSize });
+      if (redraw) redraw();
+    });
+    return el('label', { title: 'Schriftgröße der Zugnummern auf der Karte des D.E.P.P. (Pixel)' }, 'Zugnummern ', box);
   }
 
   // --- hiding and disabling the page's own map controls ---

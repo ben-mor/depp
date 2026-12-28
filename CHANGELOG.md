@@ -9,6 +9,8 @@ What changed in each release, newest first. Before a release, see
   start field is no longer allowed, the same as on the server (#3). The plan
   check reports it as a vector error, and the pilot stops before sending it.
 - A changelog, and a step for it in the release checklist.
+- The font size of the move numbers on the map can be set: "Zugnummern" next
+  to the D.E.P.P. checkbox on the game page, and in the local UI's settings.
 
 ## 0.3.4 (2026-12-28)
 

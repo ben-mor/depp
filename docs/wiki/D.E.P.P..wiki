@@ -28,14 +28,14 @@ Geprüft wurde die Crash-Berechnung an über 16.000 echten Crashs aus gespeicher
 
 = Was zeigt er? =
 
-Neben ''NA:WIEDAD?'' erscheint auf der Spielseite ein Kästchen '''D.E.P.P.'''. Ist es an, ersetzt der D.E.P.P. die Karte durch seine eigene:
+Neben ''NA:WIEDAD?'' erscheint auf der Spielseite ein Kästchen '''D.E.P.P.''', dahinter ''Zugnummern'' mit der Schriftgröße der Zugnummern auf seiner Karte. Ist das Kästchen an, ersetzt der D.E.P.P. die Karte durch seine eigene:
 
 * die Meldung oben, mit den Links ''Aktualisieren'' und ''Vergiss den D.E.P.P.'',
 * alle Checkpoints und das Ziel: erreicht, geplant oder nicht geplant. Erreichte werden blass gezeichnet, per Häkchen kannst du jeden hervorheben oder blass machen,
 * ''Verlauf:'' pro Spieler ein Häkchen für den ganzen Verlauf (sonst nur der letzte Zug) und ▲ ▼ für die Reihenfolge auf der Karte,
 * die Karte mit einem Rand, der zeigt, in welchen Zeilen und Spalten die Checkpoints liegen,
 * deine Planung als gestrichelte Linie, der erste Fehler in Rot,
-* winzige Zugnummern an jedem Punkt, lesbar, wenn du mit der Browser-Lupe (Strg und +) nah heranzoomst.
+* Zugnummern an jedem Punkt. Sie sind zuerst winzig, lesbar mit der Browser-Lupe (Strg und +); mit ''Zugnummern'' stellst du sie größer.
 
 Die Meldung steht außerdem immer unter der Statuszeile des Spiels, auch wenn das Kästchen aus ist.
 

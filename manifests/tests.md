@@ -44,7 +44,7 @@ into `planCheck.test.mjs`.
 | `pilotLog.test.mjs` | the pilot log: every code reads back as the text it stands for, day keys and names, pruning to 7 calendar days, the daily space check (✖ from 50 %, days dropped from 75 %), moving the 0.3.3 log |
 | `orderMarks.test.mjs` | the marks in the game lists: which notes give which mark (orders, unclear orders, stop tags; 151452-b) |
 | `push.test.mjs` | turted push (fake WebSocket and timers): `yourTurn`, or `otherMoved` with me as next; the frames of `152503-probe.jsonl` replayed: IDENT with the login, a turn for every "my turn"; reconnect with growing delay, not after `close()`; garbage frames ignored |
-| `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache |
+| `apiClient.test.mjs` | mock transport: key header, limit parameter, 401 handling, 24 h cache; settings defaults (game limit, simplified map, move-number size 3 px, kept between 1 and 40) |
 | `gameList.test.mjs` | sorting of the `Dran` column |
 | `bookmarklet.test.mjs` | page colours (`rgb(…)` → API format), game id from the path, player colours from the `Farben` cells, Karopapier's map colours per letter and cell edge, normal and pinned bookmark |
 
