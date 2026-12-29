@@ -11,7 +11,7 @@ behaviour of the server. UI in German, code in English.
 | 2 | A bookmarklet loads the D.E.P.P. from GitHub Pages into the game page `www.karopapier.de/spiele/{id}`. Same origin, so no CORS, no proxy, no key. A `D.E.P.P.` switch shows the game view in place of the page's map. See [bookmarklet](bookmarklet.md). Replaced the userscript (2026-12-14). Phase 1 stays for testing and debugging. | Everyone, with one bookmark |
 
 The logic (map, rules, crash, plan check) and the game view are the same in
-both phases. Phase 1 adds login, game list and settings around it; phase 2
+both phases. Phase 1 adds login and game list around it; phase 2
 puts the game view into the game page.
 
 D.E.P.P. planned nothing up to 0.3.4. Its only writes then: repairing a plan broken by the app's
@@ -21,13 +21,13 @@ in planned moves up to the move the user chose, only while its button on a
 list page is pressed, and keeps its `#depp-…` note tags (0.3.0); a stop for
 an error leaves its reason in the note (0.3.2), and the game lists mark the
 games with an order (0.3.3) and, in red, those where it stopped for an error
-(`#depp-gestoppt-…`, 0.3.4). Unreleased since 0.3.4: the move rules know the server's finish rule for games
+(`#depp-gestoppt-…`, 0.3.4). 0.4.0: the move rules know the server's finish rule for games
 without checkpoints (no finish after a start field, [rules](rules.md)), and the
 creator's tags in the game's comment switch it off in parts ([limits](limits.md)),
 and the map is a plan editor that writes the plan on `Planung speichern`
 ([planner](planner.md)). The wiki page (updated by Ben with 0.3.0,
-2026-12-26; the draft `docs/wiki/D.E.P.P..wiki` has the 0.3.2–0.3.4 additions and the unreleased finish rule
-since 2026-12-28, the live page not yet) introduces the autopilot as "der andere D.E.P.P."
+2026-12-26; the draft `docs/wiki/D.E.P.P..wiki` has the 0.3.2–0.4.0 additions
+(finish rule, creator tags, planner), the live page not yet) introduces the autopilot as "der andere D.E.P.P."
 and says how to put him at the wheel: only with an order on the map and the
 list page button, at most the ordered moves; an impossible move, used-up moves
 or a Bordfunk of someone else give the wheel back. Its "Was er nie tut" keeps:
