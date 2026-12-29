@@ -50,8 +50,8 @@ The script adds one checkbox to the draw settings of the game page
 Same markup as its neighbours (`| <label title="Dein Ergebener Planungs Prüfer">D.E.P.P. <input type="checkbox" class="js-depp-box"></label>`).
 After it, `Zugnummern` with a number field (1–40, default 3): the font size of
 the move numbers on the D.E.P.P. map in CSS pixels ([render](render.md)), kept
-in `depp.settings` until changed, the same setting as in the local UI (Ben,
-2026-12-28). A change redraws the map at once.
+in `depp.settings` until changed, the same setting as above the map in the local UI (Ben,
+2026-12-28; `mapOptions.js`). A change redraws the map at once.
 
 The game's creator can change this ([limits](limits.md)): with `#keine-deppen`
 nothing is added (no switch, no status line, no view); with

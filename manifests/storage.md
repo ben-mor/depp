@@ -35,7 +35,7 @@ Username and password are never stored. In phase 1 the user enters only the key.
 - `getGameSettings(gameId) / saveGameSettings(gameId, settings)`
 - `cacheGet(name) / cacheSet(name, data)` – returns `null` when older than 24 h
 - `isActive() / setActive(on)` – the bookmarklet's switch
-- `clearCache()` – the "Cache leeren" button in the standalone settings
+- `clearCache()` – the `Cache leeren` button in the local UI's header
 - `clearAll()` – logout, and `Vergiss den D.E.P.P.` in the bookmarklet: removes every `depp.*` key, nothing else
 
 Every access is wrapped in try/catch. If storage is blocked (private window),

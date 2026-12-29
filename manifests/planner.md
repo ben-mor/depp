@@ -93,7 +93,7 @@ While the plan has unsaved changes:
   orange ring and the pilot's menu entries: in their place `Erst die Planung
   speichern, dann darf der D.E.P.P. ans Steuer.`;
 - leaving the page shows the browser's warning; `Aktualisieren`, the take-back
-  button, and in the local UI `Spieleliste`, `Einstellungen` and `Abmelden`
+  button, and in the local UI `Spieleliste` and `Abmelden`
   ask first: `Deine Planung ist noch nicht gespeichert. Änderungen verwerfen?`
 - In the bookmarklet the changes survive a rebuild of the view (e.g. the page
   changed its colours) until the game is loaded again. A change of the game

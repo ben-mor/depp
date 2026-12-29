@@ -4,7 +4,6 @@ import { el, clear } from './dom.js';
 import { loginScreen } from './login.js';
 import { gameListScreen } from './gameList.js';
 import { gameView } from './gameView.js';
-import { settingsScreen } from './settings.js';
 import { logoutDialog } from './logout.js';
 import { loadGame } from '../data.js';
 import { createPilot, PILOT_CSS } from './pilotButton.js';
@@ -21,7 +20,7 @@ export function startApp({ root, client }) {
     { hidden: true },
     el('button', { type: 'button', onclick: () => mayDrop() && showList() }, 'Spieleliste'),
     refreshButton,
-    el('button', { type: 'button', onclick: () => mayDrop() && showSettings() }, 'Einstellungen'),
+    el('button', { type: 'button', onclick: emptyCache, title: 'Löscht die gespeicherten Karten und Spielerdaten (24 Stunden), sonst nichts.' }, 'Cache leeren'),
     el('button', { type: 'button', onclick: () => mayDrop() && askLogout() }, 'Abmelden'),
   );
   const header = el('header', {}, el('h1', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P.'), nav);
@@ -89,7 +88,7 @@ export function startApp({ root, client }) {
     return guarded(async () => {
       loading('Lade Spiele …');
       const games = await client.listGames(storage.getSettings().gameLimit);
-      list = gameListScreen({ games, myId: storage.getUser().id, onOpen: showGame });
+      list = gameListScreen({ games, myId: storage.getUser().id, onOpen: showGame, onLimit: showList });
       show(list);
       markList();
     });
@@ -101,7 +100,7 @@ export function startApp({ root, client }) {
       const game = await loadGame(client, gameId);
       const myId = storage.getUser().id;
       const onOrder = (count) => mayDrop() && orderWithText(client, gameId, count).then((text) => showGame(gameId, text));
-      const { view, draw, isDirty } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text), onOrder, numberBox: true });
+      const { view, draw, isDirty } = gameView({ game, myId, client, notice, onRepaired: (text) => showGame(gameId, text), onOrder, mapOptions: true });
       show(view, { inGame: true });
       unsaved = isDirty;
       redraw = draw;
@@ -110,8 +109,13 @@ export function startApp({ root, client }) {
     });
   }
 
-  function showSettings() {
-    show(settingsScreen());
+  // Only the 24 h cache of maps and player data (manifest: storage); the
+  // key, the settings and the per-game choices stay.
+  function emptyCache(event) {
+    storage.clearCache();
+    const button = event.currentTarget;
+    button.textContent = 'Cache geleert';
+    setTimeout(() => { button.textContent = 'Cache leeren'; }, 2000);
   }
 
   function logout(message) {

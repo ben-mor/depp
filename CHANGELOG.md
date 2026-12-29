@@ -32,8 +32,10 @@ What changed in each release, newest first. Before a release, see
   check reports it as a vector error, and the pilot stops before sending it.
 - A changelog, and a step for it in the release checklist.
 - The font size of the move numbers on the map can be set: "Zugnummern" next
-  to the D.E.P.P. checkbox on the game page; in the local UI above the map in
-  the game view and in the settings.
+  to the D.E.P.P. checkbox on the game page; in the local UI above the map.
+- Local UI: no settings screen any more. "Zugnummern" and "Vereinfachte
+  Kartendarstellung" sit above the map, "Anzahl Spiele in der Liste" at the
+  top of the game list, "Cache leeren" next to "Abmelden".
 - The game's creator can switch the D.E.P.P. off in the comment ("Bemerkung"):
   `#keine-deppen` (not at all), `#keine-depp-piloten` (no pilot),
   `#keine-depp-plaene` (no checker; only the number of moves for the pilot,

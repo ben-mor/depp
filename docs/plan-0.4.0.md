@@ -29,7 +29,8 @@ stay green after every step. Ben leaves the details to Claude. Done:
 ## 2. Font size of the move numbers ☑
 
 - A number picker `Zugnummern` next to the **D.E.P.P.** checkbox (bookmarklet),
-  and `Schriftgröße der Zugnummern` in the local UI's settings. It sets the font size of the move numbers on the map,
+  and above the map in the local UI's game view (the settings screen is gone:
+  its options moved to where they are used). It sets the font size of the move numbers on the map,
   for the plan and for past moves.
 - Kept in the settings (`localStorage`), the same for all games: 1–40 px,
   default 3 (as before).

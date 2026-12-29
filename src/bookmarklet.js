@@ -11,7 +11,7 @@ import { loadGame } from './data.js';
 import * as storage from './storage.js';
 import { el } from './ui/dom.js';
 import { gameView } from './ui/gameView.js';
-import { numberSizeBox } from './ui/numberSize.js';
+import { numberSizeBox, simpleMapBox } from './ui/mapOptions.js';
 import { CHECK_COLOR, ERROR_COLOR } from './colors.js';
 import { gameIdFromPath, isListPage, pageColors, withColors, creditLine } from './pageData.js';
 import { orderWithText } from './pilot.js';
@@ -203,19 +203,9 @@ function start() {
   function links() {
     return [
       el('button', { type: 'button', className: 'link', onclick: () => current && mayDrop() && load(current.gameId) }, 'Aktualisieren'),
-      simpleMapBox(),
+      simpleMapBox(() => redraw && redraw(), 'link-box'),
       el('button', { type: 'button', className: 'link', onclick: forget, title: 'Löscht alles, was der D.E.P.P. hier gespeichert hat, und lädt die Seite neu.' }, 'Vergiss den D.E.P.P.'),
     ];
-  }
-
-  // "Vereinfachte Kartendarstellung": all walls green; kept until changed.
-  function simpleMapBox() {
-    const box = el('input', { type: 'checkbox', checked: storage.getSettings().simpleMap });
-    box.addEventListener('change', () => {
-      storage.saveSettings({ ...storage.getSettings(), simpleMap: box.checked });
-      if (redraw) redraw();
-    });
-    return el('label', { className: 'link-box', title: 'Zeigt alle Wände grün.' }, box, ' Vereinfachte Kartendarstellung');
   }
 
   function renderView() {

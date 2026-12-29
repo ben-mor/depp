@@ -6,7 +6,7 @@ import { applyRepair, repairTexts } from '../planRepair.js';
 import { drawGame, targetColors, dullColors, fieldAtPoint } from '../render.js';
 import { parseOrder, menuEntries, menuTexts, orderTarget } from '../autopilot.js';
 import { targetStatus, FINISH } from '../targets.js';
-import { numberSizeBox } from './numberSize.js';
+import { numberSizeBox, simpleMapBox } from './mapOptions.js';
 import { getGameSettings, saveGameSettings, getSettings } from '../storage.js';
 import { layerSettings, layerList } from './gameSettings.js';
 import { deppLimits, limitTexts } from '../limits.js';
@@ -146,10 +146,10 @@ function planBar(editor, { onUndo, onRedo, onClear, onSave }, saving) {
 // moves (0 = take it back); without it there are no pilot entries.
 // editor: the planner's state from an earlier view of the same load (so a
 // redraw keeps unsaved changes); a new one otherwise.
-// numberBox: the font size box for the move numbers above the map (local UI;
-// the bookmarklet has it next to its checkbox).
+// mapOptions: the map's display options above the map (local UI; the
+// bookmarklet has them next to its switch and in its links).
 // Returns { view, draw, editor, isDirty }.
-export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder: orderGiven = null, editor: given = null, numberBox = false }) {
+export function gameView({ game, myId, extra = null, client = null, onRepaired = () => {}, notice = null, onOrder: orderGiven = null, editor: given = null, mapOptions = false }) {
   const noticeSlot = el('div');
   const showNotice = (text) => noticeSlot.replaceChildren(text ? el('p', { className: 'repair-notice', role: 'status' }, text) : '');
   showNotice(notice);
@@ -313,7 +313,7 @@ export function gameView({ game, myId, extra = null, client = null, onRepaired =
     listSlot,
     orderLine(order, limits.noPilot ? orderGiven : onOrder, limits.noPilot),
     layerList({ gameId: game.id, players: game.players, myId, onChange: () => draw() }),
-    el('div', { className: 'map-tools' }, barSlot, numberBox ? numberSizeBox(() => draw()) : null),
+    el('div', { className: 'map-tools' }, barSlot, mapOptions ? numberSizeBox(() => draw()) : null, mapOptions ? simpleMapBox(() => draw()) : null),
     area,
   );
   view.addEventListener('click', closeMenu);

@@ -8,7 +8,15 @@ Phase 1 (standalone, for testing and debugging) has the full UI below. Phase 2 (
 
 ### Header (always visible after login)
 
-`D.E.P.P.` | `Spieleliste` | `Aktualisieren` (only in the game view) | `Einstellungen` | `Abmelden`
+`D.E.P.P.` | `Spieleliste` | `Aktualisieren` (only in the game view) | `Cache leeren` | `Abmelden`
+
+There is no settings screen (Ben, 2026-12-28): each D.E.P.P. setting sits
+where it is used. They are only D.E.P.P. settings, never server settings,
+kept in `depp.settings` ([storage](storage.md)).
+
+`Cache leeren` removes only the 24 h cache of maps and player data
+(`clearCache()`); the key, the settings and the per-game choices stay. The
+button says `Cache geleert` for two seconds. `Abmelden` removes all of it.
 
 `Aktualisieren` loads the open game again (moves, plan, players) and checks it
 anew. The day map still comes from the 24 h cache.
@@ -21,8 +29,9 @@ anew. The day map still comes from the 24 h cache.
 
 ### Game list (`gameList.js`)
 
-Loads as many games as set in the settings (default 25). Table, click on a
-header sorts, click again reverses.
+At the top, `Anzahl Spiele in der Liste [n]` (1–500, default 25): how many
+games are loaded; a change saves it and loads the list again. Table, click on
+a header sorts, click again reverses.
 
 | Column | Content | Default sort |
 |---|---|---|
@@ -55,24 +64,17 @@ The map is the [planner](planner.md): next fields, the map menu with
   checkpoint list: per player colour, checkbox with the name (all moves / only
   the last move), ▲ ▼ for the layer order. Left = top layer. Saved per game
   ([storage](storage.md)). Above the map, so it stays visible on wide maps.
-- `Zugnummern [n]` (`numberSize.js`, local UI only; the bookmarklet has it next
-  to its switch): the font size of the move numbers, right of the planner's
-  buttons above the map, so it can be changed while planning; redraws at once.
-  Same setting as in the settings screen.
+- Map options (`mapOptions.js`, local UI only; the bookmarklet has them next
+  to its switch and in its links), right of the planner's buttons above the
+  map, so they can be changed while planning; a change redraws at once:
+  - `Zugnummern [n]`: the font size of the move numbers, 1–40, default 3 (CSS
+    pixels, [render](render.md));
+  - `Vereinfachte Kartendarstellung`: checkbox, default off; all walls green.
 - Plan repair ([plan-repair](plan-repair.md)): its hints under the status line
   and one button (`Plan reparieren` / `Notiz ergänzen` / `Notiz aufräumen`).
   Writes only on the click; after writing the game is loaded and checked again.
 - Canvas from [render](render.md), fixed tile size; the map area scrolls when the map is bigger than the window.
 - Player colours: from the API; in the bookmarklet as shown on the page.
-
-### Settings (`settings.js`)
-
-Only D.E.P.P. settings, never server settings.
-
-- `Anzahl Spiele in der Liste`: number, default 25.
-- `Vereinfachte Kartendarstellung`: checkbox, default off; all walls green. Same setting as the checkbox in the bookmarklet view.
-- `Schriftgröße der Zugnummern`: number 1–40, default 3 (CSS pixels); the move numbers on the map ([render](render.md)). Same setting as `Zugnummern` above the map in the game view and next to the bookmarklet's switch.
-- Button `Cache leeren` (map and player data, see 24 h cache).
 
 No colour settings: the map uses Karopapier's colours ([map](map.md)),
 the checkmark is `#00A000`.
