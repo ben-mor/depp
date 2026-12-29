@@ -8,18 +8,17 @@ Phase 1 (standalone, for testing and debugging) has the full UI below. Phase 2 (
 
 ### Header (always visible after login)
 
-`D.E.P.P.` | `Spieleliste` | `Aktualisieren` (only in the game view) | `Cache leeren` | `Abmelden`
+`D.E.P.P.` | `Spieleliste` | `Aktualisieren` (only in the game view) | `Abmelden`
 
 There is no settings screen (Ben, 2026-12-28): each D.E.P.P. setting sits
 where it is used. They are only D.E.P.P. settings, never server settings,
 kept in `depp.settings` ([storage](storage.md)).
 
-`Cache leeren` removes only the 24 h cache of maps and player data
-(`clearCache()`); the key, the settings and the per-game choices stay. The
-button says `Cache geleert` for two seconds. `Abmelden` removes all of it.
+There is nothing cached, so no `Cache leeren` (0.4.1). `Abmelden` removes
+everything the D.E.P.P. stored.
 
 `Aktualisieren` loads the open game again (moves, plan, players) and checks it
-anew. The day map still comes from the 24 h cache.
+anew, with its map.
 
 ### Login (`login.js`)
 

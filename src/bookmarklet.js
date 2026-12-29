@@ -50,6 +50,7 @@ const client = createClient({ transport: sameOriginTransport });
 const NOT_HERE = 'Öffne ein Spiel oder die Spieleliste, dann hilft dir der D.E.P.P.';
 
 function start() {
+  storage.tidy();
   let current = null; // { gameId, state: 'loading' | 'ready' | 'error', game, user, result, error }
   let host = null;
   let shadow = null;

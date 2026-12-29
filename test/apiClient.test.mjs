@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient, ApiError } from '../src/api/client.js';
 import { loadGame as loadGameData } from '../src/data.js';
-import { cacheGet, cacheSet, clearAll, getSettings, saveSettings, clampNumberSize } from '../src/storage.js';
+import { clearAll, getSettings, saveSettings, clampNumberSize, tidy, getGameSettings, saveGameSettings, itemNames, readItem, writeItem } from '../src/storage.js';
+
+const names = () => itemNames('').sort();
 import { loadGame } from './helpers.mjs';
 
 // A fake server: answers from a table of paths, records every call.
@@ -50,37 +52,37 @@ test('logout deletes the key with DELETE', async () => {
   assert.equal(calls[0].method, 'DELETE');
 });
 
-test('day map is cached, night map is always fetched with the game', async () => {
+test('every game load brings its map, nothing is cached', async () => {
   clearAll();
   const day = loadGame(152362);
-  const { transport, calls } = mockTransport({
-    '/api/games/152362?players=1&moves=1&mapcode=1': day,
-    '/api/games/152362?players=1&moves=1': { ...day, map: { ...day.map, code: undefined } },
-  });
+  const { transport, calls } = mockTransport({ '/api/games/152362?players=1&moves=1&mapcode=1': day });
   const client = createClient({ transport });
   await loadGameData(client, 152362);
   const second = await loadGameData(client, 152362);
-  assert.deepEqual(calls.map((c) => c.path), [
-    '/api/games/152362?players=1&moves=1&mapcode=1',
-    '/api/games/152362?players=1&moves=1',
-  ]);
+  assert.deepEqual(calls.map((c) => c.path), Array(2).fill('/api/games/152362?players=1&moves=1&mapcode=1'));
   assert.equal(second.map.code, day.map.code);
-
-  const night = loadGame(150844);
-  const nightServer = mockTransport({ '/api/games/150844?players=1&moves=1&mapcode=1': night });
-  const nightClient = createClient({ transport: nightServer.transport });
-  await loadGameData(nightClient, 150844);
-  await loadGameData(nightClient, 150844);
-  assert.equal(nightServer.calls.length, 2);
-  assert.ok(nightServer.calls.every((c) => c.path.endsWith('&mapcode=1')));
+  assert.deepEqual(names(), []);
 });
 
-test('cache entries expire after 24 hours', () => {
+test('tidy: the old map cache goes, game settings not seen for 30 days go', () => {
   clearAll();
-  const now = Date.now();
-  cacheSet('x', 42, now);
-  assert.equal(cacheGet('x', now + 1000), 42);
-  assert.equal(cacheGet('x', now + 25 * 60 * 60 * 1000), null);
+  const now = Date.UTC(2026, 11, 29, 12);
+  const day = 24 * 60 * 60 * 1000;
+  writeItem('cache.map.152362', { savedAt: 1, data: { night: 0, code: 'XX' } });
+  saveGameSettings(1, { full: {} }, now - 31 * day);
+  saveGameSettings(2, { full: {} }, now - 30 * day);
+  writeItem('game.3', { full: {} }); // from before `seen`
+  saveSettings({ gameLimit: 30 });
+  tidy(now);
+  assert.deepEqual(names(), ['game.2', 'game.3', 'settings']);
+  assert.equal(readItem('game.3').seen, '2026-12-29');
+  // Reading the settings marks them as seen today, once a day.
+  getGameSettings(2, now);
+  assert.equal(readItem('game.2').seen, '2026-12-29');
+  tidy(now + 30 * day);
+  assert.deepEqual(names(), ['game.2', 'game.3', 'settings']);
+  tidy(now + 31 * day);
+  assert.deepEqual(names(), ['settings']);
 });
 
 test('settings default to 25 games', () => {

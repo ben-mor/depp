@@ -3,6 +3,27 @@
 What changed in each release, newest first. Before a release, see
 [docs/release-checklist.md](docs/release-checklist.md).
 
+## 0.4.1 (2026-12-29)
+
+### Fixed
+
+- The D.E.P.P. filled the browser's storage on karopapier.de: it kept a copy of
+  the map for every game it loaded and never removed it (1.3 MB after a few
+  weeks). Maps are no longer stored; the old copies are removed at the next
+  start. The pilot's load after a move leaves the map out, it never needs it.
+- The pilot's log uses UTC days, so a change of time zone neither splits nor
+  repeats a day, and the daily memory check runs once per UTC day. Times are
+  still shown in local time; entries of the last days before the update show
+  shifted by the zone's offset until they are pruned.
+
+### Changed
+
+- Old storage is tidied: a game's view settings go after 30 days unseen (all
+  at once when the site's storage is 75 % full), and once a month the pilot
+  drops its state for games without an order any more (e.g. the order was
+  deleted in the app, or the game ended).
+- Local UI: no "Cache leeren" any more, there is no cache.
+
 ## 0.4.0 (2026-12-29)
 
 ### Fixed

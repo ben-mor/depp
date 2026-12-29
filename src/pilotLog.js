@@ -1,5 +1,5 @@
 // The autopilot's log (manifest: autopilot, "The log"; storage: depp.pilot.log.*).
-// One localStorage key per day, `depp.pilot.log.YYYY-MM-DD` (local date):
+// One localStorage key per day, `depp.pilot.log.YYYY-MM-DD` (UTC date):
 //   { n: { gameId: name }, e: [[secondsSinceMidnight, gameId, code, data], …] }
 // oldest entry first. A line is stored as a number from the catalogue below
 // and its data; the German text is made again when the log is shown. Code -1:
@@ -126,22 +126,18 @@ export function lineText(code, data = '') {
 
 // --- the day keys ---
 
-const pad = (n) => String(n).padStart(2, '0');
-export function dayOf(ms) {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+// Days are UTC days (Ben, 2026-12-29): a change of time zone neither splits
+// nor repeats a day, and the daily check runs once per UTC day. The times
+// are shown in local time.
+export const dayOf = (ms) => storage.utcDay(ms);
 function midnight(day) {
   const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d).getTime();
+  return Date.UTC(y, m - 1, d);
 }
-// The first day kept: 7 calendar days before today, so the oldest entry is
-// at most 7 days 23:59 old (Ben, 2026-12-28).
+// The first day kept: 7 days before today, so the oldest entry is at most
+// 7 days 23:59 old (Ben, 2026-12-28).
 function firstDay(now) {
-  const d = new Date(now);
-  d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() - LOG_DAYS);
-  return dayOf(d.getTime());
+  return dayOf(midnight(dayOf(now)) - LOG_DAYS * 24 * 60 * 60 * 1000);
 }
 
 // [secondsSinceMidnight, gameId, code, data] of one entry on its day.
@@ -185,14 +181,21 @@ function migrate() {
   for (const [day, value] of byDay) writeDay(day, value);
 }
 
-// Once a day (the first write of a day): days before the 7 go; from 75 % of
-// the space on also the oldest days before today, one by one, until it is
-// below. Then a line says how much space the D.E.P.P. and the whole page use.
+// Once a day (the first write of a day): days before the 7 go, and so do
+// game settings not seen for 30 days (storage.tidy). From 75 % of the space
+// on all game settings go at once, then the oldest days before today, one by
+// one, until it is below. Then a line says how much space the D.E.P.P. and
+// the whole page use.
 function daily(now) {
   const first = firstDay(now);
   const today = dayOf(now);
   for (const day of days()) if (day < first) storage.removeItem(DAY_KEY + day);
+  storage.tidy(now);
   let used = storage.usage();
+  if (used.all >= QUOTA * DROP_AT) {
+    storage.clearGameSettings();
+    used = storage.usage();
+  }
   let dropped = 0;
   for (const day of days()) {
     if (used.all < QUOTA * DROP_AT || day >= today) break;

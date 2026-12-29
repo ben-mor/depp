@@ -142,7 +142,9 @@ stays anyway.
    `Der D.E.P.P. hat grad nix zu tun und steht pfeifend in der Ecke.` (Ben),
    and the run waits for the next round. If no game has a tag any more, the
    run ends as in step 2 above.
-2. For each of them, load the game fresh (map from the 24 h cache).
+2. For each of them, load the game fresh, with its map. The load after an
+   action (did the move arrive, the crash, whose turn, the note) leaves the map
+   out: it never looks at it (Ben, 2026-12-29).
 3. **Bordfunk check** (below). A message from another player: stop.
 4. **Position check.** The plan must go on from exactly where I stand: the
    plan entry the [plan-check](plan-check.md) anchors on must have my current
@@ -300,14 +302,21 @@ does not know, and the log of 0.3.3).
 | 30–32 | orders the run skips: 30 two tags, 31 `#depp-fuer-0-zuege` (data: the tag), 32 not my game | | yes |
 | -1 | the text as stored | the text | |
 
-**Daily check** (at the first write of a day, Ben 2026-12-28): the days before
-the 7 are removed. From 75 % of the space on, the oldest days before today go
+**Daily check** (at the first write of a UTC day, Ben 2026-12-28 / 2026-12-29): the days before
+the 7 are removed, and so are game settings not seen for 30 days ([storage](storage.md), `tidy`). From 75 % of the space on, all game settings go at once, then the oldest days before today
 too, one by one, until the site is below 75 %. Then the first line of the day
 says how many characters the D.E.P.P. (`depp.*`) and the whole site use in
 localStorage, against about 5 million (browsers allow about that per site; on
 karopapier.de the page's own data counts too), and how many days had to go.
 From 50 % on the line gets the ✖. The site's own keys are only counted, never
 touched; today's log is never dropped by the check (only if a write fails).
+
+**Monthly check** (Ben, 2026-12-29): at the start of the first round in a new
+UTC month (`depp.pilot.checked`), every `depp.pilot.{gameId}` entry is checked
+with one load of its game, without the map. It goes when the game is finished,
+I am not in it, its note has no order tag any more (deleted in the app), or the
+game is gone (404). On another error (network) it stays until the next month.
+Nothing is logged.
 
 ## Bordfunk check
 

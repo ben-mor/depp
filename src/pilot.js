@@ -18,7 +18,7 @@ export async function giveOrder(client, gameId, count) {
   const note = fresh.notes || '';
   if (count > 0) {
     await client.saveNote(gameId, setOrder(note, count));
-    storage.setPilot(gameId, { since: lastTime(fresh), moved: false });
+    storage.setPilot(gameId, { since: lastTime(fresh) });
   } else {
     await client.saveNote(gameId, removeOrder(note));
     storage.clearPilot(gameId);
@@ -68,10 +68,10 @@ export { runTexts } from './pilotLog.js';
 
 // After an action: where in the saved plan the car is now, and my move count,
 // so a plan that repeats driven moves stays clear (autopilot.planPositions).
-function remember(gameId, pilot, before, after, myId, at, moved) {
+function remember(gameId, pilot, before, after, myId, at) {
   const moves = (findPlayer(after, myId).moves || []).length;
-  const old = pilot || { since: lastTime(before), moved: false };
-  storage.setPilot(gameId, { ...old, moved: old.moved || moved, ...at, moves });
+  const { moved, ...old } = pilot || { since: lastTime(before) }; // moved: written up to 0.4.0, never read
+  storage.setPilot(gameId, { ...old, ...at, moves });
 }
 
 const myTurn = (game, myId) => Boolean(game.next && game.next.id === myId);
@@ -108,9 +108,9 @@ async function driveOnce(client, me, gameId, budget) {
   }
   if (d.action === 'crash') {
     await client.crash(gameId);
-    const after = await loadGame(client, gameId);
+    const after = await reload(client, gameId);
     if (!crashedAsPlanned(after, me.id, d.entry)) return stopFor(client, gameId, stopTexts.crashElsewhere);
-    remember(gameId, pilot, game, after, me.id, d.at, false);
+    remember(gameId, pilot, game, after, me.id, d.at);
     return { line: logLine.crashed(d.entry), again: myTurn(after, me.id), left: budget };
   }
   // start or move
@@ -122,8 +122,8 @@ async function driveOnce(client, me, gameId, budget) {
     if (!(error instanceof ApiError) || error.status === 0) throw error;
     return stopFor(client, gameId, stopTexts.refused(error.status));
   }
-  const after = await loadGame(client, gameId);
-  remember(gameId, pilot, game, after, me.id, d.at, true);
+  const after = await reload(client, gameId);
+  remember(gameId, pilot, game, after, me.id, d.at);
   if (!arrived(after, me.id, d.entry, before)) return stopFor(client, gameId, stopTexts.notArrived);
   if (d.finished) {
     await stopOrder(client, gameId, stopNote(stopTexts.finished));
@@ -142,8 +142,32 @@ async function driveOnce(client, me, gameId, budget) {
   return { line: logLine.moved(d.action, d.entry, shown), again: myTurn(after, me.id), left };
 }
 
+// The load after an action only looks at my moves, my rank, whose turn it is
+// and the note, never the map: so without it (Ben, 2026-12-29).
+const reload = (client, gameId) => client.getGame(gameId, false);
+
+// Once a UTC month (Ben, 2026-12-29): pilot entries left behind go, e.g. when
+// the order was deleted in the app's note, or the game finished or was
+// deleted. One load per entry, without the map. On another error (network)
+// the entry stays until the next month.
+const CHECKED = 'pilot.checked';
+export async function checkPilotEntries(client, myId, now = Date.now()) {
+  const month = storage.utcDay(now).slice(0, 7);
+  if (storage.readItem(CHECKED) === month) return;
+  storage.writeItem(CHECKED, month);
+  for (const gameId of storage.pilotGames()) {
+    try {
+      const game = await client.getGame(gameId, false);
+      if (game.finished || !findPlayer(game, myId) || !parseOrder(game.notes)) storage.clearPilot(gameId);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) storage.clearPilot(gameId);
+    }
+  }
+}
+
 // One round. Returns { state: 'sulk' | 'idle' | 'worked', log: [{ gameId, name, code, data, text, error }] }.
 export async function runRound(client, me) {
+  await checkPilotEntries(client, me.id);
   let notes = null;
   try {
     notes = notesById(await client.listNotes());

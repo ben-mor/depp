@@ -25,9 +25,10 @@ games with an order (0.3.3) and, in red, those where it stopped for an error
 without checkpoints (no finish after a start field, [rules](rules.md)), and the
 creator's tags in the game's comment switch it off in parts ([limits](limits.md)),
 and the map is a plan editor that writes the plan on `Planung speichern`
-([planner](planner.md)). The wiki page (updated by Ben with 0.3.0,
-2026-12-26; the draft `docs/wiki/D.E.P.P..wiki` has the 0.3.2–0.4.0 additions
-(finish rule, creator tags, planner), the live page not yet) introduces the autopilot as "der andere D.E.P.P."
+([planner](planner.md)). 0.4.1: nothing is cached any more, and old storage is tidied
+([storage](storage.md)). The wiki page (updated by Ben with 0.4.0,
+2026-12-29; the draft `docs/wiki/D.E.P.P..wiki` adds one sentence of 0.4.1,
+"räumt Altes selbst weg", the live page not yet) introduces the autopilot as "der andere D.E.P.P."
 and says how to put him at the wheel: only with an order on the map and the
 list page button, at most the ordered moves; an impossible move, used-up moves
 or a Bordfunk of someone else give the wheel back. Its "Was er nie tut" keeps:
@@ -45,7 +46,7 @@ Measured with `probe/cors-probe.mjs` on 2026-12-06: the API sends no
 | Manifest | Source | Purpose |
 |---|---|---|
 | [api-client](api-client.md) | `src/api/` | All server calls, one place |
-| [storage](storage.md) | `src/storage.js` | Key, settings, 24 h cache in `localStorage` |
+| [storage](storage.md) | `src/storage.js` | Key, settings, pilot state and log in `localStorage`; tidying |
 | [map](map.md) | `src/map.js`, `src/colors.js` | Parse map code, field types, Karopapier's colours |
 | [rules](rules.md) | `src/rules.js` | Allowed vectors, wall test |
 | [crash](crash.md) | `src/crash.js` | Reset point, exactly like the server |

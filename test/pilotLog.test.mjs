@@ -4,7 +4,7 @@ import { logLine, lineText, runTexts, addPilotLog, getPilotLog, dayOf, RAW, CODE
 import { stopTexts } from '../src/autopilot.js';
 import * as storage from '../src/storage.js';
 
-const at = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min).getTime();
+const at = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h, min);
 const reset = () => storage.clearAll();
 
 test('log codes: every stop, skip and move reads back as the same text', () => {
@@ -107,4 +107,29 @@ test('log: the one-key log of 0.3.3 moves into the day keys as texts', () => {
   ]);
   assert.equal(storage.readItem('pilot.log'), null);
   reset();
+});
+
+test('log: days are UTC days, whatever the time zone (one space line per UTC day)', () => {
+  reset();
+  const late = at(2026, 12, 28, 23, 30);
+  const early = at(2026, 12, 29, 0, 30);
+  addPilotLog([{ t: late, gameId: 1, name: 'A', code: CODES.move, data: '1,1,1' }], late);
+  addPilotLog([{ t: early, gameId: 1, name: 'A', code: CODES.move, data: '2,1,0' }], early);
+  addPilotLog([{ t: early + 60000, gameId: 1, name: 'A', code: CODES.move, data: '3,1,0' }], early + 60000);
+  assert.deepEqual(storage.itemNames('pilot.log.').sort(), ['pilot.log.2026-12-28', 'pilot.log.2026-12-29']);
+  const log = getPilotLog();
+  assert.equal(log.filter((entry) => entry.gameId === 0).length, 2);
+  assert.deepEqual(log.filter((entry) => entry.gameId === 1).map((entry) => entry.t), [early + 60000, early, late]);
+});
+
+test('log: from 75 % on all game settings go at once, before any day of the log', () => {
+  reset();
+  const now = at(2026, 12, 28, 10);
+  addPilotLog([{ t: at(2026, 12, 27, 10), gameId: 1, name: 'A', code: CODES.move, data: '1,1,1' }], at(2026, 12, 27, 10));
+  // Game settings of about 8 % of the space, the rest of the page about 70 %.
+  for (let id = 1; id <= 4; id++) storage.saveGameSettings(id, { full: {}, ballast: 'x'.repeat(QUOTA * 0.02) }, now);
+  storage.writeItem('ballast', 'x'.repeat(QUOTA * 0.7));
+  addPilotLog([], now);
+  assert.deepEqual(storage.itemNames('game.'), []);
+  assert.deepEqual(storage.itemNames('pilot.log.').sort(), ['pilot.log.2026-12-27', 'pilot.log.2026-12-28']);
 });

@@ -133,7 +133,7 @@ from today's game view ([ui](ui.md), [render](render.md)):
 | Proxy transport | same-origin transport |
 | Game list | not needed: one game per page |
 | Settings | none; only `Aktualisieren`, `Vereinfachte Kartendarstellung` and `Vergiss den D.E.P.P.` in the view |
-| 24 h cache | yes, in `localStorage` of karopapier.de, every key prefixed `depp.` |
+| Storage | `localStorage` of karopapier.de, every key prefixed `depp.`; no cache ([storage](storage.md)) |
 
 - Not logged in (`401`): the view says `Melde dich bei Karopapier an, dann klick nochmal auf den D.E.P.P.`
 - A page that is not a game: no checkbox; a short note in the corner
@@ -143,7 +143,7 @@ from today's game view ([ui](ui.md), [render](render.md)):
 
 Removes everything the D.E.P.P. stored on karopapier.de: every `localStorage`
 key starting with `depp.` (switch state, game settings, checkpoint choices,
-cached maps and games). Nothing else: no Karopapier data, no cookie, no other
+the pilot's state and log). Nothing else: no Karopapier data, no cookie, no other
 key. Then it reloads the page, which also unloads the script, the switch and
 the view; the page is back to how Karopapier left it.
 

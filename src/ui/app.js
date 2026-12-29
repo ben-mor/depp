@@ -13,6 +13,7 @@ import * as storage from '../storage.js';
 import { plannerTexts } from '../planner.js';
 
 export function startApp({ root, client }) {
+  storage.tidy();
   const main = el('main');
   const refreshButton = el('button', { type: 'button', hidden: true }, 'Aktualisieren');
   const nav = el(
@@ -20,7 +21,6 @@ export function startApp({ root, client }) {
     { hidden: true },
     el('button', { type: 'button', onclick: () => mayDrop() && showList() }, 'Spieleliste'),
     refreshButton,
-    el('button', { type: 'button', onclick: emptyCache, title: 'Löscht die gespeicherten Karten und Spielerdaten (24 Stunden), sonst nichts.' }, 'Cache leeren'),
     el('button', { type: 'button', onclick: () => mayDrop() && askLogout() }, 'Abmelden'),
   );
   const header = el('header', {}, el('h1', { title: 'Dein Ergebener Planungs Prüfer' }, 'D.E.P.P.'), nav);
@@ -107,15 +107,6 @@ export function startApp({ root, client }) {
       refreshButton.onclick = () => mayDrop() && showGame(gameId);
       draw();
     });
-  }
-
-  // Only the 24 h cache of maps and player data (manifest: storage); the
-  // key, the settings and the per-game choices stay.
-  function emptyCache(event) {
-    storage.clearCache();
-    const button = event.currentTarget;
-    button.textContent = 'Cache geleert';
-    setTimeout(() => { button.textContent = 'Cache leeren'; }, 2000);
   }
 
   function logout(message) {

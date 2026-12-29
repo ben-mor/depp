@@ -3,6 +3,8 @@
 
 const PREFIX = 'depp.';
 const DAY_MS = 24 * 60 * 60 * 1000;
+// A game's view settings go when the D.E.P.P. has not seen them for this many days.
+export const GAME_DAYS = 30;
 const memory = new Map();
 
 export const DEFAULT_SETTINGS = { gameLimit: 25, simpleMap: false, numberSize: 3 };
@@ -72,25 +74,48 @@ export const saveSettings = (settings) => write('settings', settings);
 export const isActive = () => read('active') === true;
 export const setActive = (on) => write('active', on);
 
-export const getGameSettings = (gameId) => read(`game.${gameId}`);
-export const saveGameSettings = (gameId, settings) => write(`game.${gameId}`, settings);
-
-export function cacheGet(name, now = Date.now()) {
-  const entry = read(`cache.${name}`);
-  return entry && now - entry.savedAt < DAY_MS ? entry.data : null;
+// The UTC day of a time, YYYY-MM-DD (the pilot's log and `seen` below).
+const pad = (n) => String(n).padStart(2, '0');
+export function utcDay(ms) {
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
-export function cacheSet(name, data, now = Date.now()) {
-  write(`cache.${name}`, { savedAt: now, data });
+// A game's view settings carry `seen`, the last UTC day the D.E.P.P. read or
+// wrote them; written at most once a day (Ben, 2026-12-29).
+export function getGameSettings(gameId, now = Date.now()) {
+  const saved = read(`game.${gameId}`);
+  const today = utcDay(now);
+  if (saved && saved.seen !== today) write(`game.${gameId}`, { ...saved, seen: today });
+  return saved;
+}
+export const saveGameSettings = (gameId, settings, now = Date.now()) => write(`game.${gameId}`, { ...settings, seen: utcDay(now) });
+const isGameKey = (name) => /^game\.\d+$/.test(name);
+export const clearGameSettings = () => removeWhere(isGameKey);
+
+// At every start and the pilot's daily check: the map cache of 0.4.0 and
+// before goes (`cache.*`), and so do game settings not seen for GAME_DAYS
+// days. Settings from before `seen` count as seen today.
+export function tidy(now = Date.now()) {
+  removeWhere((name) => name.startsWith('cache.'));
+  const today = utcDay(now);
+  const oldest = utcDay(now - GAME_DAYS * DAY_MS);
+  for (const name of names().filter(isGameKey)) {
+    const saved = read(name);
+    if (!saved || typeof saved !== 'object') removeWhere((n) => n === name);
+    else if (!saved.seen) write(name, { ...saved, seen: today });
+    else if (saved.seen < oldest) removeWhere((n) => n === name);
+  }
 }
 
-export const clearCache = () => removeWhere((name) => name.startsWith('cache.'));
 export const clearAll = () => removeWhere(() => true);
 
-// Autopilot (manifest: autopilot): per game { since, moved }, and the run's log.
+// Autopilot (manifest: autopilot): per game { since, plan, reached, moves }, and the run's log.
 export const getPilot = (gameId) => read(`pilot.${gameId}`);
 export const setPilot = (gameId, value) => write(`pilot.${gameId}`, value);
 export const clearPilot = (gameId) => removeWhere((name) => name === `pilot.${gameId}`);
+// The games with a pilot entry.
+export const pilotGames = () => names().filter((name) => /^pilot\.\d+$/.test(name)).map((name) => Number(name.slice(6)));
 // Plain access for the pilot's log (pilotLog.js), which keeps one key per day.
 export const readItem = (name) => read(name);
 export const writeItem = (name, value) => write(name, value);

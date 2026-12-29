@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { giveOrder, runRound, runTexts } from '../src/pilot.js';
+import { giveOrder, runRound, runTexts, checkPilotEntries } from '../src/pilot.js';
+import * as storage from '../src/storage.js';
 import { bordfunk, stopTexts } from '../src/autopilot.js';
 import { ApiError } from '../src/api/client.js';
 import { simMove, simShowmap, possiblesOf } from '../scripts/lib/simGame.mjs';
@@ -25,7 +26,7 @@ function fakeClient(plan, notes = '', { next = { id: 1, name: 'Didi' } } = {}) {
     calls,
     listNotes: async () => [{ id: ID, text: game.notes }],
     listGames: async () => [{ id: ID, name: game.name, next: { id: ME.id }, finished: false }],
-    getGame: async () => copy(),
+    getGame: async (id, withMap) => { calls.push(['load', withMap]); return copy(); },
     saveNote: async (id, text) => { calls.push(['note', text]); game.notes = text; },
     move: async (id, m, msg) => {
       calls.push(['move', `${m.x},${m.y}`, msg]);
@@ -190,4 +191,49 @@ test('the move into the finish: no Bordfunk, no stop tag, ends the order', async
   assert.deepEqual(me.moves.slice(-2).map((m) => [m.x, m.y, m.msg]), [[48, 17, undefined], [0, 1, undefined]]);
   assert.equal(game.notes, 'Plan fertig D');
   assert.deepEqual(round.log.map((l) => [l.text, l.error]), [['Zug nach 48,17. Beendet: Der D.E.P.P. ist dann mal ins Ziel gefahren.', false]]);
+});
+
+test('the load after a move leaves out the map; the entry keeps no `moved`', async () => {
+  const client = fakeClient(PLAN, '#depp-fuer-2-zuege');
+  storage.setPilot(ID, { since: '', moved: true });
+  await runRound(client, ME);
+  // giveOrder was not used: the round loads with the map, moves, and loads again without it.
+  const loads = client.calls.filter((c) => c[0] === 'load').map((c) => c[1]);
+  assert.deepEqual(loads.slice(-2), [true, false]);
+  const entry = storage.getPilot(ID);
+  assert.equal('moved' in entry, false);
+  assert.equal(entry.moves > 0, true);
+  storage.clearPilot(ID);
+});
+
+test('once a month the pilot entries left behind go', async () => {
+  const games = {
+    1: { finished: false, notes: '#depp-fuer-3-zuege', players: [{ id: ME.id }] }, // still ordered: stays
+    2: { finished: false, notes: 'nur eine Notiz', players: [{ id: ME.id }] }, // order deleted in the app
+    3: { finished: true, notes: '#depp-fuer-3-zuege', players: [{ id: ME.id }] }, // game over
+    4: { finished: false, notes: '#depp-fuer-3-zuege', players: [{ id: 99 }] }, // I am not in it
+  };
+  const loaded = [];
+  const client = {
+    getGame: async (id, withMap) => {
+      loaded.push([id, withMap]);
+      if (id === 5) throw new ApiError(404, 'gone');
+      if (id === 6) throw new ApiError(0, 'offline');
+      return games[id];
+    },
+  };
+  for (const id of [1, 2, 3, 4, 5, 6]) storage.setPilot(id, { since: '' });
+  const now = Date.UTC(2027, 0, 1, 8);
+  await checkPilotEntries(client, ME.id, now);
+  assert.deepEqual(storage.pilotGames().sort(), [1, 6]);
+  assert.ok(loaded.every(([, withMap]) => withMap === false));
+  // Not again in the same month.
+  storage.setPilot(2, { since: '' });
+  await checkPilotEntries(client, ME.id, now + 20 * 24 * 60 * 60 * 1000);
+  assert.deepEqual(storage.pilotGames().sort(), [1, 2, 6]);
+  // The next month: 6 answers again and has no order, 2 still has none.
+  games[6] = { finished: false, notes: '', players: [{ id: ME.id }] };
+  await checkPilotEntries({ getGame: async (id) => (id === 6 ? games[6] : games[id]) }, ME.id, Date.UTC(2027, 1, 1, 8));
+  assert.deepEqual(storage.pilotGames(), [1]);
+  for (const id of [1]) storage.clearPilot(id);
 });

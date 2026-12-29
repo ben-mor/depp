@@ -18,7 +18,7 @@ Browsers do not allow setting `User-Agent` from page code, hence the header in p
 |---|---|---|
 | `checkUser()` | `GET /api/user/check` | validate key, get own `id`, `login`, `color` |
 | `listGames(limit)` | `GET /api/games?mine=1&limit={limit}` | game list; `limit` from settings, default 25 |
-| `getGame(id, withMap)` | `GET /api/games/{id}?players=1&moves=1` (`&mapcode=1` when the map is not cached) | moves, players, colours, `zzz`, `planned-moves`, `possibles`, map code |
+| `getGame(id, withMap)` | `GET /api/games/{id}?players=1&moves=1` (`&mapcode=1` when `withMap`: every load for the view and the pilot's decision; not the pilot's load after an action) | moves, players, colours, `zzz`, `planned-moves`, `possibles`, map code |
 | `getMap(mapId)` | `GET /api/maps/{mapId}?mapcode=true` | map code |
 | `deleteKey()` | `DELETE /api/key` | only on logout, if the user agrees |
 | `savePlan(id, entries)` | `PUT /api/planned-moves/{id}`, body `[{x, y, xv, yv}, …]` (values as strings, as in the docs) | [plan-repair](plan-repair.md), only on the user's click |
@@ -37,8 +37,7 @@ For the [autopilot](autopilot.md), both transports (phase 1 through the proxy wi
 No other endpoints. No writes except `deleteKey`, the two plan-repair writes and the autopilot's.
 Writes send `Content-Type: application/json`.
 
-Phase 2 (bookmarklet) uses only `getGame` (through the 24 h map cache, like
-phase 1) and `checkUser()`. `checkUser` is needed there to know which player is
+Phase 2 (bookmarklet) uses only `getGame` (like phase 1) and `checkUser()`. `checkUser` is needed there to know which player is
 "me" (`id`); it works with the login cookie.
 
 ## Tests
