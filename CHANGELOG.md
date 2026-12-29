@@ -11,6 +11,8 @@ What changed in each release, newest first. Before a release, see
   geplant angekommen" (the server parks the car after the finish). It now ends
   quietly, without a Bordfunk, and the log says `Beendet: Der D.E.P.P. ist dann
   mal ins Ziel gefahren.`
+- The move numbers of past moves on the map now match the app: the start is
+  move 1 and a crash is no move (before, every crash added one).
 
 ### Added
 

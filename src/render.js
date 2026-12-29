@@ -4,6 +4,7 @@ import { fieldAt, charAt } from './map.js';
 import { fieldColor, edgeColor, DARK_COLOR, EDGE_COLOR, ERROR_COLOR, ORDER_COLOR, NEXT_COLORS, NEXT_ALPHA, STOP_POINT_COLOR, STOP_POINT_ALPHA } from './colors.js';
 import { isCrashEntry } from './crash.js';
 import { isRestart } from './entries.js';
+import { historyNumbers } from './planRepair.js';
 import { targetAt, FINISH } from './targets.js';
 
 const CHECKPOINT_COLORS = {
@@ -140,8 +141,8 @@ function drawSegments(ctx, list, size, color, dashed) {
   ctx.setLineDash([]);
 }
 
-// Small numbers next to the nodes: turn (index in the move list, start = 0)
-// or plan step. Their font size (CSS pixels) is a setting, 3 by default (about a
+// Small numbers next to the nodes: the move number as in the app (start = 1,
+// crash entries none; historyNumbers) or the plan step. Their font size (CSS pixels) is a setting, 3 by default (about a
 // third of a tile, so only readable when zoomed in).
 // Moves are labelled above right of the node, plan steps below right, so both
 // stay readable where the plan starts at the current position.
@@ -174,7 +175,9 @@ function drawLabels(ctx, map, labels, size, fontSize) {
 }
 
 function drawPlayer(ctx, map, player, size, showFull, labels) {
-  const numbered = (player.moves || []).map((entry, index) => ({ ...entry, number: index }));
+  const moves = player.moves || [];
+  const numbers = historyNumbers(moves);
+  const numbered = moves.map((entry, index) => ({ ...entry, number: numbers[index] }));
   const all = segments(map, numbered);
   const shown = showFull ? all : all.slice(-1);
   drawSegments(ctx, shown, size, `#${player.color}`, false);

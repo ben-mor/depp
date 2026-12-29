@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { parseMap } from '../src/map.js';
 import { dropPlayed } from '../src/planCheck.js';
-import { analyzePlan, moveNumbers, addTag, removeTag, parseTags, applyRepair, samePlan, repairTexts } from '../src/planRepair.js';
+import { analyzePlan, moveNumbers, historyNumbers, addTag, removeTag, parseTags, applyRepair, samePlan, repairTexts } from '../src/planRepair.js';
 import { createClient } from '../src/api/client.js';
-import { loadGameForPlan, loadPlan, BEN } from './helpers.mjs';
+import { loadGameForPlan, loadPlan, loadGame, BEN } from './helpers.mjs';
 import { appSave } from '../scripts/lib/appSave.mjs';
 
 function analyzeFixture(name, note = '') {
@@ -392,4 +392,19 @@ test('a tag without fields where fields are needed is replaced', () => {
   const { analysis } = game152508('c', 'x #app-plan-moves-eaten-10-4');
   assert.equal(analysis.label, 'Notiz ergänzen');
   assert.equal(analysis.write.note, `x\n${ROUTE_152508}`);
+});
+
+test('past moves: numbered as the app does, start = 1, crash entries none', () => {
+  // 151672: the app says Ben 53 moves (57 entries, 4 crashes), Foley 54 (60, 6).
+  const game = loadGame(151672);
+  const last = (name) => {
+    const player = game.players.find((p) => p.name === name);
+    const numbers = historyNumbers(player.moves);
+    assert.equal(numbers[0], 1);
+    player.moves.forEach((entry, index) => assert.equal(numbers[index] === null, entry.crash === 1));
+    return Math.max(...numbers.filter((n) => n !== null));
+  };
+  assert.equal(last('Ben Mor'), 53);
+  assert.equal(last('Foley'), 54);
+  for (const player of game.players) assert.equal(last(player.name), player.moveCount);
 });

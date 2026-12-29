@@ -180,6 +180,14 @@ const texts = {
   movesStale: (tag) => `In der Notiz steht ${tag}, aber an der Stelle verschluckt die App nichts mehr.`,
 };
 
+// The move numbers of a player's past moves, as the app and the server count
+// them (Ben, 2026-12-29, 151672: moveCount = entries − crash entries): placing
+// the car on the start is move 1, a crash entry is no move and gets null.
+export function historyNumbers(moves) {
+  let move = 0;
+  return moves.map((entry) => (isCrashEntry(entry) ? null : ++move));
+}
+
 // The app's move numbers (Ben, 2026-12-14, 151806-a): only real moves count.
 // The plan's start entry (where the player stands) and crash restarts
 // (vector (0, 0)) are no moves and get null. Before the first move of the game

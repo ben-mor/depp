@@ -24,8 +24,10 @@ Used by the standalone UI and the bookmarklet's game view.
 6. **Numbers**: small numbers (white outline) next to every drawn node; their
    font size is a setting (`numberSize`, CSS pixels, default 3: about a third
    of a tile, only readable when zoomed in). Moves above right, in the player's
-   colour: the index in the move list (start = 0; crash entries count, a crash
-   uses up a turn). Plan steps below right, in the own colour: the app's move
+   colour: the move number as the app and the server count it
+   (`historyNumbers` in [plan-repair](plan-repair.md); Ben, 2026-12-29,
+   fixture `151672`): placing the car on the start is move 1, crash entries
+   get none (the server's `moveCount` = entries − crash entries). Plan steps below right, in the own colour: the app's move
    number as in the messages; the start entry, restarts and put-back moves
    get none. Ben's wish, 2026-12-09; app numbers since 2026-12-14. The big red
    number at an error is that entry's move number (none for a wrong restart:

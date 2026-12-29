@@ -34,6 +34,7 @@ Format: `GET /api/games/{id}?mapcode=1&players=1&moves=1`.
 | 151388 | yes | ZZZ 2, Ben | plan 151388-a starts at the reset point of a crash not recorded yet |
 | 152393 | yes | test game, map 2, ZZZ 2, Ben | app bug "respawn point eaten", plans 152393-a/b/c with snapshots (planned repair: manifest in the stash "plan-repair manifests") |
 | 152533 | yes | CCC 7, ZZZ 27, Ben, new game, never planned; snapshot 152533-a | a game without a plan: neither `planned-moves` nor `notes` in the game data (not even empty) |
+| 151672 | yes | ZZZ 7, 5 players with crashes; snapshot and plan 151672-a | move numbers of past moves: the app says Ben 53 (57 entries, 4 crashes), Foley 54 (60, 6) = `moveCount` |
 | 56294 | | CCC, ZZZ 0 | KingT blocked by mAvErICk (2011-08) and by HANSA, admin relocation (2011-12) |
 | 56261 | | CCC, ZZZ 0 | admin relocation ("von Didi versetzt") |
 | 56270 | | CCC, ZZZ 0 | many crashes, admin relocation |

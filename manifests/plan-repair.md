@@ -281,6 +281,10 @@ Shown under the check result, in normal text colour, the button after them.
 | Changed meanwhile | `Plan oder Notiz haben sich inzwischen geändert. Der D.E.P.P. hat nichts geschrieben und neu geprüft.` |
 | Write failed | `Speichern fehlgeschlagen (PUT /api/notes/{id}, Status N).` – names the failing request |
 
+Past moves are numbered by `historyNumbers(moves)`: placing the car is move 1,
+crash entries get `null`, as the app and the server's `moveCount` count them
+(fixture `151672`); the map draws them ([render](render.md)).
+
 Move numbers in all messages stay those of the **stored** plan (what the app
 shows, see "Numbering" in [plan-check](plan-check.md)); the put-back entries
 get no numbers of their own (in the stored plan they are one restart, no move). The map draws
