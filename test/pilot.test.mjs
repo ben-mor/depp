@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { giveOrder, runRound, runTexts, checkPilotEntries } from '../src/pilot.js';
 import * as storage from '../src/storage.js';
-import { bordfunk, stopTexts } from '../src/autopilot.js';
+import { stopTexts } from '../src/autopilot.js';
 import { ApiError } from '../src/api/client.js';
 import { simMove, simShowmap, possiblesOf } from '../scripts/lib/simGame.mjs';
 
@@ -28,9 +28,10 @@ function fakeClient(plan, notes = '', { next = { id: 1, name: 'Didi' } } = {}) {
     listGames: async () => [{ id: ID, name: game.name, next: { id: ME.id }, finished: false }],
     getGame: async (id, withMap) => { calls.push(['load', withMap]); return copy(); },
     saveNote: async (id, text) => { calls.push(['note', text]); game.notes = text; },
-    move: async (id, m, msg) => {
-      calls.push(['move', `${m.x},${m.y}`, msg]);
-      const status = simMove(game, ME.id, { xpos: m.x, ypos: m.y, xvec: m.xv, yvec: m.yv, movemessage: msg });
+    // `extra`: anything handed in beyond the move, e.g. a Bordfunk text. Must stay empty.
+    move: async (id, m, ...extra) => {
+      calls.push(['move', `${m.x},${m.y}`, extra]);
+      const status = simMove(game, ME.id, { xpos: m.x, ypos: m.y, xvec: m.xv, yvec: m.yv });
       game.next = next;
       if (status !== 200) throw new ApiError(status, 'refused');
     },
@@ -64,9 +65,7 @@ test('an order drives the plan: moves, the planned crash, the plan end', async (
     `${runTexts.moved(e(14, 2), 0)} ${runTexts.stopped(stopTexts.planEnd)}`,
   ]);
   const moves = client.calls.filter((c) => c[0] === 'move');
-  assert.equal(moves[0][2], bordfunk.first(ME.login));
-  assert.equal(moves[1][2], null);
-  assert.equal(moves[8][2], bordfunk.last(ME.login));
+  assert.deepEqual(moves.map((m) => m[2]), moves.map(() => [])); // no Bordfunk, ever
   assert.equal(client.game.notes, '');
   assert.equal((await runRound(client, ME)).state, 'sulk');
 });
@@ -130,7 +129,7 @@ test('my turn again after the move: the next move in the same round', async () =
     `${runTexts.moved(e(19, 1), 0)} ${runTexts.stopped(stopTexts.done)}`,
   ]);
   const moves = client.calls.filter((c) => c[0] === 'move');
-  assert.deepEqual(moves.map((m) => m[2]), [bordfunk.first(ME.login), null, bordfunk.last(ME.login)]);
+  assert.deepEqual(moves.map((m) => m[2]), [[], [], []]);
   assert.equal(client.game.notes, 'Plan A');
   // A normal end: no ✖ in the log.
   assert.deepEqual(round.log.map((l) => l.error), [false, false, false]);
@@ -143,17 +142,16 @@ test('my turn again, but the note reads back stale: never more moves than ordere
   const round = await runRound(client, ME);
   const moves = client.calls.filter((c) => c[0] === 'move');
   assert.equal(moves.length, 2);
-  assert.equal(moves[1][2], bordfunk.last(ME.login));
   assert.equal(round.log[1].text, `${runTexts.moved(e(16, 1), 0)} ${runTexts.stopped(stopTexts.done)}`);
 });
 
-test('a wrong plan: drive to the last possible move, the lousy-plan text as its Bordfunk', async () => {
+test('a wrong plan: drive to the last possible move, the lousy-plan text into the note', async () => {
   // 14,1 → 16,1, then a jump the car can't make.
   const wrongPlan = [e(13, 1, 0, 0), e(14, 1, 1, 0), e(16, 1, 2, 0), e(25, 1, 9, 0)];
   const client = fakeClient(wrongPlan, 'Plan A\n#depp-fuer-9-zuege', { next: { id: ME.id, name: ME.login } });
   const round = await runRound(client, ME);
   const moves = client.calls.filter((c) => c[0] === 'move');
-  assert.deepEqual(moves.map((m) => [m[1], m[2]]), [['14,1', bordfunk.first(ME.login)], ['16,1', stopTexts.lousy]]);
+  assert.deepEqual(moves.map((m) => [m[1], m[2]]), [['14,1', []], ['16,1', []]]);
   assert.equal(round.log[1].text, `${runTexts.moved(e(16, 1), 0)} ${runTexts.stopped(stopTexts.lousy)}`);
   assert.equal(client.game.notes, `Plan A\n#depp-gestoppt-lausig: ${stopTexts.lousy}`);
   assert.deepEqual(round.log.map((l) => l.error), [false, true]);
@@ -179,15 +177,16 @@ test('the move into the finish: no Bordfunk, no stop tag, ends the order', async
     listGames: async () => [{ id: game.id, name: game.name, next: { id: ME.id }, finished: false }],
     getGame: async () => copy(),
     saveNote: async (id, text) => { calls.push(['note', text]); game.notes = text; },
-    move: async (id, m, msg) => {
-      calls.push(['move', `${m.x},${m.y}`, msg]);
-      const status = simMove(game, ME.id, { xpos: m.x, ypos: m.y, xvec: m.xv, yvec: m.yv, movemessage: msg });
+    // `extra`: anything handed in beyond the move, e.g. a Bordfunk text. Must stay empty.
+    move: async (id, m, ...extra) => {
+      calls.push(['move', `${m.x},${m.y}`, extra]);
+      const status = simMove(game, ME.id, { xpos: m.x, ypos: m.y, xvec: m.xv, yvec: m.yv });
       game.next = { id: 1411, name: 'ultimate' };
       if (status !== 200) throw new ApiError(status, 'refused');
     },
   };
   const round = await runRound(client, ME);
-  assert.deepEqual(calls[0], ['move', '48,17', null]);
+  assert.deepEqual(calls[0], ['move', '48,17', []]);
   assert.deepEqual(me.moves.slice(-2).map((m) => [m.x, m.y, m.msg]), [[48, 17, undefined], [0, 1, undefined]]);
   assert.equal(game.notes, 'Plan fertig D');
   assert.deepEqual(round.log.map((l) => [l.text, l.error]), [['Zug nach 48,17. Beendet: Der D.E.P.P. ist dann mal ins Ziel gefahren.', false]]);

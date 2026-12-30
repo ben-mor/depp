@@ -13,7 +13,6 @@ import { requireKey, getJson } from './lib/api.mjs';
 const BASE = 'https://www.karopapier.de';
 const FIXTURES = new URL('../test/fixtures/live/', import.meta.url);
 const REPLIES = new URL('../samples/move-test/', import.meta.url);
-const MESSAGE = 'Der D.E.P.P. darf auch mal einen Zug machen.';
 
 const gameId = Number(process.argv[2]);
 if (!gameId) {
@@ -75,7 +74,6 @@ async function ask(text) {
   return (await rl.question(`${text} `)).trim().toLowerCase();
 }
 
-let messageSent = false;
 for (;;) {
   console.log('\n— Spielstand —');
   const game = await loadGame('stand');
@@ -111,9 +109,8 @@ for (;;) {
   } else {
     const m = fastest(possibles, p.motion);
     path = `/move.php?GID=${gameId}&xpos=${m.x}&ypos=${m.y}&xvec=${m.xv}&yvec=${m.yv}`;
-    if (!messageSent) path += `&movemessage=${encodeURIComponent(MESSAGE)}`;
     what = `zug-${m.x}-${m.y}`;
-    console.log(`\nVorschlag: Zug nach ${m.x},${m.y} mit Vektor ${m.xv},${m.yv}${messageSent ? '' : ` und Bordfunk "${MESSAGE}"`}.`);
+    console.log(`\nVorschlag: Zug nach ${m.x},${m.y} mit Vektor ${m.xv},${m.yv}.`);
   }
   const choice = await ask('[Enter] senden, [f] einen unmöglichen Zug senden (Fehlerantwort ansehen), [q] Ende:');
   if (choice === 'q') break;
@@ -123,6 +120,5 @@ for (;;) {
     continue;
   }
   await call(path, what);
-  if (started) messageSent = true;
 }
 rl.close();

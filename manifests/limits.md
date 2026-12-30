@@ -43,8 +43,8 @@ a note in the corner; local UI: above the text).
   der D.E.P.P. nicht ans Steuer`, log code 22.
 - `#keine-depp-plaene`: the pilot drives the app's plan as saved, without
   check or repair (Ben: "blindly send the next move until the server refuses
-  the next one"). Where the car stands in the plan, the start, crashes, the
-  Bordfunk and the countdown work as usual; a planned move the server doesn't
+  the next one"). Where the car stands in the plan, the start, crashes and the
+  countdown work as usual; a planned move the server doesn't
   offer ends the order like a lousy plan (`lausig`).
 
 ## Not covered

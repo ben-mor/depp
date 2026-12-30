@@ -94,35 +94,17 @@ export const orderTarget = (plan, count) => plan.find((entry) => entry.number ==
 
 // --- Bordfunk ---
 
-export const bordfunk = {
-  first: (login) => `${login} hat den D.E.P.P. ans Steuer gelassen.`,
-  last: (login) => `Der D.E.P.P. hat ${login} das Steuer zurückgegeben.`,
-  only: () => 'Der D.E.P.P. darf auch mal einen Zug machen.',
-};
-
-const TAKES = / hat den D\.E\.P\.P\. ans Steuer gelassen\.$/;
-const GIVES_BACK = [
+// The D.E.P.P. writes no Bordfunk (since 0.4.2: other players found it a
+// nuisance, Ben, 2026-12-30). Up to 0.4.1 it did; those texts still stand in
+// running games, so they and the server's crash messages are no reason to stop.
+const OLD_DEPP_TEXTS = [
+  / hat den D\.E\.P\.P\. ans Steuer gelassen\.$/,
   /^Der D\.E\.P\.P\. hat .+ das Steuer zurückgegeben\.$/,
   /^Der D\.E\.P\.P\. darf auch mal einen Zug machen\.$/,
   /^Der D\.E\.P\.P\. wollte tun was der Plan ihm gesagt hat, aber der Plan war lausig\./,
 ];
 const SERVER = /^-:K.*K:-$/; // the server's own crash messages
-// Texts of any player's D.E.P.P. (and the server): no reason to stop.
-export const isDeppText = (msg) => [TAKES, ...GIVES_BACK, SERVER].some((pattern) => pattern.test(msg.trim()));
-
-// Does my D.E.P.P. hold the wheel, as the Bordfunk says? The latest of my own
-// messages decides: "… ans Steuer gelassen." yes; a text that gives the wheel
-// back, or anything I wrote myself, no; none at all, no. So the first-move
-// Bordfunk comes once per stint, not with every new order or after a stop
-// without a move, and the same in every tab and frame (Ben, 2026-12-26).
-export function deppAtWheel(moves) {
-  for (let i = (moves || []).length - 1; i >= 0; i--) {
-    const msg = (moves[i].msg || '').trim();
-    if (!msg || SERVER.test(msg)) continue;
-    return TAKES.test(msg);
-  }
-  return false;
-}
+export const isDeppText = (msg) => [...OLD_DEPP_TEXTS, SERVER].some((pattern) => pattern.test(msg.trim()));
 
 // Server time 'YYYY-MM-DD HH:MM:SS' compares as text.
 export const lastTime = (game) =>
@@ -231,15 +213,15 @@ export function planPositions(history, saved) {
 //   { action: 'skip', reason }            no order or an unclear one: nothing to do
 //   { action: 'stop', reason, note }      remove the order; `note` replaces the tag
 //                                         (the reason, '' for a normal end)
-//   { action: 'start', entry, message }   choose the start field
-//   { action: 'move', entry, message, last }
+//   { action: 'start', entry, last }     choose the start field
+//   { action: 'move', entry, last }
 //   { action: 'crash', entry }            let the server crash, entry = planned restart
-export function decide(game, myId, login, pilot = null) {
-  const d = decideAll(game, myId, login, pilot);
+export function decide(game, myId, pilot = null) {
+  const d = decideAll(game, myId, pilot);
   return d.action === 'stop' && d.note == null ? { ...d, note: stopNote(d.reason) } : d;
 }
 
-function decideAll(game, myId, login, pilot) {
+function decideAll(game, myId, pilot) {
   const order = parseOrder(game.notes);
   if (!order) return { action: 'skip', reason: 'Kein Auftrag.' };
   if (order.error) return { action: 'skip', reason: order.error };
@@ -262,7 +244,7 @@ function decideAll(game, myId, login, pilot) {
     if (positions.length === 1) start = positions[0];
   }
   const trimmed = start > 0 ? { ...game, 'planned-moves': saved.slice(start) } : game;
-  const d = decideOn(trimmed, myId, login, pilot, order, me, history);
+  const d = decideOn(trimmed, myId, pilot, order, me, history);
   return d.offset != null ? { ...d, at: { plan: key, reached: start + d.offset } } : d;
 }
 
@@ -275,7 +257,7 @@ function blindAnalysis(game, myId) {
   return { write: {}, plan: plan.map((entry, i) => ({ ...entry, number: numbers[i] })), result: { valid: null, kind: 'none' } };
 }
 
-function decideOn(game, myId, login, pilot, order, me, history) {
+function decideOn(game, myId, pilot, order, me, history) {
   const analysis = deppLimits(game).noPlans ? blindAnalysis(game, myId) : analyzeGame(game, myId);
   if (analysis.write.plan) return { action: 'stop', reason: stopTexts.repair };
   const plan = analysis.plan;
@@ -289,14 +271,14 @@ function decideOn(game, myId, login, pilot, order, me, history) {
   // check does not stop a move, `possibles` does. It only tells which move is
   // the last one still possible: the one before the step the check fails at
   // (a vector the car can't reach, a wall, a crash the plan gets wrong). That
-  // move carries the lousy-plan text as its Bordfunk and ends the order.
+  // move ends the order, with the lousy-plan text in the note.
   const failsAt = result.valid !== true && result.kind !== 'none' && result.kind !== 'dark' ? result.index ?? 1 : Infinity;
   const finish = (action, entry, offset, nextStep) => {
-    // The move into the finish ends the order quietly: no Bordfunk (Ben, 2026-12-28).
-    if (action === 'move' && finishes(game, history, entry)) return { action, entry, last: true, lousy: false, finished: true, message: null, offset };
+    // The move into the finish ends the order quietly (Ben, 2026-12-28).
+    if (action === 'move' && finishes(game, history, entry)) return { action, entry, last: true, lousy: false, finished: true, offset };
     const lousy = failsAt === nextStep && !(order.count === 1);
     const last = lousy || order.count === 1 || !plan.slice(nextStep - 1).some((e) => e.number != null);
-    return { action, entry, last, lousy, message: lousy ? stopTexts.lousy : message(history, last, login), offset };
+    return { action, entry, last, lousy, offset };
   };
 
   // Before the first move: plan entry 1 is the start field (move 1).
@@ -354,14 +336,6 @@ function refused(game, myId, entry) {
   });
   const text = carThere ? stopTexts.blocked : stopTexts.lousy;
   return { action: 'stop', reason: text, note: stopTexts.note(text) };
-}
-
-export function message(history, last, login) {
-  const first = !deppAtWheel(history);
-  if (first && last) return bordfunk.only();
-  if (first) return bordfunk.first(login);
-  if (last) return bordfunk.last(login);
-  return null;
 }
 
 // Does the move from the end of `history` to `entry` reach the finish (all

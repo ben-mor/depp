@@ -15,8 +15,8 @@ wenn man auf seinen Knopf klickt.
 Er zieht nicht von sich aus. Seit 0.3.0 fährt er die Planung nur, wenn man ihn
 auf der Karte ans Steuer lässt (`#depp-fuer-N-zuege` in der Notiz) und auf der
 Spieleliste den Knopf *Lass den D.E.P.P. ans Steuer* drückt, höchstens die
-erlaubten Züge. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück. Hört er
-wegen eines Fehlers auf, steht der Grund in der Notiz. Die Spieleliste
+erlaubten Züge. Schreibt jemand anderes im Bordfunk, gibt er das Steuer zurück;
+er selbst schreibt dort nie etwas. Hört er wegen eines Fehlers auf, steht der Grund in der Notiz. Die Spieleliste
 markiert die Spiele, in denen er einen Auftrag hat, und rot die, in denen er
 wegen eines Fehlers aufgehört hat.
 Wer ein Spiel erstellt, kann ihn in der Bemerkung verbieten: `#keine-deppen`

@@ -3,6 +3,16 @@
 What changed in each release, newest first. Before a release, see
 [docs/release-checklist.md](docs/release-checklist.md).
 
+## 0.4.2 (2026-12-30)
+
+### Changed
+
+- The pilot sends no Bordfunk any more: no "… hat den D.E.P.P. ans Steuer
+  gelassen.", no "… das Steuer zurückgegeben.", no lousy-plan text on its last
+  move. Other players found the messages a nuisance. Why it stopped still goes
+  into the note and the log. The texts older versions wrote are still
+  recognised, so another player's D.E.P.P. never stops yours.
+
 ## 0.4.1 (2026-12-29)
 
 ### Fixed

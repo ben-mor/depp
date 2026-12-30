@@ -43,9 +43,9 @@ export function createClient({ transport, getKey = () => null }) {
   const query = (values) => new URLSearchParams(Object.entries(values).filter(([, v]) => v != null)).toString();
 
   return {
-    // Hand in one move / the start field, optionally with a Bordfunk text.
-    move: (id, e, msg) => page(`/move.php?${query({ GID: id, xpos: e.x, ypos: e.y, xvec: e.xv, yvec: e.yv, movemessage: msg })}`),
-    chooseStart: (id, e, msg) => page(`/move.php?${query({ GID: id, startx: e.x, starty: e.y, movemessage: msg })}`),
+    // Hand in one move / the start field. Never with a Bordfunk text (0.4.2).
+    move: (id, e) => page(`/move.php?${query({ GID: id, xpos: e.x, ypos: e.y, xvec: e.xv, yvec: e.yv })}`),
+    chooseStart: (id, e) => page(`/move.php?${query({ GID: id, startx: e.x, starty: e.y })}`),
     // Lets the server do a due crash (as KaroRAUPE does).
     crash: (id) => page(`/showmap.php?${query({ GID: id })}`),
     // All my notes: [{ id: gameId, text }].

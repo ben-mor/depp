@@ -8,7 +8,7 @@ import { findPlayer } from './game.js';
 import * as storage from './storage.js';
 import { logLine, lineText } from './pilotLog.js';
 import {
-  parseOrder, setOrder, removeOrder, lastTime, decide, arrived, crashedAsPlanned, stopTexts, stopNote, message,
+  parseOrder, setOrder, removeOrder, lastTime, decide, arrived, crashedAsPlanned, stopTexts, stopNote,
 } from './autopilot.js';
 
 // The menu on the map: an order of `count` moves, or 0 to take it back.
@@ -98,13 +98,12 @@ async function driveGame(client, me, gameId) {
 async function driveOnce(client, me, gameId, budget) {
   const game = await loadGame(client, gameId);
   const pilot = storage.getPilot(gameId);
-  const d = decide(game, me.id, me.login, pilot);
+  const d = decide(game, me.id, pilot);
   if (d.action === 'skip') return parseOrder(game.notes) ? { line: logLine.skip(d.reason) } : {};
   if (d.action === 'stop') return stopFor(client, gameId, d.reason, d.note);
   if (budget != null && budget <= 0) return {};
   if (budget === 1 && (d.action === 'start' || d.action === 'move') && !d.last && !d.lousy && !d.finished) {
     d.last = true;
-    d.message = message(findPlayer(game, me.id).moves || [], true, me.login);
   }
   if (d.action === 'crash') {
     await client.crash(gameId);
@@ -116,8 +115,8 @@ async function driveOnce(client, me, gameId, budget) {
   // start or move
   const before = (findPlayer(game, me.id).moves || []).length;
   try {
-    if (d.action === 'start') await client.chooseStart(gameId, d.entry, d.message);
-    else await client.move(gameId, d.entry, d.message);
+    if (d.action === 'start') await client.chooseStart(gameId, d.entry);
+    else await client.move(gameId, d.entry);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status === 0) throw error;
     return stopFor(client, gameId, stopTexts.refused(error.status));

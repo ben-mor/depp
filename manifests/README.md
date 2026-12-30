@@ -26,9 +26,10 @@ without checkpoints (no finish after a start field, [rules](rules.md)), and the
 creator's tags in the game's comment switch it off in parts ([limits](limits.md)),
 and the map is a plan editor that writes the plan on `Planung speichern`
 ([planner](planner.md)). 0.4.1: nothing is cached any more, and old storage is tidied
-([storage](storage.md)). The wiki page (updated by Ben with 0.4.0,
-2026-12-29; the draft `docs/wiki/D.E.P.P..wiki` adds one sentence of 0.4.1,
-"räumt Altes selbst weg", the live page not yet) introduces the autopilot as "der andere D.E.P.P."
+([storage](storage.md)). 0.4.2: the D.E.P.P. sends no Bordfunk any more
+([autopilot](autopilot.md), "No Bordfunk"). The wiki page (updated by Ben with 0.4.0,
+2026-12-29; the draft `docs/wiki/D.E.P.P..wiki` adds "räumt Altes selbst weg"
+of 0.4.1 and drops the Bordfunk of 0.4.2, the live page not yet) introduces the autopilot as "der andere D.E.P.P."
 and says how to put him at the wheel: only with an order on the map and the
 list page button, at most the ordered moves; an impossible move, used-up moves
 or a Bordfunk of someone else give the wheel back. Its "Was er nie tut" keeps:

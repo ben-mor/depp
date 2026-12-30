@@ -164,10 +164,10 @@ stays anyway.
    never stops a move, `possibles` does (step 6). The check only tells which
    move is the last one still possible: the one right before the step where it
    fails (vector out of reach, a wall in the way, a crash the plan gets wrong;
-   not `dark`). That move carries the text `Der D.E.P.P. wollte tun was der Plan
-   ihm gesagt hat, aber der Plan war lausig. Darum bleibt der D.E.P.P. hier
-   stehen.` as its Bordfunk (instead of the usual one) and ends the order; the
-   tag is replaced by the same text in the note (see "Stop"). Where the check
+   not `dark`). That move ends the order, and the tag is replaced by the text
+   `Der D.E.P.P. wollte tun was der Plan ihm gesagt hat, aber der Plan war
+   lausig. Darum bleibt der D.E.P.P. hier stehen.` in the note (see "Stop";
+   up to 0.4.1 the move also carried it as Bordfunk). Where the check
    misses the error and the server refuses, the text goes into the note too
    (step 6).
    **Planned crash:** the next plan entry is a crash restart and the game has
@@ -187,8 +187,7 @@ stays anyway.
     round, everything checked again (Ben, 2026-12-26). The same after a
     planned crash. In a game where I am alone, that drives the whole order in
     one round. The pilot counts the moves the order still allows itself, so a
-    note read back stale never makes it drive more than ordered; on the last
-    one it sends the last Bordfunk. The move reply ("Danke. **X** kommt als
+    note read back stale never makes it drive more than ordered. The move reply ("Danke. **X** kommt als
     nächstes dran") names the next player too, but `next` in the game data is
     an id and needs no HTML.
 
@@ -326,9 +325,9 @@ The automatic moves stop when a Bordfunk appears that is not from a D.E.P.P.
 Looked at: every `msg` of another player on a move made after the order was
 given (the move count saved in `depp.pilot.{gameId}` at the menu click; if
 missing, e.g. the order was given in another browser: after my last move).
-Ignored: my own messages, the D.E.P.P. texts below with any login in them
-(all four, the lousy-plan text included: another player's D.E.P.P. starting,
-stopping or giving up never stops mine), and
+Ignored: my own messages, the texts a D.E.P.P. wrote up to 0.4.1 (see "No
+Bordfunk"; all four with any login in them, the lousy-plan text included:
+another player's D.E.P.P. starting, stopping or giving up never stops mine), and
 the server's crash messages (`-:K…K:-`, e.g. `-:KIch werde 4 Züge zurückgesetztK:-`).
 
 On such a message: stop; the log names the player.
@@ -350,9 +349,8 @@ and the first version of the pilot blamed a car that wasn't there. Since the nex
 the rule is in [rules](rules.md) ("Finish after a start field"), so the plan
 check already fails there and the pilot stops with the plan error.
 
-A Bordfunk needs a move, and here there is none, so the text goes into the note
-in place of the `#depp-fuer-…` tag (it shows in the app) and into the log on
-the list page (Ben, 2026-12-14).
+The text goes into the note in place of the `#depp-fuer-…` tag (it shows in
+the app) and into the log on the list page (Ben, 2026-12-14).
 
 ## Crash
 
@@ -377,7 +375,7 @@ So for a planned crash the D.E.P.P.:
 3. leaves the countdown as it is (a restart is not a move); the move after the
    restart is handed in next round as usual.
 
-No Bordfunk text of the D.E.P.P. on a crash; the server writes its own.
+On a crash the server writes its own Bordfunk (`-:K…K:-`).
 
 **Crash without a restart entry** (151452, ZZZ 0; Ben, 2026-12-28): when the
 reset point is the field the car stands on (always with ZZZ 0), the app stores
@@ -425,7 +423,7 @@ As in KaroRAUPE (`KaroAPI4J`, `KaroAPI.move` and `selectStartPosition`, read
 |---|---|
 | move | `GET /move.php?GID={id}&xpos={x}&ypos={y}&xvec={xv}&yvec={yv}` |
 | start field | `GET /move.php?GID={id}&startx={x}&starty={y}` |
-| Bordfunk | `&movemessage={text}` on either |
+| Bordfunk | `&movemessage={text}` on either; the D.E.P.P. never sends it (0.4.2) |
 
 Same origin with the login cookie, like every other call of the bookmarklet.
 
@@ -444,30 +442,23 @@ Tried on 152454 (2026-12-15, `scripts/move-test.mjs`, replies in `samples/move-t
   one: restarts come from the server.
 - `possibles` entries carry an extra `num`; not used.
 
-## Bordfunk texts
+## No Bordfunk
 
-A Bordfunk can only ride on a move (`movemessage`). The D.E.P.P. sends these
-texts and nothing else, never a chat or a direct message:
+**The D.E.P.P. sends no Bordfunk** (0.4.2; Ben, 2026-12-30: other players
+complained about the messages). Moves and the start field go to `move.php`
+without `movemessage`; it never writes a chat or a direct message either.
+What it has to say goes into the note (stops) and its log.
 
-| When | Text |
+Up to 0.4.1 it wrote these texts as Bordfunk on its moves; they still stand in
+running games, and `isDeppText` keeps recognising them so that another
+player's (older) D.E.P.P. never stops mine (Bordfunk check):
+
+| When (up to 0.4.1) | Text |
 |---|---|
-| first move while the wheel is not with the D.E.P.P. | `{login} hat den D.E.P.P. ans Steuer gelassen.` |
-| last move of an order (countdown to 0, or the plan's last move) | `Der D.E.P.P. hat {login} das Steuer zurückgegeben.` |
-| first and last at once (e.g. an order of one move) | `Der D.E.P.P. darf auch mal einen Zug machen.` (Ben) |
-| the last move a wrong plan still allows | `Der D.E.P.P. wollte tun was der Plan ihm gesagt hat, aber der Plan war lausig. Darum bleibt der D.E.P.P. hier stehen.` |
-
-**"First" comes from the Bordfunk, not from memory** (Ben, 2026-12-26): the
-wheel is with the D.E.P.P. when the latest of my own messages in the game is
-`… hat den D.E.P.P. ans Steuer gelassen.`; it is back with me after one of the
-three texts that give it back, after anything I wrote myself, or when there is
-none (the server's `-:K…K:-` does not count). So a new order while it still
-holds the wheel, or after a stop without a move, sends no second start text,
-and karopapier.de and the local UI agree. (The first version took it from
-`depp.pilot.{gameId}.moved`, reset by every order.)
-
-A stop without a move sends no Bordfunk (there is no move to carry it). The
-move into the finish sends none either: it ends the order quietly (Ben,
-2026-12-28; `finishes` tells it before the move).
+| first move while the wheel was not with the D.E.P.P. | `{login} hat den D.E.P.P. ans Steuer gelassen.` |
+| last move of an order | `Der D.E.P.P. hat {login} das Steuer zurückgegeben.` |
+| first and last at once | `Der D.E.P.P. darf auch mal einen Zug machen.` |
+| the last move a wrong plan still allows | `Der D.E.P.P. wollte tun was der Plan ihm gesagt hat, aber der Plan war lausig. …` |
 
 ## Server writes
 
@@ -504,7 +495,7 @@ frames can be tried without the real server.
   position check, the decision move / crash / stop, on the 152454 fixtures.
 - `test/pilot.test.mjs`: whole orders on a simulated 152454
   (`scripts/lib/simGame.mjs`: moves only from `possibles`, the crash through
-  `showmap.php`): moves with the Bordfunk texts, the planned crash back onto
+  `showmap.php`): moves without any Bordfunk, the planned crash back onto
   the plan's first field, plan end, countdown, a refused move, taking the order
   back, a repeating plan without memory.
 - `test/orderMarks.test.mjs`: which notes give which mark.

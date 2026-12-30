@@ -27,7 +27,7 @@ test('the creator\'s tags in the comment', () => {
 test('#keine-deppen and #keine-depp-piloten: the pilot stops with a stop tag', () => {
   const plan = [entry(13, 1, 0, 0), entry(12, 2, -1, 1)];
   for (const comment of ['#keine-deppen', '#keine-depp-piloten']) {
-    const d = decide(game(comment, plan), ME, 'Ben Mor');
+    const d = decide(game(comment, plan), ME);
     assert.deepEqual(d, { action: 'stop', reason: stopTexts.forbidden, note: `#depp-gestoppt-verboten: ${stopTexts.forbidden}` });
     assert.equal(stopLabels[parseStop(d.note).kind], 'Hier darf der D.E.P.P. nicht ans Steuer');
   }
@@ -36,12 +36,12 @@ test('#keine-deppen and #keine-depp-piloten: the pilot stops with a stop tag', (
 
 test('#keine-depp-plaene: the pilot drives the app\'s plan blindly', () => {
   // The check fails at the jump to 30,30, so normally the move before it is the
-  // last one, with the lousy-plan Bordfunk. Blind, it is just the next move.
+  // last one, with the lousy-plan note. Blind, it is just the next move.
   const plan = [entry(13, 1, 0, 0), entry(12, 2, -1, 1), entry(30, 30, 5, 5)];
-  const checked = decide(game('', plan), ME, 'Ben Mor');
+  const checked = decide(game('', plan), ME);
   assert.equal(checked.action, 'move');
   assert.equal(checked.lousy, true);
-  const blind = decide(game('#keine-depp-plaene', plan), ME, 'Ben Mor');
+  const blind = decide(game('#keine-depp-plaene', plan), ME);
   assert.equal(blind.action, 'move');
   assert.deepEqual([blind.entry.x, blind.entry.y], [12, 2]);
   assert.equal(blind.lousy, false);
@@ -49,5 +49,5 @@ test('#keine-depp-plaene: the pilot drives the app\'s plan blindly', () => {
   // The server doesn't offer the next move: it ends there.
   const refused = game('#keine-depp-plaene', plan);
   refused.players = refused.players.map((p) => (p.id === ME ? { ...p, possibles: p.possibles.filter((q) => !(q.x === 12 && q.y === 2)) } : p));
-  assert.equal(decide(refused, ME, 'Ben Mor').reason, stopTexts.lousy);
+  assert.equal(decide(refused, ME).reason, stopTexts.lousy);
 });
